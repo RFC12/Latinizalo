@@ -18,6 +18,7 @@ function validar(p) {
   if (!MOTORES.includes(p.motor)) throw Object.assign(mal(`${p.nombre}: necesita una versión más nueva de Latinízalo`), { code: 'APP_VIEJA' });
   for (const i of p.ini || []) if (!relativa(i.archivo) || !/^[\w.]+$/.test(i.clave) || !/^[\w.-]+$/.test(i.valor)) throw mal('Ajuste no permitido');
   for (const r of p.reglas || []) { if (!relativa(r.a) || r.a === '') throw mal('Ruta no permitida'); new RegExp(r.si); if (r.cabecera && !/^([0-9a-f]{2})+$/.test(r.cabecera)) throw mal('Cabecera no válida'); if (/\\?\.(exe|dll|asi|bat|cmd|ps1|com|scr|vbs|js|msi|lnk)/i.test(r.si)) throw mal('Tipo de archivo no permitido'); }
+  if (p.desdeConsola !== undefined && typeof p.desdeConsola !== 'boolean') throw mal('Parche mal formado');
   if (p.parametros && !p.parametros.every((x) => /^[+-]?[\w=.-]+$/.test(x))) throw mal('Parámetro no permitido');
   if (p.emblema && !/^emblemas\/[a-z0-9-]+\.svg$/.test(p.emblema)) throw mal('Emblema no permitido');
   return p;

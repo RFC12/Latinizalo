@@ -1,7 +1,7 @@
 {
   "name": "latinizalo",
   "productName": "Latinizalo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Pon tus juegos de PC en español latino con los archivos de tu propia copia.",
   "main": "src/main.js",
   "author": "RFC12",

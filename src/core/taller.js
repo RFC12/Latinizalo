@@ -56,12 +56,17 @@ async function aplicar(p, dir, { origen, clave, alAvanzar = () => {} } = {}) {
       if (!n) throw err('No encontré los ajustes de idioma. Abre el juego una vez y vuelve a intentarlo.', 'SIN_INI');
     } else if (p.motor === 'archivos' || p.motor === 'codaw') {
       if (!origen) throw err('Elige de dónde salen las voces.', 'ORIGEN');
-      const ins = await fuentes.inspeccionar(origen, { clave }); let l = ins.archivos; let mover = false;
+      const ins = await fuentes.inspeccionar(origen, { clave }); let l = ins.archivos; let mover = false; const c360 = ins.consola[0];
+      // si solo es la version de Xbox 360 se dice ya, antes de extraer decenas de GB
+      if (c360 && !p.desdeConsola && !sirve(p, l).length) throw err(`Es ${c360.tipo === 'GOD' ? 'un GOD' : 'un juego XEX'} de Xbox 360${c360.titulo ? ` (${c360.titulo})` : ''}${ins.partes > 1 ? `, en un RAR de ${ins.partes} partes` : ''}. Lo reconozco, pero todavía no puedo convertir sus voces a PC, así que no extraje nada.`, 'CONSOLA');
+      if (c360 && c360.completo === false && !sirve(p, l).length) throw err('Al GOD de ese archivo le faltan partes (DataNNNN).', 'DAÑADO');
       if (ins.tipo === 'god') { l = await fuentes.extraerGod(ins.origen, tmp, (r) => sirve(p, [{ ruta: r }]).length > 0, alAvanzar); mover = true; } else if (ins.tipo !== 'carpeta') {
-        if (!sirve(p, l).length) throw err(`Ahí no hay voces de ${p.nombre} para PC.`, 'NADA');
-        const pide = l.reduce((s, a) => s + a.tam, 0); const hay = await libre(dir); if (hay < pide * 1.05) throw err(`Faltan ${gb(pide * 1.05 - hay)} libres en el disco del juego.`, 'ESPACIO');
+        if (!sirve(p, l).length && !c360) throw err(`Ahí no hay voces de ${p.nombre} para PC.`, 'NADA');
+        const pide = l.reduce((s, a) => s + a.tam, 0) * (c360 ? 1.3 : 1); const hay = await libre(dir); if (hay < pide * 1.05) throw err(`Faltan ${gb(pide * 1.05 - hay)} libres en el disco del juego.`, 'ESPACIO');
         l = await fuentes.extraer(ins, tmp, { clave, alAvanzar }); mover = true;
+        if (!sirve(p, l).length) l = await fuentes.abrirGods(l, path.join(tmp, 'gods'), (r) => sirve(p, [{ ruta: r }]).length > 0, alAvanzar);
       }
+      if (ins.tipo === 'carpeta' && c360 && !sirve(p, l).length) { l = await fuentes.abrirGods(l, path.join(tmp, 'gods'), (r) => sirve(p, [{ ruta: r }]).length > 0, alAvanzar); mover = true; }
       if (!sirve(p, l).length) throw err(ins.consola.length ? `Eso es la versión de Xbox 360 (${ins.consola[0].titulo}). Su audio usa otro formato y todavía no se puede convertir a PC.` : `Ahí no hay voces de ${p.nombre} para PC.`, ins.consola.length ? 'CONSOLA' : 'NADA');
       if (p.motor === 'codaw') {
         const pide = 1.5e9; const hay = await libre(dir); if (hay < pide) throw err(`Faltan ${gb(pide - hay)} libres en el disco del juego.`, 'ESPACIO');

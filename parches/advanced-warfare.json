@@ -1,7 +1,7 @@
 {
  "id": "advanced-warfare",
  "nombre": "Call of Duty: Advanced Warfare",
- "version": "0.1.1",
+ "version": "0.1.2",
  "orden": 2,
  "appids": [
   209650,
@@ -18,5 +18,8 @@
  "color": "#ffc400",
  "fuente": "https://steamcommunity.com/app/209650/discussions/0/809099732343331273/",
  "emblema": "emblemas/advanced-warfare.svg",
- "novedad": "Primera versión."
+ "novedad": "Reconoce la versión de Xbox 360, también dentro de un RAR en partes.",
+ "consola": [
+  "41560914"
+ ]
 }

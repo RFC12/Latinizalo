@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.0.1
+
+- Reconoce juegos GOD y XEX de Xbox 360 dentro de un RAR en partes, un ZIP o un 7z, sin extraerlos. Antes decía que no había nada útil.
+- Si el parche todavía no puede convertir esas voces, lo avisa al momento en vez de extraer decenas de GB.
+- Detecta si al GOD le faltan partes.
+
 ## 1.0.0
 
 Primera versión.

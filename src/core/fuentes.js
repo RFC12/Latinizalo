@@ -12,6 +12,7 @@ async function recorrer(dir, out = [], nivel = 0) {
 const TAR = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
 const tar = (a) => new Promise((ok, no) => execFile(TAR, a, { windowsHide: true, maxBuffer: 67108864 }, (e, o, se) => (e ? no(/passphrase|password|encrypt/i.test(se) ? err('Ese ZIP o 7z tiene contraseña: extráelo tú y elige la carpeta.', 'EXTRAER') : err(`No se pudo abrir: ${String(se || e.message).split('\n')[0]}`, 'DAÑADO')) : ok(o))));
 
+const conConsola = (archivos) => ({ archivos, consola: consolaEnLista(archivos) });
 const hex = (n) => (n >>> 0).toString(16).toUpperCase().padStart(8, '0');
 async function trozo(f, off, n) { const h = await fsp.open(f, 'r'); try { const b = Buffer.alloc(n); const r = await h.read(b, 0, n, off); return b.subarray(0, r.bytesRead); } finally { await h.close(); } }
 
@@ -28,6 +29,18 @@ async function tituloXex(f) {
   } catch (_) { /* no es */ } return null;
 }
 
+/** Juegos de Xbox 360 dentro de un RAR, ZIP o 7z, solo con la lista de nombres (sin extraer nada). */
+function consolaEnLista(archivos) {
+  const nombres = archivos.map((a) => String(a.ruta).replace(/\\/g, '/')); const partes = new Map(); const out = [];
+  for (const n of nombres) { const m = /^(.*)\.data\/Data(\d{4})$/i.exec(n); if (m) { const k = m[1].toLowerCase(); if (!partes.has(k)) partes.set(k, []); partes.get(k).push(Number(m[2])); } }
+  for (const n of nombres) {
+    const p = partes.get(n.toLowerCase()); const id = /(?:^|\/)([0-9A-F]{8})\/0000[0-9A-F]000\/[^/]+$/i.exec(n);
+    if (p) out.push({ tipo: 'GOD', titulo: id ? id[1].toUpperCase() : null, nombre: '', archivo: n, partes: p.length, completo: Math.max(...p) + 1 === new Set(p).size });
+    else if (/(^|\/)default\.xex$/i.test(n)) out.push({ tipo: 'XEX', titulo: null, nombre: n.split('/').slice(-2, -1)[0] || '', archivo: n, completo: true });
+  }
+  return out;
+}
+
 /**
  * Mira que es lo elegido sin extraer nada. { tipo, archivos: [{ ruta, tam }], consola: [{ tipo, titulo, nombre, archivo }], partes }
  * Con RAR cifrado pide la contraseña (codigo NEEDS_PASSWORD).
@@ -38,9 +51,9 @@ async function inspeccionar(origen, { clave } = {}) {
     if (/\.(rar|r\d\d)$/i.test(origen)) {
       const g = rar.groupVolumes([origen]).archives[0]; if (g.missingFirst) throw err('Falta la primera parte del RAR (part1). Pon todas las partes en la misma carpeta.', 'MISSING_VOLUME');
       const l = await rar.list(g.file, { password: clave }); if (l.encrypted) { if (!clave) throw err('Este archivo tiene contraseña. Escríbela para continuar.', 'NEEDS_PASSWORD'); await rar.checkPassword(g.file, clave); }
-      return { tipo: 'rar', origen: g.file, partes: g.volumes.length, archivos: l.entries.filter((e) => !e.dir).map((e) => ({ ruta: e.name, tam: e.size })), consola: [] };
+      return { tipo: 'rar', origen: g.file, partes: g.volumes.length, ...conConsola(l.entries.filter((e) => !e.dir).map((e) => ({ ruta: e.name, tam: e.size }))) };
     }
-    if (/\.(zip|7z)$/i.test(origen)) return { tipo: 'zip', origen, partes: 1, archivos: (await tar(['-tf', origen])).split(/\r?\n/).filter((x) => x && !/\/$/.test(x)).map((ruta) => ({ ruta, tam: 0 })), consola: [] };
+    if (/\.(zip|7z)$/i.test(origen)) return { tipo: 'zip', origen, partes: 1, ...conConsola((await tar(['-tf', origen])).split(/\r?\n/).filter((x) => x && !/\/$/.test(x)).map((ruta) => ({ ruta, tam: 0 }))) };
     const g = await verGod(origen); if (g) return { tipo: 'god', origen, partes: 1, archivos: [], consola: [{ tipo: 'GOD', titulo: g.titulo, nombre: g.nombre, archivo: origen }] };
     if (/\.xex$/i.test(origen)) return inspeccionar(path.dirname(origen));
     throw err('Elige una carpeta, un RAR, ZIP o 7z, un GOD o un default.xex.', 'TIPO');
@@ -69,4 +82,10 @@ async function extraer(ins, salida, { clave, alAvanzar = () => {} } = {}) {
   if (ins.tipo === 'rar') { const total = ins.archivos.reduce((s, a) => s + a.tam, 0); await rar.extract(ins.origen, salida, { password: clave, total, onProgress: (p) => alAvanzar({ paso: 'extraer', hecho: p.done, total, archivo: p.file }) }); } else { alAvanzar({ paso: 'extraer', hecho: 0, total: 0 }); await tar(['-xf', ins.origen, '-C', salida]); }
   return recorrer(salida);
 }
-module.exports = { inspeccionar, extraer, extraerGod, recorrer, trozo };
+/** Los GOD que haya en una lista de archivos ya extraidos: saca de dentro los que pasen el filtro. */
+async function abrirGods(archivos, salida, filtro, alAvanzar) {
+  const out = []; let n = 0;
+  for (const a of archivos) if (fs.existsSync(`${a.ruta}.data`) && await verGod(a.ruta).catch(() => null)) out.push(...await extraerGod(a.ruta, path.join(salida, `god${n++}`), filtro, alAvanzar));
+  return out;
+}
+module.exports = { consolaEnLista, abrirGods, inspeccionar, extraer, extraerGod, recorrer, trozo };

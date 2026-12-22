@@ -4,6 +4,15 @@ const F = require('./juegofalso'); const lz4 = require('../src/core/lz4'); const
 const huella = (d) => { const o = []; const r = (x) => { for (const e of fs.readdirSync(x, { withFileTypes: true })) { const p = path.join(x, e.name); if (e.isDirectory()) r(p); else o.push(`${path.relative(d, p)}:${sha(fs.readFileSync(p))}`); } }; r(d); return o.sort().join('\n'); };
 const P = (id) => new Catalogo('/no').lista().find((p) => p.id === id);
 
+function hacerGod(f, nombre, datos) {
+  const god = require('../src/core/god'); const S = 2048; const img = Buffer.alloc(1200 * 4096);
+  const ent = (n, sec, tam, dir) => { const b = Buffer.alloc((14 + n.length + 3) & ~3, 255); b.writeUInt16LE(0, 0); b.writeUInt16LE(0, 2); b.writeUInt32LE(sec, 4); b.writeUInt32LE(tam, 8); b[12] = dir ? 16 : 0; b[13] = n.length; b.write(n, 14); return b; };
+  img.write('MICROSOFT*XBOX*MEDIA', 32 * S); img.writeUInt32LE(40, 32 * S + 20); img.writeUInt32LE(S, 32 * S + 24); img.fill(255, 40 * S, 42 * S); Buffer.concat([ent('default.xex', 50, 10), ent('sound', 41, S, true)]).copy(img, 40 * S); ent(nombre, 60, datos.length).copy(img, 41 * S); datos.copy(img, 60 * S);
+  fs.mkdirSync(path.dirname(f), { recursive: true }); const parte = Buffer.alloc(god.locate(img.length - 1).offset + 4096); for (let o = 0; o < img.length; o += 4096) img.copy(parte, god.locate(o).offset, o, o + 4096);
+  const cab = Buffer.alloc(0xb000); cab.write('LIVE'); cab.writeUInt32BE(0x415608c3, 0x360); for (let i = 0; i < 5; i++) cab.writeUInt16BE('Juego'.charCodeAt(i), 0x411 + i * 2); fs.writeFileSync(f, cab); fs.mkdirSync(`${f}.data`); fs.writeFileSync(`${f}.data/Data0000`, parte);
+  return { datos };
+}
+
 test('LZ4: ida y vuelta', () => { for (const b of [Buffer.alloc(0), Buffer.from('hola'), Buffer.alloc(65536), crypto.randomBytes(65536), Buffer.from('abcabcabcabd'.repeat(4000)), crypto.randomBytes(13)]) if (b.length) assert.deepEqual(lz4.descomprimir(lz4.comprimir(b), b.length), b); assert.ok(lz4.comprimir(Buffer.alloc(65536)).length < 400); assert.throws(() => lz4.descomprimir(Buffer.from([0x10, 1, 9, 9]), 50)); });
 test('FLAC: ffmpeg lo decodifica idéntico', (t) => {
   try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); } catch (_) { t.skip('sin ffmpeg'); return; }
@@ -56,11 +65,7 @@ test('Actualización de parches: baja, comprueba la huella y no rompe lo que hay
   assert.deepEqual((await c.buscar()).cambios.map((x) => [x.id, x.antes, x.version, x.novedad]), [['black-ops-2', '1.0.0', '1.2.0', 'Arreglo']]); await c.actualizar(); assert.equal(c.lista().find((x) => x.id === p.id).version, '1.2.0'); assert.equal(await c.buscar(), null); assert.ok(c.emblema(c.lista()[0]).startsWith('<svg'));
 });
 test('GOD: recorre el disco y saca solo lo pedido', async () => {
-  const god = require('../src/core/god'); const S = 2048; const img = Buffer.alloc(1200 * 4096); const datos = crypto.randomBytes(1500000);
-  const ent = (n, sec, tam, dir) => { const b = Buffer.alloc((14 + n.length + 3) & ~3, 255); b.writeUInt16LE(0, 0); b.writeUInt16LE(0, 2); b.writeUInt32LE(sec, 4); b.writeUInt32LE(tam, 8); b[12] = dir ? 16 : 0; b[13] = n.length; b.write(n, 14); return b; };
-  img.write('MICROSOFT*XBOX*MEDIA', 32 * S); img.writeUInt32LE(40, 32 * S + 20); img.writeUInt32LE(S, 32 * S + 24); img.fill(255, 40 * S, 42 * S); Buffer.concat([ent('default.xex', 50, 10), ent('sound', 41, S, true)]).copy(img, 40 * S); ent('voz.wav', 60, datos.length).copy(img, 41 * S); datos.copy(img, 60 * S);
-  const d = F.tmp(); const f = path.join(d, 'ABCDEF'); const parte = Buffer.alloc(god.locate(img.length - 1).offset + 4096); for (let o = 0; o < img.length; o += 4096) img.copy(parte, god.locate(o).offset, o, o + 4096);
-  const cab = Buffer.alloc(0xb000); cab.write('LIVE'); cab.writeUInt32BE(0x415608c3, 0x360); for (let i = 0; i < 5; i++) cab.writeUInt16BE('Juego'.charCodeAt(i), 0x411 + i * 2); fs.writeFileSync(f, cab); fs.mkdirSync(`${f}.data`); fs.writeFileSync(`${f}.data/Data0000`, parte);
+  const d = F.tmp(); const f = path.join(d, 'ABCDEF'); const { datos } = hacerGod(f, 'voz.wav', crypto.randomBytes(1500000));
   const i = await fuentes.inspeccionar(d); assert.deepEqual(i.consola.map((x) => [x.tipo, x.titulo, x.nombre]), [['GOD', '415608C3', 'Juego']]); const s = F.tmp(); const l = await fuentes.extraerGod(f, s, (r) => /\.wav$/.test(r)); assert.equal(l.length, 1); assert.deepEqual(fs.readFileSync(path.join(s, 'sound/voz.wav')), datos);
 });
 test('DLSS 5: detecta, ajusta, quita, vuelve a poner y no toca lo del juego', async () => {
@@ -75,4 +80,18 @@ test('DLSS 5: detecta, ajusta, quita, vuelve a poner y no toca lo del juego', as
   fs.rmSync(path.join(d, '_DLSS5_Backup'), { recursive: true }); await assert.rejects(x.quitar(d), { code: 'SIN_REGISTRO' }); assert.equal((await x.estado(d)).tipo, 'activo');
   for (const r of Object.keys(p)) fs.rmSync(path.join(d, r)); fs.rmSync(path.join(d, B, 'reshade-shaders'), { recursive: true }); w(`${B}dlss5-feed.log`, 'l'); assert.equal((await x.estado(d)).tipo, 'restos'); await x.quitar(d); assert.equal(huella(d), h0);
   w(`${B}nvngx_dlssnr.dll`, 'oficial'); assert.equal((await x.estado(d)).tipo, 'juego');
+});
+test('GOD dentro de un comprimido: lo reconoce sin extraer, y lo abre si el parche sabe usarlo', async () => {
+  const L = (...n) => n.map((ruta) => ({ ruta, tam: 1 })); const G = 'Juego/415608C3/00007000/ABCDEF0123456789AB';
+  assert.deepEqual(fuentes.consolaEnLista(L(G, `${G}.data/Data0000`, `${G}.data/Data0001`, 'leeme.txt')).map((x) => [x.tipo, x.titulo, x.partes, x.completo]), [['GOD', '415608C3', 2, true]]); assert.equal(fuentes.consolaEnLista(L(G, `${G}.data/Data0001`))[0].completo, false); assert.equal(fuentes.consolaEnLista(L('A/default.xex'))[0].nombre, 'A'); assert.equal(fuentes.consolaEnLista(L('a.txt')).length, 0);
+  const d = F.tmp(); const { datos } = hacerGod(path.join(d, '415608C3/00007000/ABCDEF0123456789AB'), 'spl_a.spanish.sabs', Buffer.concat([F.MAG, Buffer.alloc(9000, 'latino')])); const z = path.join(F.tmp(), 'juego.zip'); execFileSync('tar', ['-cf', path.basename(z), '-C', d, '415608C3'], { cwd: path.dirname(z) });
+  const r = F.steam(F.tmp()); const h0 = huella(r.bo); await assert.rejects(taller.aplicar(P('black-ops-2'), r.bo, { origen: z }), (e) => e.code === 'CONSOLA' && /no extraje nada/.test(e.message)); assert.equal(huella(r.bo), h0);
+  const x = await taller.aplicar({ ...P('black-ops-2'), desdeConsola: true }, r.bo, { origen: z }); assert.equal(x.estado.archivos, 1); assert.deepEqual(fs.readFileSync(path.join(r.bo, 'sound/spl_a.spanish.sabs')), datos); await taller.deshacer(P('black-ops-2'), r.bo); assert.equal(huella(r.bo), h0);
+});
+test('RAR en partes y con contraseña: la pide, la comprueba y ve el juego de dentro', async () => {
+  const f = path.join(__dirname, 'rar', 'clave.part2.rar'); // sirve elegir cualquier parte
+  await assert.rejects(fuentes.inspeccionar(f), { code: 'NEEDS_PASSWORD' }); await assert.rejects(fuentes.inspeccionar(f, { clave: 'otra' }), { code: 'BAD_PASSWORD' });
+  const i = await fuentes.inspeccionar(f, { clave: 'AnDreX' }); assert.equal(i.partes, 3); assert.equal(i.consola[0].tipo, 'XEX');
+  const r = F.steam(F.tmp()); await assert.rejects(taller.aplicar(P('advanced-warfare'), r.awd, { origen: f, clave: 'AnDreX' }), /RAR de 3 partes/);
+  const d = F.tmp(); fs.copyFileSync(f, path.join(d, 'clave.part2.rar')); await assert.rejects(fuentes.inspeccionar(path.join(d, 'clave.part2.rar')), { code: 'MISSING_VOLUME' });
 });
