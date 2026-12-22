@@ -1,6 +1,6 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell, screen } = require('electron'); const path = require('node:path'); const fs = require('node:fs'); const fsp = require('node:fs/promises'); const { Worker } = require('node:worker_threads'); const { spawn } = require('node:child_process');
-const steam = require('./core/steam'); const tiendas = require('./core/tiendas'); const taller = require('./core/taller'); const fuentes = require('./core/fuentes'); const dlss5 = require('./core/dlss5'); const optimo = require('./core/optimo'); const reshade = require('./core/reshade'); const { Catalogo } = require('./core/catalogo');
+const steam = require('./core/steam'); const tiendas = require('./core/tiendas'); const taller = require('./core/taller'); const fuentes = require('./core/fuentes'); const dlss5 = require('./core/dlss5'); const optimo = require('./core/optimo'); const reshade = require('./core/reshade'); const fluido = require('./core/fluido'); const { Catalogo } = require('./core/catalogo');
 if (process.env.LATINIZALO_DATOS) app.setPath('userData', process.env.LATINIZALO_DATOS);
 if (!app.requestSingleInstanceLock()) app.quit();
 let win; let cat; let nov = null; let appNov = null; const datos = (...x) => path.join(app.getPath('userData'), ...x);
@@ -51,6 +51,18 @@ async function automatico() {
     if (!j.juego || j.juego.listo === false || op().noTocar.includes(j.id) || fallidos.has(j.id)) continue; const e = j.juego.estado; let que = null;
     if (j.motor === 'ini' && !e.aplicado && !e.aMedias) que = 'aplicar'; else if (e.aplicado && (e.rotos || e.vieja)) que = 'alDia'; if (!que) continue;
     try { await enHilo({ que, p: limpio(j), dir: j.juego.dir, op: {} }, true); hechos.push({ id: j.id, nombre: j.nombre, que }); } catch (_) { fallidos.add(j.id); }
+  }
+  for (const h of await afinar().catch(() => [])) hechos.push(h);
+  return hechos;
+}
+const gus = async (j) => { const [dir, appid, tabla, base] = await argsOpt(j); return (await optimo.archivo(dir, appid, tabla, base)).f; };
+/** Modo automatico: raton directo en Unreal y DLSS 5 segun los FPS medidos. No pisa lo que elegiste a mano. */
+async function afinar() {
+  const hechos = []; const { hz } = await elPc();
+  for (const j of (await lista()).juegos) {
+    if (!j.juego || j.juego.listo === false) continue; const d = j.juego.dir;
+    if (!op().noTocar.includes(`raton:${j.id}`)) try { if ((await fluido.ratonPoner(await gus(j), j.id, datos('ajustes'))).hecho) hechos.push({ id: j.id, nombre: j.nombre, que: 'raton' }); } catch (_) { /* protegido o abierto */ }
+    try { const e = await dlss5.estado(d); if (e.tipo === 'activo' && !e.trampas.length && [null, 'auto'].includes(e.ajuste)) { const m = await dlss5.medido(d, hz); if (m && m.resolucion !== m.actual) { await dlss5.ajustar(d, 'auto', hz); hechos.push({ id: j.id, nombre: j.nombre, que: 'dlss' }); } } } catch (_) { /* abierto */ }
   }
   return hechos;
 }
@@ -122,8 +134,10 @@ const H = {
   async reshade(id) { const d = (await buscar(id)).juego.dir; const e = await reshade.estado(d); return { ...e, fijo: !!e.vieja && (await dlss5.estado(d)).tipo === 'activo' }; },
   async reshadeHacer(id, que) { const d = (await buscar(id)).juego.dir; const k = `reshade:${id}`; if (que !== 'volver' && (await dlss5.estado(d)).tipo === 'activo') throw new Error('Con DLSS 5 puesto no cambio ReShade: el juego puede quedarse colgado al abrir.'); op().noTocar = op().noTocar.filter((x) => x !== k); if (que === 'volver') op().noTocar.push(k); const r = que === 'volver' ? await reshade.volver(d) : await reshade.actualizar(d, datos('reshade')); guarda(); return { ...r, estado: await H.reshade(id) }; },
   async reshades(hacer) { return reshades(hacer === true || op().reshade); },
+  async raton(id) { const j = await buscar(id); return fluido.raton(await gus(j), j.id, datos('ajustes')); },
+  async ratonHacer(id, que) { const j = await buscar(id); const k = `raton:${id}`; op().noTocar = op().noTocar.filter((x) => x !== k); if (que === 'volver') op().noTocar.push(k); guarda(); const r = que === 'volver' ? await fluido.ratonVolver(j.id, datos('ajustes')) : await fluido.ratonPoner(await gus(j), j.id, datos('ajustes')); return { ...r, estado: await H.raton(id) }; },
   async dlss(id) { return dlss5.estado((await buscar(id)).juego.dir); },
-  async dlssHacer(id, que, nivel) { const d = (await buscar(id)).juego.dir; const r = que === 'profundidad' ? await dlss5.arreglarProfundidad(d) : que === 'quitar' ? await dlss5.quitar(d) : que === 'poner' ? await dlss5.poner(d) : await dlss5.ajustar(d, nivel); return { ...r, estado: await dlss5.estado(d) }; },
+  async dlssHacer(id, que, nivel) { const d = (await buscar(id)).juego.dir; const r = que === 'profundidad' ? await dlss5.arreglarProfundidad(d) : que === 'quitar' ? await dlss5.quitar(d) : que === 'poner' ? await dlss5.poner(d) : await dlss5.ajustar(d, nivel, (await elPc()).hz); return { ...r, estado: await dlss5.estado(d) }; },
   async abrirDlss() { const h = dlss5.herramienta(); if (!h) throw new Error('No encuentro DLSS 5 Swapper en este PC.'); const e = await shell.openPath(h); if (e) throw new Error(e); },
   async diagnostico(id) { const j = await buscar(id); return j.juego.appid && j.juego.tienda === 'Steam' ? steam.diagnostico(null, j.juego.appid) : []; },
   async propiedades(id) { const j = await buscar(id); await shell.openExternal(`steam://gameproperties/${Number(j.juego.appid)}`); },

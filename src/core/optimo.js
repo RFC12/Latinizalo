@@ -65,4 +65,4 @@ async function aplicar(dir, appid, tabla, base, p, id, guarda, objetivo) {
   if (objetivo === 'original') await fsp.rm(fi, { force: true }); else { g.objetivo = objetivo; await fsp.mkdir(guarda, { recursive: true }); await fsp.writeFile(fi, JSON.stringify(g)); }
   return { cambios: c };
 }
-module.exports = { validar, pc, plan, estado, aplicar };
+module.exports = { archivo, validar, pc, plan, estado, aplicar };

@@ -40,9 +40,14 @@ Cada vez que abres Latinízalo revisa todos tus juegos de Steam y dice cuáles t
 - **Rendimiento:** Calidad, Equilibrado (75 %) y Rendimiento (60 %) cambian la resolución a la que trabaja DLSS 5 y apagan efectos de ReShade que no necesita. En juegos de 32 bits la resolución no se puede cambiar. **Como estaba** devuelve tus ajustes.
 - No lo vuelve a poner en juegos con antitrampas: podrían bloquearte la cuenta.
 
+- **Automático:** elige la resolución de DLSS 5 con los FPS que midió en tus partidas.
 - **Profundidad:** avisa si DLSS 5 no la recibe y ofrece un arreglo.
 
 Para juegos sin DLSS 5 oficial es un mod no oficial. Latinízalo no lo incluye ni lo descarga.
+
+## Ratón
+
+En juegos de Unreal Engine quita el suavizado y la aceleración de la cámara (`bEnableMouseSmoothing` y `bViewAccelerationEnabled` en `Input.ini`). Guarda el archivo original para devolverlo. Algunos juegos ignoran ese archivo.
 
 ## ReShade
 

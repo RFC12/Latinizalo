@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.3.0
+
+- DLSS 5 en automático: usa los FPS y los milisegundos que midió en tus partidas para elegir la resolución de trabajo más alta que va fluida en tu pantalla. Se ajusta solo después de jugar, salvo que elijas un nivel a mano.
+- Ratón directo: quita el suavizado y la aceleración de la cámara en juegos de Unreal Engine. Se hace solo, y **Como estaba** lo deshace. Algunos juegos lo ignoran.
+
 ## 1.2.1
 
 - Importante: ya no actualiza ReShade en juegos con DLSS 5 puesto. Con ReShade 6.9.1, Assassin's Creed Rogue se quedaba colgado al abrir. Si te pasó, usa **Volver a la anterior**.

@@ -4,7 +4,7 @@ const $ = (s) => document.querySelector(s);
 const lit = (s) => document.createTextNode(String(s));
 const h = (t, a = {}, ...hijos) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) if (k.startsWith('on')) e[k] = v; else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, /^(aria-label|title)$/.test(k) ? tr(v) : v); e.append(...hijos.flat(2).filter((x) => x != null && x !== false).map((x) => (typeof x === 'string' ? tr(x) : x))); return e; };
 const svg = (t) => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement; if (d.nodeName !== 'svg' || d.querySelector('script,foreignObject,image,use')) return document.createElement('span'); d.setAttribute('aria-hidden', 'true'); return document.importNode(d, true); };
-let D = { juegos: [] }; let sel = null; let trabajo = null; let msg = null; let diag = {}; let dl = {}; let opt = {}; let rsh = {}; const img = {}; const hallado = {}; let O = { idioma: 'es', tema: 'noche', auto: true, reshade: false }; let PC = null;
+let D = { juegos: [] }; let sel = null; let trabajo = null; let msg = null; let diag = {}; let dl = {}; let opt = {}; let rsh = {}; let rat = {}; const img = {}; const hallado = {}; let O = { idioma: 'es', tema: 'noche', auto: true, reshade: false }; let PC = null;
 const pide = async (n, ...a) => { const r = await lat[n](...a); if (r.error) throw Object.assign(new Error(r.error), { code: r.code }); return r.ok; };
 const boton = (t, f, c = '') => h('button', { class: `b ${c}`, onclick: f, disabled: !!trabajo }, t);
 const frases = (l) => [].concat(l).filter(Boolean).flatMap((x, i) => (i ? [lit(' '), x] : [x]));
@@ -24,7 +24,7 @@ function pintaLista() {
   $('#lista').scrollTop = alto; if (foco) { const b = [...document.querySelectorAll('.j')].find((x) => x.dataset.id === foco); if (b) b.focus({ preventScroll: true }); }
   $('#pie').replaceChildren(...(nove && $('#nov').hidden && (nove.app || nove.parches.length) ? [h('button', { class: 'b p', disabled: !!trabajo, onclick: () => pintaNov(true) }, 'Actualización disponible')] : []), boton('Agregar un juego', agregar), h('button', { class: 'b', 'aria-current': String(sel === '*'), onclick: () => elige('*') }, bandera(O.idioma), 'Idioma, tema y opciones'));
 }
-function elige(id) { sel = id; msg = null; pinta(); $('#ficha').scrollTop = 0; if (id !== '*') { verDlss(id); verReshade(id); verDiag(); verOpt(id); } }
+function elige(id) { sel = id; msg = null; pinta(); $('#ficha').scrollTop = 0; if (id !== '*') { verDlss(id); verReshade(id); verRaton(id); verDiag(); verOpt(id); } }
 const mensaje = () => (msg ? h('div', { class: 'caja', role: 'status' }, h('p', { class: msg.mal ? 'error' : '' }, frases(msg.t))) : null);
 const enCurso = () => (trabajo ? h('div', { class: 'caja' }, h('h3', {}, trabajo), h('div', { class: 'barra' }, h('i')), h('p', { id: 'ta' }, 'No cierres el programa ni abras el juego.')) : null);
 
@@ -44,7 +44,7 @@ function pinta() {
     if (['archivos', 'codaw'].includes(j.motor) && !listo && !bajando) C.push(cajaVoces(j));
     if (hallado[j.id] && !listo) C.push(cajaHallado(j));
     if (j.externo) C.push(h('div', { class: 'caja' }, h('h3', {}, 'Español de España, 21:9 y botones de DualSense'), h('p', {}, j.externo.puesto ? 'Está puesto. Para cambiarlo o quitarlo, abre ParcheDmC.exe.' : 'No está puesto. Tiene su propio instalador.'), h('div', { class: 'acc' }, boton(j.externo.puesto ? 'Ver el instalador' : 'Descargar el instalador', () => pide('enlace', j.externo.enlace)))));
-    C.push(cajaOpt(j), cajaDlss(j), cajaReshade(j)); const dg = diag[j.id];
+    C.push(cajaOpt(j), cajaRaton(j), cajaDlss(j), cajaReshade(j)); const dg = diag[j.id];
     if (dg && dg.length) C.push(h('div', { class: 'caja' }, h('h3', {}, 'Problemas al abrirlo'), h('ul', { class: 'avisos' }, dg.map((x) => h('li', { class: x.nivel }, h('b', {}, x.titulo), x.texto))), h('div', { class: 'acc', style: 'margin-top:14px' }, boton('Abrir propiedades en Steam', () => pide('propiedades', j.id).catch(falla)))));
     C.push(h('p', { class: 'ruta' }, lit(j.juego.dir)), h('div', { class: 'acc' }, parche && boton('Cambiar carpeta del juego', () => carpeta(j), 't'), j.juego.elegida && boton('Usar la detectada', async () => { await pide('carpeta', j.id, true); await carga(); }, 't'), j.juego.manual && boton('Quitar de la lista', async () => { await pide('olvidar', j.id); await carga(); }, 't'), j.fuente && boton('Ver de dónde sale el método', () => pide('enlace', j.fuente), 't')));
   }
@@ -86,8 +86,13 @@ function cajaOpt(j) {
 async function verOpt(id) { if (opt[id] || !D.juegos.some((x) => x.id === id && x.juego)) return; try { opt[id] = await pide('optimo', id); if (sel === id && !trabajo) pinta(); } catch (_) { /* sin acceso */ } }
 
 /* ---------- DLSS 5 ---------- */
-const NIV = [['calidad', 'Calidad'], ['equilibrado', 'Equilibrado'], ['rendimiento', 'Rendimiento'], ['original', 'Como estaba']];
+const NIV = [['auto', 'Automático'], ['calidad', 'Calidad'], ['equilibrado', 'Equilibrado'], ['rendimiento', 'Rendimiento'], ['original', 'Como estaba']];
 function hazDlss(j, que, nivel, bien) { return correr(que === 'ajustar' ? 'Ajustando DLSS 5' : que === 'poner' ? 'Poniendo DLSS 5' : 'Quitando DLSS 5', async () => { const r = await pide('dlssHacer', j.id, que, nivel); dl[j.id] = r.estado; return r; }, bien).catch(() => {}); }
+function cajaRaton(j) {
+  const r = rat[j.id]; if (!r || !r.soporte || (r.directo && !r.nuestro)) return null; const haz = (que, bien) => correr('Ajustando el ratón', async () => { const x = await pide('ratonHacer', j.id, que); rat[j.id] = x.estado; return x; }, bien).catch(() => {});
+  return h('div', { class: 'caja' }, h('h3', {}, 'Ratón'), h('p', {}, r.directo ? 'Sin suavizado ni aceleración: la cámara sigue tu mano.' : 'Este juego puede suavizar o acelerar el ratón, y la cámara parece flotar.'), h('div', { class: 'acc' }, r.directo ? boton('Como estaba', () => haz('volver', 'El ratón quedó como estaba.')) : boton('Ratón directo', () => haz('poner', 'Listo. Se aplica al abrir el juego. Algunos juegos lo ignoran.'), 'p')));
+}
+async function verRaton(id) { if (rat[id] || !D.juegos.some((x) => x.id === id && x.juego)) return; try { rat[id] = await pide('raton', id); if (sel === id && !trabajo && rat[id].soporte) pinta(); } catch (_) { /* sin acceso */ } }
 function cajaReshade(j) {
   const r = rsh[j.id]; if (!r || !r.hay) return null; const haz = (que, t, bien) => correr(t, async () => { const x = await pide('reshadeHacer', j.id, que); rsh[j.id] = x.estado; return x; }, bien).catch(() => {});
   return h('div', { class: 'caja' }, h('h3', {}, 'ReShade'), h('p', {}, r.fijo ? `Tiene la versión ${r.version}. No la cambio porque DLSS 5 puede fallar con la ${r.nueva}.` : r.vieja ? `Tiene la versión ${r.version}. Ya salió la ${r.nueva}.` : r.nueva ? `Tiene la última versión (${r.version}).` : `Tiene la versión ${r.version}.`), h('div', { class: 'acc' }, r.vieja && !r.fijo && boton('Actualizar ReShade', () => haz('actualizar', 'Actualizando ReShade', (x) => `ReShade ${x.version} está puesto. Tus ajustes siguen igual.`), 'p'), r.anterior && boton('Volver a la anterior', () => haz('volver', 'Actualizando ReShade', (x) => `Volví a ReShade ${x.version}.`))));
@@ -122,9 +127,9 @@ function pintaOpciones() {
   $('#ficha').replaceChildren(h('header', { class: 'cab', style: 'color:var(--sobre)' }, h('div', {}, h('h2', {}, 'Idioma, tema y opciones'), h('p', {}, `Versión ${D.version || ''}`))), h('div', { class: 'cuerpo' }, [mensaje(),
     h('div', { class: 'caja' }, h('h3', {}, 'Idioma'), h('div', { class: 'ops' }, IDIOMAS.map(([k, n]) => h('button', { class: 'op', lang: k, 'aria-pressed': String(O.idioma === k), onclick: () => pon('idioma', k) }, bandera(k), lit(n))))),
     h('div', { class: 'caja' }, h('h3', {}, 'Tema'), h('div', { class: 'ops' }, TEMAS.map(([k, n]) => h('button', { class: 'op', 'aria-pressed': String(O.tema === k), onclick: () => pon('tema', k) }, h('span', { class: 'muestra', 'data-tema': k, 'aria-hidden': 'true' }, h('i'), h('i')), n)))),
-    h('div', { class: 'caja' }, h('label', { class: 'inter' }, h('input', { type: 'checkbox', checked: O.auto, onchange: (e) => pon('auto', e.target.checked) }), h('span', {}, h('b', {}, 'Configurar los juegos automáticamente'), 'Al instalar o actualizar un juego, activa el latino si ya viene escondido y repara los parches que tenías puestos. Si quitas un parche, no lo vuelve a poner.')), h('label', { class: 'inter' }, h('input', { type: 'checkbox', checked: O.reshade, onchange: (e) => { const si = e.target.checked; pon('reshade', si).then(() => si && repasaReshade()); } }), h('span', {}, h('b', {}, 'Actualizar ReShade automáticamente'), 'En los juegos donde ya lo tienes. Se descarga de reshade.me y guarda la versión anterior.'))),
+    h('div', { class: 'caja' }, h('label', { class: 'inter' }, h('input', { type: 'checkbox', checked: O.auto, onchange: (e) => pon('auto', e.target.checked) }), h('span', {}, h('b', {}, 'Configurar los juegos automáticamente'), 'Al instalar o actualizar un juego, activa el latino si ya viene escondido y repara los parches que tenías puestos, quita el suavizado del ratón en juegos de Unreal y ajusta DLSS 5 con los FPS que mide. Si deshaces algo, no lo vuelve a poner.')), h('label', { class: 'inter' }, h('input', { type: 'checkbox', checked: O.reshade, onchange: (e) => { const si = e.target.checked; pon('reshade', si).then(() => si && repasaReshade()); } }), h('span', {}, h('b', {}, 'Actualizar ReShade automáticamente'), 'En los juegos donde ya lo tienes. Se descarga de reshade.me y guarda la versión anterior.'))),
     PC && h('div', { class: 'caja' }, h('h3', {}, 'Tu PC'), h('table', {}, h('tbody', {}, [['Gráfica', PC.vram ? `${PC.nombre}, ${PC.vram} GB` : PC.nombre || '—'], ['Pantalla', `${PC.ancho} × ${PC.alto}, ${PC.hz} Hz`], ['Procesador', PC.cpu], ['Memoria', `${PC.ram} GB`]].map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, lit(b))))))),
-    h('div', { class: 'acc' }, boton('Buscar juegos otra vez', async () => { dl = {}; opt = {}; diag = {}; rsh = {}; await carga(); msg = { t: `${D.juegos.filter((j) => j.juego).length} juegos encontrados.` }; pinta(); fondo(); }), boton('Buscar actualizaciones', async () => { const n = await pide('novedades').catch(() => null); if (n && !n.app && !n.parches.length) { msg = { t: 'Tienes la última versión.' }; pinta(); } }))].filter(Boolean)));
+    h('div', { class: 'acc' }, boton('Buscar juegos otra vez', async () => { dl = {}; opt = {}; diag = {}; rsh = {}; rat = {}; await carga(); msg = { t: `${D.juegos.filter((j) => j.juego).length} juegos encontrados.` }; pinta(); fondo(); }), boton('Buscar actualizaciones', async () => { const n = await pide('novedades').catch(() => null); if (n && !n.app && !n.parches.length) { msg = { t: 'Tienes la última versión.' }; pinta(); } }))].filter(Boolean)));
 }
 
 /* ---------- Acciones ---------- */
@@ -152,7 +157,7 @@ async function repasa() {
   const d = await carga(); const n = d.nuevos[0]; if (n) aviso(n.parche ? 'Juego nuevo con latino disponible' : 'Juego nuevo', lit(d.nuevos.map((x) => x.nombre).join(', ')), n.id);
   const r = await pide('automatico').catch(() => []); if (r.length) { await carga(); aviso('Configurado automáticamente', lit(r.map((x) => x.nombre).join(', ')), r[0].id); }
 }
-let espera = false; lat.al('cambio', async () => { if (trabajo) { espera = true; return; } for (const x of [diag, opt, dl, rsh]) if (sel) delete x[sel]; await repasa().catch(() => {}); if (sel !== '*') { verDlss(sel); verReshade(sel); verDiag(); verOpt(sel); } fondo(); });
+let espera = false; lat.al('cambio', async () => { if (trabajo) { espera = true; return; } for (const x of [diag, opt, dl, rsh, rat]) if (sel) delete x[sel]; await repasa().catch(() => {}); if (sel !== '*') { verDlss(sel); verReshade(sel); verRaton(sel); verDiag(); verOpt(sel); } fondo(); });
 setInterval(() => { if (espera && !trabajo) { espera = false; repasa().catch(() => {}); } }, 3000);
 lat.al('avance', (p) => { const b = $('.barra i'); if (!b) return; b.style.width = p.total ? `${Math.min(100, (p.hecho / p.total) * 100)}%` : '30%'; const n = { extraer: 'Extrayendo', copiar: 'Copiando', construir: 'Preparando voces', app: 'Descargando Latinízalo' }[p.paso]; $('#ta').textContent = `${tr(n || '')} ${p.archivo ? p.archivo.split(/[\\/]/).pop() : ''}`; });
 let nove = null; let luego = null; const firma = (n) => JSON.stringify([n.app, n.parches.map((p) => p.id + p.version)]);

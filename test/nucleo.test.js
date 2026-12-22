@@ -142,3 +142,15 @@ test('DLSS 5: detecta la profundidad vacia y la arregla sin perder los ajustes',
   assert.deepEqual(await x.arreglarProfundidad(d), { hecho: true }); assert.match(fs.readFileSync(path.join(d, 'ReShade.ini'), 'utf8'), /PerformanceMode=1[^]*\[DEPTH\]\r\nDepthCopyBeforeClears=1/); assert.deepEqual(await x.arreglarProfundidad(d), { hecho: false, ya: true });
   w('dlss5-feed.log', sonda('0.03')); assert.equal((await x.estado(d)).profundidad, 'bien'); w('dlss5-feed.log', sonda('0').replace('2.371', '0.001')); assert.equal((await x.estado(d)).profundidad, null);
 });
+test('Fluidez: elige la resolucion de DLSS 5 con lo medido y quita el suavizado del raton', async () => {
+  const x = require('../src/core/fluido'); const D5 = require('../src/core/dlss5'); const d = F.tmp(); const linea = (ms, gpu, peor = 45) => `[feed] 600 frames: feed CPU 4 ms/frame | frame interval ${ms} ms (0 fps) | feed CPU is 1% | feed GPU ${gpu} ms/frame (1%) | worst frame ${peor} ms (feed 1)\n`;
+  assert.equal(x.medir(linea(10, 3).repeat(3)), null); assert.equal(x.medir(linea(10, 3).repeat(4) + linea(500, 3, 9000).repeat(9)).ms, 10);
+  const c = x.decidir({ ms: 13.4, gpu: 8.6 }, 100, 99); assert.equal(c.resolucion, 85); assert.ok(!c.corto); assert.ok(x.decidir({ ms: 40, gpu: 5 }, 100, 60).corto); assert.equal(x.decidir({ ms: 8, gpu: 4 }, 100, 60).resolucion, 100);
+  // una vez ajustado no vuelve a cambiar con la medida nueva
+  assert.equal(x.decidir({ ms: 11.0, gpu: 6.2 }, 85, 99).resolucion, 85);
+  const w = (r, t) => fs.writeFileSync(path.join(d, r), t); w('dlss5-feed.addon64', 'a'); w('dlss5-feed.cfg', 'enabled=1\nwork_resolution=100\nwork_upscale=0\n'); await assert.rejects(D5.ajustar(d, 'auto', 99), { code: 'SIN_DATOS' });
+  w('dlss5-feed.log', `[feed] config: enabled=1 work_resolution=100%\n${linea(13.4, 8.6).repeat(5)}`); const r = await D5.ajustar(d, 'auto', 99); assert.match(r.cambios.join(' '), /85 %.*75 FPS/); assert.match(fs.readFileSync(path.join(d, 'dlss5-feed.cfg'), 'utf8'), /work_resolution=85\r?\nwork_upscale=1/); assert.equal((await D5.estado(d)).ajuste, 'auto');
+  const g = path.join(d, 'GameUserSettings.ini'); const inp = path.join(d, 'Input.ini'); const orig = '[/Script/Engine.InputSettings]\r\nbEnableMouseSmoothing=True\r\nA=1\r\n[B]\r\nbEnableMouseSmoothing=True\r\n'; fs.writeFileSync(inp, orig); const G = path.join(d, 'guarda');
+  assert.equal((await x.ratonPoner(g, 'j', G)).hecho, true); const t = fs.readFileSync(inp, 'utf8'); assert.match(t, /InputSettings\]\r\nbViewAccelerationEnabled=False\r\nbEnableMouseSmoothing=False\r\nA=1\r\n\[B\]\r\nbEnableMouseSmoothing=True/); assert.equal((await x.ratonPoner(g, 'j', G)).hecho, false);
+  await x.ratonVolver('j', G); assert.equal(fs.readFileSync(inp, 'utf8'), orig); fs.rmSync(inp); await x.ratonPoner(g, 'j', G); assert.ok(fs.existsSync(inp)); await x.ratonVolver('j', G); assert.ok(!fs.existsSync(inp)); assert.equal((await x.raton(null, 'j', G)).soporte, false);
+});

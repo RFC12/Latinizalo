@@ -7,6 +7,7 @@
  * poner = devolverlos. El DLSS que trae el propio juego no se toca nunca.
  */
 const fs = require('node:fs'); const fsp = require('node:fs/promises'); const path = require('node:path');
+const fluido = require('./fluido');
 const err = (m, code) => Object.assign(new Error(m), { code });
 const GUARDADO = path.join('_latinizalo', 'dlss5'); const FICHA = path.join(GUARDADO, 'ficha.json');
 const MARCAS = /^(dlss5-feed\.addon(32|64)|renodx-dlss5\.addon64|dlss5-feed-host64\.exe|deep-fried-chicken\.addon64|standalone-dlssnr\.addon64)$/i;
@@ -80,14 +81,22 @@ async function configuracion(dir, v, r) {
  * - En juegos con DLSS propio: engancha antes del escalado (NRHookPoint=1) y una sola pasada.
  * - Apaga los efectos extra de ReShade que DLSS 5 no necesita (bloom, sombras...) y activa su modo rendimiento.
  */
-async function ajustar(dir, nivel) {
+/** Lo medido en las ultimas partidas y lo que elegiria el modo automatico; null sin datos o en 32 bits. */
+async function medido(dir, hz) {
+  const v = await mirar(dir); const c = await configuracion(dir, v, await registro(dir)); if (!c.cfg || c.bits32) return null; const log = path.join(path.dirname(c.cfg), 'dlss5-feed.log'); if (!hay(dir, log)) return null;
+  const t = await fsp.readFile(dentro(dir, log), 'latin1'); const m = fluido.medir(t); if (!m) return null; const cfg = await fsp.readFile(dentro(dir, c.cfg), 'latin1'); if (valor(cfg, 'enabled') === '0') return null;
+  // las medidas valen para la resolucion con la que se jugo, que el propio registro anota
+  const r = [...t.matchAll(/work_resolution=(\d+)%/g)].pop(); const actual = Number(r ? r[1] : valor(cfg, 'work_resolution')) || 100; return { ...fluido.decidir(m, actual, hz), actual };
+}
+async function ajustar(dir, nivel, hz) {
+  let auto = null; if (nivel === 'auto') { auto = await medido(dir, hz); if (!auto) throw err('Juega unos minutos con DLSS 5 puesto y vuelve: el modo automático usa los FPS reales.', 'SIN_DATOS'); }
   const v = await mirar(dir); const c = await configuracion(dir, v, await registro(dir)); if (!c.archivos.length) throw err('Abre el juego una vez con DLSS 5 puesto para que cree sus ajustes.', 'SIN_AJUSTES');
   const ficha = path.join(dir, '_latinizalo', 'dlss5-ajuste.json'); const g = leer(ficha) || { nivel: null, antes: {} }; const cambios = [];
   if (nivel === 'original') { for (const [f, t] of Object.entries(g.antes)) await fsp.writeFile(dentro(dir, f), t, 'latin1'); await fsp.rm(ficha, { force: true }); await fsp.rmdir(path.dirname(ficha)).catch(() => {}); return { cambios: ['Ajustes originales.'] }; }
-  if (!NIVEL[nivel]) throw err('Ajuste desconocido', 'AJUSTE');
+  const RES = auto ? auto.resolucion : NIVEL[nivel]; if (!RES) throw err('Ajuste desconocido', 'AJUSTE');
   for (const f of c.archivos) {
     const p = dentro(dir, f); const t = g.antes[f] !== undefined ? g.antes[f] : await fsp.readFile(p, 'latin1'); if (g.antes[f] === undefined) g.antes[f] = t; let s = t; // siempre desde el original
-    if (/feed\.cfg$/i.test(f)) { if (!c.bits32) { s = pon(pon(s, 'work_resolution', NIVEL[nivel]), 'work_upscale', NIVEL[nivel] < 100 ? 1 : 0); cambios.push(`DLSS 5 trabaja al ${NIVEL[nivel]} % de la resolución.`); } } else if (/ReShade\.ini$/i.test(f)) {
+    if (/feed\.cfg$/i.test(f)) { if (!c.bits32) { s = pon(pon(s, 'work_resolution', RES), 'work_upscale', RES < 100 ? 1 : 0); cambios.push(`DLSS 5 trabaja al ${RES} % de la resolución.`); if (auto) cambios.push(`Ibas a ${auto.fps} FPS. Calculo unos ${auto.espera}.`); if (auto && auto.corto) cambios.push('Aun así irá justo. Para más fluidez, quita DLSS 5 en este juego.'); } } else if (/ReShade\.ini$/i.test(f)) {
       if (nivel !== 'calidad') { s = ponEn(s, 'GENERAL', 'PerformanceMode', 1); s = ponEn(s, 'GENERAL', 'SkipLoadingDisabledEffects', 1); cambios.push('ReShade en modo rendimiento.'); }
       if (!c.cfg) { s = ponEn(s, 'RenoDX.DLSS5', 'NRPasses', 1); if (nivel !== 'calidad') { s = ponEn(s, 'RenoDX.DLSS5', 'NRHookPoint', 1); s = ponEn(s, 'RenoDX.DLSS5', 'NRDetailStability', 2); cambios.push('DLSS 5 actúa antes del escalado, con una pasada.'); } }
     } else if (nivel !== 'calidad') { const q = valor(s, 'Techniques'); if (q) { const x = q.split(',').filter((y) => /^(DLSS5_Feed|Lumenite_(Kernel|QuantMotion)|MartysMods_Launchpad|vort_MotionEffects)@/i.test(y)); if (x.length && x.length < q.split(',').length) { s = pon(s, 'Techniques', x.join(',')); cambios.push(`${q.split(',').length - x.length} efectos extra apagados.`); } } }
@@ -113,4 +122,4 @@ async function arreglarProfundidad(dir) {
 }
 const HERRAMIENTA = ['C:\\Program Files\\DLSS 5 Swapper\\DLSS 5 Swapper.exe', path.join(process.env.LOCALAPPDATA || '', 'Programs', 'DLSS 5 Swapper', 'DLSS 5 Swapper.exe')];
 const herramienta = () => (process.platform === 'win32' ? HERRAMIENTA.find((f) => fs.existsSync(f)) || null : null);
-module.exports = { profundidad, arreglarProfundidad, estado, quitar, poner, ajustar, herramienta };
+module.exports = { medido, profundidad, arreglarProfundidad, estado, quitar, poner, ajustar, herramienta };
