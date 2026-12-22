@@ -59,7 +59,7 @@
       "DisplayWidth": "{ancho}",
       "DisplayHeight": "{alto}",
       "RefreshRate": "{hz}",
-      "BorderlessWindow": "1",
+      "BorderlessWindow": "0",
       "VSync": "1"
      }
     }
@@ -114,7 +114,7 @@
      "r": "Assassin's Creed Rogue/AssassinRogue.ini",
      "claves": {
       "TextureQuality": "1",
-      "EnvironmentQuality": "3",
+      "EnvironmentQuality": "2",
       "AnisotropicFiltering": "3",
       "ShadowQuality": "2",
       "ReflectionQuality": "2",
@@ -158,7 +158,7 @@
     {
      "r": "plugins/AC-Rogue-Menu-Pointer.asi",
      "a": "AC-Rogue-Menu-Pointer.asi",
-     "h": "2dcde5c9cbc371d7f4f35f38146e45126aaecfb5abeefd17a6c4441db3deab73"
+     "h": "bb481dd6c8de0cfa104449659ac40caf07c37ff3de85becd378f2df5e78db35c"
     },
     {
      "r": "plugins/AC-Rogue-Menu-Pointer.ini",

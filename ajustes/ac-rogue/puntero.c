@@ -21,11 +21,15 @@ static void mueve(u8 *m) {
   if (*px != ux || *py != uy) { fx = *px + .5f; fy = *py + .5f; }
   fx = limite(fx + dx * s * .1f * vel * kx, 1279.9f); fy = limite(fy + dy * s * .1f * vel, 719.9f); *px = ux = (int)fx; *py = uy = (int)fy;
 }
-static void punta(void *a) { int x = *px, y = *py; *px = x + ox > 1279 ? 1279 : x + ox; *py = y + oy > 719 ? 719 : y + oy; rayo(a); *px = x; *py = y; }
+typedef u8 *(*Vista)(void *); static Vista vista; static void **duena; static float ancho = 1; static DWORD hora2; static wchar_t ini[MAX_PATH];
+static float num(const wchar_t *k, const wchar_t *d, const wchar_t *i) { wchar_t t[32]; GetPrivateProfileStringW(L"Pointer", k, d, t, 32, i); return (float)_wtof(t); }
+static void punta(void *a) {
+  int x = *px, y = *py; DWORD t = GetTickCount(); if (t - hora2 > 1000) { hora2 = t; ancho = num(L"Width", L"1.0", ini); if (!(ancho > .3f && ancho < 3)) ancho = 1; static float u; u8 *v = *duena ? vista(*duena) : NULL; if (v) { float *m = (float *)(v + 0x100); if (m[0] != u) { u = m[0]; di("view: %.4f %.4f ratio %.4f, screen %.4f", m[0], m[5], m[0] / m[5], kx * 9 / 16); } } }
+  int nx = (int)(640 + (x + ox - 640) * ancho + .5f), ny = y + oy; *px = nx < 0 ? 0 : nx > 1279 ? 1279 : nx; *py = ny > 719 ? 719 : ny; rayo(a); *px = x; *py = y;
+}
 static u8 *cerca(u8 *q) { SYSTEM_INFO i; GetSystemInfo(&i); for (uintptr_t d = i.dwAllocationGranularity; d < 0x70000000; d += i.dwAllocationGranularity) { u8 *r = VirtualAlloc(q - d - ((uintptr_t)q % i.dwAllocationGranularity), 4096, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE); if (r) return r; } return NULL; }
 static int salto(u8 *p, void *a) { p[0] = 0xff; p[1] = 0x25; memset(p + 2, 0, 4); memcpy(p + 6, &a, 8); return 14; }
 static void escribe(u8 *p, const void *b, int n) { DWORD o; if (VirtualProtect(p, n, PAGE_EXECUTE_READWRITE, &o)) { memcpy(p, b, n); VirtualProtect(p, n, o, &o); FlushInstructionCache(GetCurrentProcess(), p, n); } }
-static float num(const wchar_t *k, const wchar_t *d, const wchar_t *i) { wchar_t t[32]; GetPrivateProfileStringW(L"Pointer", k, d, t, 32, i); return (float)_wtof(t); }
 static void pon(void) {
   wchar_t i[MAX_PATH], g[MAX_PATH]; swprintf(i, MAX_PATH, L"%ls.ini", base); swprintf(g, MAX_PATH, L"%ls.log", base); DeleteFileW(g); if (!GetPrivateProfileIntW(L"Pointer", L"Enabled", 1, i)) return;
   vel = num(L"Speed", L"1.0", i); if (!(vel >= .1f && vel <= 5)) vel = 1; ox = (int)num(L"TipX", L"4", i); oy = (int)num(L"TipY", L"5", i); if (ox < 0 || ox > 20) ox = 4; if (oy < 0 || oy > 20) oy = 5;
@@ -34,7 +38,7 @@ static void pon(void) {
   oA = *(int *)(f + 6); oB = *(int *)(f + 22); oX = *(int *)(f + 35); oS = *(int *)(f + 48);
   py = (int *)(y + 6 + *(int *)(y + 2)); px = py - 1; if ((int *)(r + 6 + *(int *)(r + 2)) != py) { di("addresses do not match: nothing changed"); return; }
   u8 *z = cerca(f); if (!z) { di("no memory near the game"); return; }
-  memcpy(z, f, 14); salto(z + 14, f + 14); orig = (Mueve)(void *)z; u8 *w = z + 64; salto(w, (void *)punta); u8 *l = r + 8; rayo = (Rayo)(void *)(l + 5 + *(int *)(l + 1));
+  memcpy(z, f, 14); salto(z + 14, f + 14); orig = (Mueve)(void *)z; u8 *w = z + 64; salto(w, (void *)punta); u8 *l = r + 8; rayo = (Rayo)(void *)(l + 5 + *(int *)(l + 1)); u8 *q = (u8 *)(void *)rayo; if (q[0x13] != 0x48 || q[0x14] != 0x8b || q[0x15] != 0x0d || q[0x1a] != 0xe8) { di("unknown view: nothing changed"); return; } duena = (void **)(q + 0x1a + *(int *)(q + 0x16)); vista = (Vista)(void *)(q + 0x1f + *(int *)(q + 0x1b)); wcscpy(ini, i);
   u8 j[14]; salto(j, (void *)mueve); escribe(f, j, 14); int64_t d = w - (l + 5); if (d == (int32_t)d) { int32_t e = (int32_t)d; escribe(l + 1, &e, 4); }
   di("ready: speed %.2f, tip %d,%d (%x %x %x)", vel, ox, oy, oA, oX, oS);
 }
