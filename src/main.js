@@ -1,6 +1,6 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell, screen } = require('electron'); const path = require('node:path'); const fs = require('node:fs'); const fsp = require('node:fs/promises'); const { Worker } = require('node:worker_threads'); const { spawn } = require('node:child_process');
-const steam = require('./core/steam'); const tiendas = require('./core/tiendas'); const taller = require('./core/taller'); const fuentes = require('./core/fuentes'); const dlss5 = require('./core/dlss5'); const optimo = require('./core/optimo'); const reshade = require('./core/reshade'); const fluido = require('./core/fluido'); const { Catalogo } = require('./core/catalogo');
+const steam = require('./core/steam'); const tiendas = require('./core/tiendas'); const taller = require('./core/taller'); const fuentes = require('./core/fuentes'); const dlss5 = require('./core/dlss5'); const optimo = require('./core/optimo'); const reshade = require('./core/reshade'); const fluido = require('./core/fluido'); const mods = require('./core/mods'); const { Catalogo } = require('./core/catalogo');
 if (process.env.LATINIZALO_DATOS) app.setPath('userData', process.env.LATINIZALO_DATOS);
 if (!app.requestSingleInstanceLock()) app.quit();
 let win; let cat; let nov = null; let appNov = null; const datos = (...x) => path.join(app.getPath('userData'), ...x);
@@ -52,6 +52,7 @@ async function automatico() {
     if (j.motor === 'ini' && !e.aplicado && !e.aMedias) que = 'aplicar'; else if (e.aplicado && (e.rotos || e.vieja)) que = 'alDia'; if (!que) continue;
     try { await enHilo({ que, p: limpio(j), dir: j.juego.dir, op: {} }, true); hechos.push({ id: j.id, nombre: j.nombre, que }); } catch (_) { fallidos.add(j.id); }
   }
+  for (const h of await modsSolos().catch(() => [])) hechos.push(h);
   for (const h of await afinar().catch(() => [])) hechos.push(h);
   return hechos;
 }
@@ -65,6 +66,14 @@ async function afinar() {
     try { const e = await dlss5.estado(d); if (e.tipo === 'activo' && !e.trampas.length && [null, 'auto'].includes(e.ajuste)) { const m = await dlss5.medido(d, hz); if (m && m.resolucion !== m.actual) { await dlss5.ajustar(d, 'auto', hz); hechos.push({ id: j.id, nombre: j.nombre, que: 'dlss' }); } } } catch (_) { /* abierto */ }
   }
   return hechos;
+}
+/** Parches marcados como automaticos (pantalla ancha): solo si tu monitor no es 16:9 y no lo quitaste antes. Los que ya estan puestos se reparan y actualizan. */
+async function modsSolos() {
+  const hechos = []; const c = cat.mods(); if (!c) return hechos; const p = await elPc(); const r = p.ancho / p.alto; const ancha = r > 1.85 || r < 1.7;
+  for (const j of (await lista()).juegos) {
+    if (!j.juego || j.juego.listo === false) continue; let l = []; try { l = await mods.estado(c, j.juego.dir, bases().documentos, p); } catch (_) { continue; }
+    for (const m of l) { const k = `mod:${j.id}:${m.id}`; if (op().noTocar.includes(k) || fallidos.has(k)) continue; if (!((m.auto && ancha && m.estado === 'falta') || ['actualizar', 'reparar'].includes(m.estado))) continue; try { await mods.poner(c, j.juego.dir, bases().documentos, p, m.id); hechos.push({ id: j.id, nombre: j.nombre, que: 'mod' }); } catch (e) { if (e.code !== 'OCUPADO') fallidos.add(k); } }
+  } return hechos;
 }
 /** ReShade viejo en los juegos. Con la opcion puesta lo actualiza solo; los juegos abiertos y los que usan antitrampas se saltan. */
 async function reshades(hacer) {
@@ -134,6 +143,10 @@ const H = {
   async reshade(id) { const d = (await buscar(id)).juego.dir; const e = await reshade.estado(d); return { ...e, fijo: !!e.vieja && (await dlss5.estado(d)).tipo === 'activo' }; },
   async reshadeHacer(id, que) { const d = (await buscar(id)).juego.dir; const k = `reshade:${id}`; if (que !== 'volver' && (await dlss5.estado(d)).tipo === 'activo') throw new Error('Con DLSS 5 puesto no cambio ReShade: el juego puede quedarse colgado al abrir.'); op().noTocar = op().noTocar.filter((x) => x !== k); if (que === 'volver') op().noTocar.push(k); const r = que === 'volver' ? await reshade.volver(d) : await reshade.actualizar(d, datos('reshade')); guarda(); return { ...r, estado: await H.reshade(id) }; },
   async reshades(hacer) { return reshades(hacer === true || op().reshade); },
+  async mods(id) { const j = await buscar(id); return mods.estado(cat.mods(), j.juego.dir, bases().documentos, await elPc()); },
+  /** Todos los juegos con parches de este tipo, para la vista general. */
+  async modsTodos() { const r = []; for (const j of (await lista()).juegos) if (j.juego) { const l = await mods.estado(cat.mods(), j.juego.dir, bases().documentos, await elPc()).catch(() => []); if (l.length) r.push({ id: j.id, nombre: j.nombre, mods: l }); } return r; },
+  async modHacer(id, m, que) { const j = await buscar(id); const k = `mod:${id}:${m}`; const d = j.juego.dir; if (que === 'quitar') await mods.quitar(cat.mods(), d, bases().documentos, m); else await mods.poner(cat.mods(), d, bases().documentos, await elPc(), m); op().noTocar = op().noTocar.filter((x) => x !== k); if (que === 'quitar') op().noTocar.push(k); guarda(); fallidos.delete(k); return { estado: await H.mods(id) }; },
   async raton(id) { const j = await buscar(id); return fluido.raton(await gus(j), j.id, datos('ajustes')); },
   async ratonHacer(id, que) { const j = await buscar(id); const k = `raton:${id}`; op().noTocar = op().noTocar.filter((x) => x !== k); if (que === 'volver') op().noTocar.push(k); guarda(); const r = que === 'volver' ? await fluido.ratonVolver(j.id, datos('ajustes')) : await fluido.ratonPoner(await gus(j), j.id, datos('ajustes')); return { ...r, estado: await H.raton(id) }; },
   async dlss(id) { return dlss5.estado((await buscar(id)).juego.dir); },

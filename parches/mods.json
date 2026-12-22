@@ -1,0 +1,338 @@
+{
+ "mods": [
+  {
+   "id": "acr-pantalla",
+   "version": "1.0.0",
+   "juego": {
+    "exe": "ACC.exe",
+    "marca": "DataPC_NorthAtlantic.forge"
+   },
+   "publicacion": "parches-v1",
+   "auto": true,
+   "nombre": [
+    "Pantalla ancha y completa",
+    "Ultrawide fullscreen",
+    "Tela ultrawide completa",
+    "Plein écran ultra-large",
+    "Schermo intero ultrawide"
+   ],
+   "texto": [
+    "Llena la pantalla en 21:9 y 32:9, también en los menús. Quita el límite de FPS, activa VSync y usa la resolución y los hercios de tu monitor.",
+    "Fills 21:9 and 32:9 screens, menus included. Removes the FPS cap, turns VSync on and uses your monitor’s resolution and refresh rate.",
+    "Preenche telas 21:9 e 32:9, inclusive nos menus. Remove o limite de FPS, ativa o VSync e usa a resolução e os hertz do seu monitor.",
+    "Remplit les écrans 21:9 et 32:9, menus compris. Supprime la limite de FPS, active la VSync et utilise la définition et la fréquence de votre écran.",
+    "Riempie gli schermi 21:9 e 32:9, menu compresi. Toglie il limite di FPS, attiva il VSync e usa risoluzione e frequenza del monitor."
+   ],
+   "archivos": [
+    {
+     "r": "dinput8.dll",
+     "a": "dinput8-x64.dll",
+     "h": "c4248c3cf49f2647d15a32d546cd30bfb5f572e5c95c80e62b0389baf8920d68",
+     "cargador": true
+    },
+    {
+     "r": "plugins/AC.Rogue.PatchFix.asi",
+     "a": "AC.Rogue.PatchFix.asi",
+     "h": "805b30615d38486461cc2f7ecee873df91bafa099d2e1b6da4dcb200b226d87f",
+     "antes": [
+      "340f48fc58e6ec33fe9f524cc90d1eff6ab48ba8e749265f68285fabc29fda79"
+     ]
+    },
+    {
+     "r": "plugins/AC.Rogue.PatchFix.ini",
+     "a": "AC.Rogue.PatchFix.ini",
+     "h": "5c8a56396f0e83ce3975a4b4427a79af3c4d7c269af996d124084c59dd922257"
+    }
+   ],
+   "restos": [
+    "plugins/AC.Rogue.PatchFix.log",
+    "plugins/AC.Rogue.PatchFix.1.log",
+    "plugins/AC.Rogue.PatchFix.2.log",
+    "plugins/AC.Rogue.PatchFix.3.log",
+    "plugins/AC.Rogue.PatchFix.journal"
+   ],
+   "ajustes": [
+    {
+     "en": "documentos",
+     "r": "Assassin's Creed Rogue/AssassinRogue.ini",
+     "claves": {
+      "DisplayWidth": "{ancho}",
+      "DisplayHeight": "{alto}",
+      "RefreshRate": "{hz}",
+      "BorderlessWindow": "1",
+      "VSync": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "acr-texturas",
+   "version": "1.0.0",
+   "juego": {
+    "exe": "ACC.exe",
+    "marca": "DataPC_NorthAtlantic.forge"
+   },
+   "publicacion": "parches-v1",
+   "nombre": [
+    "Texturas nítidas y calidad alta",
+    "Sharp textures and high quality",
+    "Texturas nítidas e alta qualidade",
+    "Textures nettes et haute qualité",
+    "Texture nitide e alta qualità"
+   ],
+   "texto": [
+    "Sube texturas, reflejos, sombras y efectos, y aplica filtrado 16x. No añade texturas nuevas: muestra las del juego con todo su detalle.",
+    "Raises textures, reflections, shadows and effects, and forces 16x filtering. It adds no new textures: it shows the game’s own in full detail.",
+    "Aumenta texturas, reflexos, sombras e efeitos, com filtro 16x. Não adiciona texturas: mostra as do jogo com todo o detalhe.",
+    "Augmente textures, reflets, ombres et effets, avec un filtrage 16x. N’ajoute aucune texture : montre celles du jeu en détail.",
+    "Alza texture, riflessi, ombre ed effetti, con filtro 16x. Non aggiunge texture: mostra quelle del gioco in dettaglio."
+   ],
+   "archivos": [
+    {
+     "r": "dinput8.dll",
+     "a": "dinput8-x64.dll",
+     "h": "c4248c3cf49f2647d15a32d546cd30bfb5f572e5c95c80e62b0389baf8920d68",
+     "cargador": true
+    },
+    {
+     "r": "plugins/AC-Rogue-Sharp-Textures.asi",
+     "a": "AC-Rogue-Sharp-Textures.asi",
+     "h": "90a927772f5ae39edfd7c0929dd32700fca86d88e7d8cd4888075aa0f1641549"
+    },
+    {
+     "r": "plugins/AC-Rogue-Sharp-Textures.ini",
+     "a": "AC-Rogue-Sharp-Textures.ini",
+     "h": "97813f87c9c930ff5e54e3a9b68956491e0b0be76d0f247a4bcdf9cf961ad767"
+    }
+   ],
+   "restos": [
+    "plugins/AC-Rogue-Sharp-Textures.log"
+   ],
+   "ajustes": [
+    {
+     "en": "documentos",
+     "r": "Assassin's Creed Rogue/AssassinRogue.ini",
+     "claves": {
+      "TextureQuality": "1",
+      "EnvironmentQuality": "3",
+      "AnisotropicFiltering": "3",
+      "ShadowQuality": "2",
+      "ReflectionQuality": "2",
+      "PostFX": "1",
+      "UseGodRays": "1",
+      "SSAO": "1",
+      "UseVolumetricFog": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "acr-puntero",
+   "version": "1.0.0",
+   "juego": {
+    "exe": "ACC.exe",
+    "marca": "DataPC_NorthAtlantic.forge"
+   },
+   "publicacion": "parches-v1",
+   "nombre": [
+    "Ratón preciso en los menús",
+    "Precise mouse in menus",
+    "Mouse preciso nos menus",
+    "Souris précise dans les menus",
+    "Mouse preciso nei menu"
+   ],
+   "texto": [
+    "El juego pierde los movimientos lentos y selecciona al lado de la flecha. Esto lo corrige.",
+    "The game loses slow movements and selects next to the arrow. This corrects both.",
+    "O jogo perde movimentos lentos e seleciona ao lado da seta. Isto corrige.",
+    "Le jeu perd les mouvements lents et sélectionne à côté de la flèche. Ceci corrige les deux.",
+    "Il gioco perde i movimenti lenti e seleziona accanto alla freccia. Questo lo corregge."
+   ],
+   "archivos": [
+    {
+     "r": "dinput8.dll",
+     "a": "dinput8-x64.dll",
+     "h": "c4248c3cf49f2647d15a32d546cd30bfb5f572e5c95c80e62b0389baf8920d68",
+     "cargador": true
+    },
+    {
+     "r": "plugins/AC-Rogue-Menu-Pointer.asi",
+     "a": "AC-Rogue-Menu-Pointer.asi",
+     "h": "2dcde5c9cbc371d7f4f35f38146e45126aaecfb5abeefd17a6c4441db3deab73"
+    },
+    {
+     "r": "plugins/AC-Rogue-Menu-Pointer.ini",
+     "a": "AC-Rogue-Menu-Pointer.ini",
+     "h": "b40fb3f193c758fbb4de10b60dcf61a966136abd4f14f752d2850c2ceccd912f"
+    }
+   ],
+   "restos": [
+    "plugins/AC-Rogue-Menu-Pointer.log"
+   ]
+  },
+  {
+   "id": "acr-intro",
+   "version": "1.0.0",
+   "juego": {
+    "exe": "ACC.exe",
+    "marca": "DataPC_NorthAtlantic.forge"
+   },
+   "nombre": [
+    "Saltar la intro",
+    "Skip the intro",
+    "Pular a introdução",
+    "Passer l’intro",
+    "Salta l’intro"
+   ],
+   "texto": [
+    "Va directo al menú, sin logotipos ni avisos.",
+    "Goes straight to the menu, without logos or warnings.",
+    "Vai direto ao menu, sem logotipos nem avisos.",
+    "Va droit au menu, sans logos ni avertissements.",
+    "Va dritto al menu, senza loghi né avvisi."
+   ],
+   "apagar": [
+    "videos/ubi_logo.bik",
+    "videos/abstergo_logo.bik",
+    "videos/acr_logo.bik",
+    "videos/br/warning_disclaimer.bik",
+    "videos/de/warning_disclaimer.bik",
+    "videos/du/warning_disclaimer.bik",
+    "videos/en/warning_disclaimer.bik",
+    "videos/fr/warning_disclaimer.bik",
+    "videos/it/warning_disclaimer.bik",
+    "videos/jp/warning_disclaimer.bik",
+    "videos/ko/warning_disclaimer.bik",
+    "videos/mx/warning_disclaimer.bik",
+    "videos/pl/warning_disclaimer.bik",
+    "videos/ru/warning_disclaimer.bik",
+    "videos/sp/warning_disclaimer.bik",
+    "videos/tw/warning_disclaimer.bik"
+   ]
+  },
+  {
+   "id": "dmc-idioma",
+   "version": "1.0.0",
+   "juego": {
+    "exe": "Binaries/Win32/DMC-DevilMayCry.exe"
+   },
+   "publicacion": "parches-v1",
+   "choca": [
+    "Binaries/Win32/DmC-21x9-ES.asi"
+   ],
+   "nombre": [
+    "Idioma de Steam (sin japonés)",
+    "Steam language (no Japanese)",
+    "Idioma do Steam (sem japonês)",
+    "Langue de Steam (sans japonais)",
+    "Lingua di Steam (senza giapponese)"
+   ],
+   "texto": [
+    "El juego usa el idioma que elegiste en Steam: textos, voces y vídeos.",
+    "The game uses the language you chose in Steam: text, voices and movies.",
+    "O jogo usa o idioma escolhido no Steam: textos, vozes e vídeos.",
+    "Le jeu utilise la langue choisie dans Steam : textes, voix et vidéos.",
+    "Il gioco usa la lingua scelta in Steam: testi, voci e filmati."
+   ],
+   "archivos": [
+    {
+     "r": "Binaries/Win32/dinput8.dll",
+     "a": "dinput8-x86.dll",
+     "h": "d5a059aa467a7a7127c8f6169f79fa63ff0f55986ee9eb2fd9a281bebf2aa2e6",
+     "cargador": true
+    },
+    {
+     "r": "Binaries/Win32/DmC-Steam-Language-Fix.asi",
+     "a": "DmC-Steam-Language-Fix.asi",
+     "h": "d2582c3015a45aa3da4474ce406c7ddcd31a6923eb32719cf86c870b754c5b46"
+    },
+    {
+     "r": "Binaries/Win32/DmC-Steam-Language-Fix.ini",
+     "a": "DmC-Steam-Language-Fix.ini",
+     "h": "a282beb878e46e8921d226403bb539eb842bdf0aee17cf204549c065e864f026"
+    }
+   ],
+   "restos": [
+    "Binaries/Win32/DmC-Steam-Language-Fix.log"
+   ]
+  },
+  {
+   "id": "dmc-pantalla",
+   "version": "1.0.0",
+   "juego": {
+    "exe": "Binaries/Win32/DMC-DevilMayCry.exe"
+   },
+   "publicacion": "parches-v1",
+   "choca": [
+    "Binaries/Win32/DmC-21x9-ES.asi"
+   ],
+   "exigeAjustes": true,
+   "nombre": [
+    "Pantalla ancha: juego, vídeos y menús",
+    "Ultrawide: gameplay, movies and menus",
+    "Ultrawide: jogo, vídeos e menus",
+    "Ultra-large : jeu, vidéos et menus",
+    "Ultrawide: gioco, filmati e menu"
+   ],
+   "texto": [
+    "Llena la pantalla sin bordes, con la resolución de tu monitor. Incluye Any Aspect Ratio, de TLin-Y.",
+    "Fills the screen without borders at your monitor’s resolution. Includes Any Aspect Ratio by TLin-Y.",
+    "Preenche a tela sem bordas, na resolução do seu monitor. Inclui Any Aspect Ratio, de TLin-Y.",
+    "Remplit l’écran sans bordure, à la définition de votre moniteur. Inclut Any Aspect Ratio de TLin-Y.",
+    "Riempie lo schermo senza bordi, alla risoluzione del monitor. Include Any Aspect Ratio di TLin-Y."
+   ],
+   "archivos": [
+    {
+     "r": "Binaries/Win32/dinput8.dll",
+     "a": "dinput8-x86.dll",
+     "h": "d5a059aa467a7a7127c8f6169f79fa63ff0f55986ee9eb2fd9a281bebf2aa2e6",
+     "cargador": true
+    },
+    {
+     "r": "Binaries/Win32/DMC-DevilMayCry_ARFix.asi",
+     "a": "DMC-DevilMayCry_ARFix.asi",
+     "h": "2e4f2d8bf707591de9132dded5672fab3ccea552ce2f5739fcd47f448af54062"
+    },
+    {
+     "r": "Binaries/Win32/DMC-DevilMayCry_ARFix.ini",
+     "a": "DMC-DevilMayCry_ARFix.ini",
+     "h": "395623a222cee515fb7a452a5b1f0c8844be0b7304daae8305a2773e61346f45"
+    },
+    {
+     "r": "Binaries/Win32/DmC-Ultrawide-Movies-Menus.asi",
+     "a": "DmC-Ultrawide-Movies-Menus.asi",
+     "h": "578cb630f90d1bb2a016761749b4fe175bd11d2dc92088e2159d7928f3e702e6"
+    },
+    {
+     "r": "Binaries/Win32/DmC-Ultrawide-Movies-Menus.ini",
+     "a": "DmC-Ultrawide-Movies-Menus.ini",
+     "h": "963e682824c52e35aaa3d4b7e3313317f6502edb384cf1bb8ce2a1185368786b"
+    }
+   ],
+   "restos": [
+    "Binaries/Win32/DMC-DevilMayCry_ARFix.log",
+    "Binaries/Win32/DmC-Ultrawide-Movies-Menus.log"
+   ],
+   "ajustes": [
+    {
+     "en": "juego",
+     "r": "Binaries/Win32/DMC-DevilMayCry_ARFix.ini",
+     "claves": {
+      "Width": "{ancho}",
+      "Height": "{alto}",
+      "Borderless": "true"
+     }
+    },
+    {
+     "en": "documentos",
+     "r": "My Games/UnrealEngine3/DevilGame/QlocConfig.ini",
+     "claves": {
+      "ResWidth": "{ancho}",
+      "ResHeight": "{alto}",
+      "Fullscreen": "false"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -11,6 +11,30 @@ const BANDERAS = {
 function bandera(k) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 60 40'); s.setAttribute('class', 'bandera'); s.setAttribute('aria-hidden', 'true'); const d = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${BANDERAS[k] || BANDERAS.es}</svg>`, 'image/svg+xml'); s.append(...[...d.documentElement.childNodes].map((n) => document.importNode(n, true))); return s; }
 
 const TEXTOS = `
+Parches de juegos|Game patches|Patches de jogos|Patchs de jeux|Patch dei giochi
+Parches de este juego|Patches for this game|Patches deste jogo|Patchs pour ce jeu|Patch per questo gioco
+Instalado|Installed|Instalado|Installé|Installata
+No instalado|Not installed|Não instalado|Non installé|Non installata
+Le faltan archivos|Some files are missing|Faltam arquivos|Fichiers manquants|Mancano dei file
+Hay una versión nueva|A new version is available|Há uma versão nova|Nouvelle version disponible|C’è una nuova versione
+No es compatible con otro mod que tienes|Not compatible with another mod you have|Incompatível com outro mod que você tem|Incompatible avec un autre mod présent|Incompatibile con un altro mod presente
+Instalar|Install|Instalar|Installer|Installa
+Instalar todos|Install all|Instalar todos|Tout installer|Installa tutte
+Actualizar|Update|Atualizar|Mettre à jour|Aggiorna
+Desinstalar|Uninstall|Desinstalar|Désinstaller|Disinstalla
+Volver a ajustar|Apply again|Ajustar de novo|Réappliquer|Applica di nuovo
+Cambiaste algún ajuste en el juego.|You changed a setting in the game.|Você mudou algum ajuste no jogo.|Vous avez modifié un réglage dans le jeu.|Hai cambiato un’impostazione nel gioco.
+Instalando el parche|Installing the patch|Instalando o patch|Installation du patch|Installazione della patch
+Quitando el parche|Removing the patch|Removendo o patch|Suppression du patch|Rimozione della patch
+Listo. Se activa al abrir el juego.|Done. It starts working when you open the game.|Pronto. Ativa ao abrir o jogo.|C’est fait. Actif au lancement du jeu.|Fatto. Si attiva all’apertura del gioco.
+Parche quitado. El juego quedó como estaba.|Patch removed. The game is back to how it was.|Patch removido. O jogo voltou a ser como era.|Patch retiré. Le jeu est revenu à son état d’origine.|Patch rimossa. Il gioco è tornato com’era.
+{n} de {m} instalados|{n} of {m} installed|{n} de {m} instalados|{n} installés sur {m}|{n} di {m} installate
+Buscando…|Searching…|Procurando…|Recherche…|Ricerca…
+Todavía no hay parches de este tipo para tus juegos. Los nuevos llegan solos.|There are no patches of this kind for your games yet. New ones arrive on their own.|Ainda não há patches deste tipo para seus jogos. Os novos chegam sozinhos.|Aucun patch de ce type pour vos jeux pour l’instant. Les nouveaux arrivent tout seuls.|Non ci sono ancora patch di questo tipo per i tuoi giochi. Le nuove arrivano da sole.
+Ya hay un mod parecido en este juego. Quítalo antes de poner este.|A similar mod is already in this game. Remove it before installing this one.|Já existe um mod parecido neste jogo. Remova-o antes de instalar este.|Un mod similaire est déjà présent. Retirez-le avant d’installer celui-ci.|C’è già un mod simile in questo gioco. Toglilo prima di installare questa.
+No pude descargar el parche. Revisa tu conexión.|The patch couldn’t be downloaded. Check your connection.|Não foi possível baixar o patch. Verifique sua conexão.|Impossible de télécharger le patch. Vérifiez votre connexion.|Impossibile scaricare la patch. Controlla la connessione.
+La descarga no coincide con la publicación. No cambié nada.|The download doesn’t match the release. Nothing was changed.|O download não corresponde à publicação. Nada foi alterado.|Le téléchargement ne correspond pas à la publication. Rien n’a été modifié.|Il download non corrisponde alla pubblicazione. Nulla è stato modificato.
+Abre el juego una vez para que cree sus ajustes.|Open the game once so it creates its settings.|Abra o jogo uma vez para criar os ajustes.|Ouvrez le jeu une fois pour qu’il crée ses réglages.|Apri il gioco una volta perché crei le impostazioni.
 Agregar un juego|Add a game|Adicionar um jogo|Ajouter un jeu|Aggiungi un gioco
 Idioma, tema y opciones|Language, theme and options|Idioma, tema e opções|Langue, thème et options|Lingua, tema e opzioni
 Idioma|Language|Idioma|Langue|Lingua
@@ -23,7 +47,7 @@ Claro|Light|Claro|Clair|Chiaro
 Contraste|Contrast|Contraste|Contraste|Contrasto
 Versión {v}|Version {v}|Versão {v}|Version {v}|Versione {v}
 Configurar los juegos automáticamente|Set up games automatically|Configurar os jogos automaticamente|Configurer les jeux automatiquement|Configura i giochi automaticamente
-Al instalar o actualizar un juego, activa el latino si ya viene escondido y repara los parches que tenías puestos, quita el suavizado del ratón en juegos de Unreal y ajusta DLSS 5 con los FPS que mide. Si deshaces algo, no lo vuelve a poner.|When you install or update a game, it turns on Latin American Spanish if it’s hidden inside, repairs your patches, removes mouse smoothing in Unreal games and tunes DLSS 5 with the FPS it measures. Anything you undo stays undone.|Ao instalar ou atualizar um jogo, ativa o espanhol latino se ele já vier escondido, repara seus patches, tira a suavização do mouse em jogos Unreal e ajusta o DLSS 5 com os FPS que mede. O que você desfizer não volta.|Quand vous installez ou mettez à jour un jeu, il active l’espagnol latino s’il est caché, répare vos patchs, retire le lissage de la souris dans les jeux Unreal et règle DLSS 5 selon les FPS mesurés. Ce que vous annulez n’est pas remis.|Quando installi o aggiorni un gioco, attiva lo spagnolo latino se è nascosto, ripara le patch, toglie l’attenuazione del mouse nei giochi Unreal e regola DLSS 5 con gli FPS che misura. Ciò che annulli non torna.
+Al instalar o actualizar un juego, activa el latino si ya viene escondido y repara los parches que tenías puestos, quita el suavizado del ratón en juegos de Unreal, ajusta DLSS 5 con los FPS que mide y pone la pantalla ancha si tu monitor la necesita. Si deshaces algo, no lo vuelve a poner.|When you install or update a game, it turns on Latin American Spanish if it’s hidden inside, repairs your patches, removes mouse smoothing in Unreal games, tunes DLSS 5 with the FPS it measures and adds ultrawide support if your monitor needs it. Anything you undo stays undone.|Ao instalar ou atualizar um jogo, ativa o espanhol latino se ele já vier escondido, repara seus patches, tira a suavização do mouse em jogos Unreal, ajusta o DLSS 5 com os FPS que mede e põe a tela ultrawide se o seu monitor precisar. O que você desfizer não volta.|Quand vous installez ou mettez à jour un jeu, il active l’espagnol latino s’il est caché, répare vos patchs, retire le lissage de la souris dans les jeux Unreal, règle DLSS 5 selon les FPS mesurés et active l’ultra-large si votre écran le demande. Ce que vous annulez n’est pas remis.|Quando installi o aggiorni un gioco, attiva lo spagnolo latino se è nascosto, ripara le patch, toglie l’attenuazione del mouse nei giochi Unreal, regola DLSS 5 con gli FPS che misura e attiva l’ultrawide se il monitor lo richiede. Ciò che annulli non torna.
 Tu PC|Your PC|Seu PC|Votre PC|Il tuo PC
 Gráfica|Graphics card|Placa de vídeo|Carte graphique|Scheda video
 Pantalla|Screen|Tela|Écran|Schermo
