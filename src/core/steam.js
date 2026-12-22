@@ -30,7 +30,7 @@ async function juegos(r) {
     for (const f of n.filter((x) => /^appmanifest_\d+\.acf$/i.test(x))) {
       try {
         const a = vdf(await fsp.readFile(path.join(d, f), 'utf8')).appstate || {}; const g = path.join(d, 'common', a.installdir || '');
-        if (a.installdir && fs.existsSync(g)) out.push({ appid: Number(a.appid), name: a.name, dir: g, carpeta: a.installdir, idioma: ((a.userconfig || {}).language || (a.mountedconfig || {}).language || '').toLowerCase() });
+        if (a.installdir && fs.existsSync(g)) out.push({ appid: Number(a.appid), name: a.name, dir: g, carpeta: a.installdir, listo: Number(a.stateflags || 4) % 8 === 4, idioma: ((a.userconfig || {}).language || (a.mountedconfig || {}).language || '').toLowerCase() });
       } catch (_) { /* manifiesto a medias */ }
     }
   }
@@ -57,4 +57,4 @@ async function diagnostico(r, appid) {
   if (sal && sal[1] !== '0') out.push({ id: 'cierre', nivel: 'aviso', titulo: `El juego se cerró solo la última vez (código ${sal[1]})`, texto: 'Prueba en Steam: Propiedades › Archivos instalados › Verificar integridad. Después vuelve a aplicar el parche.' });
   return out;
 }
-module.exports = { vdf, raiz, juegos, diagnostico };
+module.exports = { vdf, raiz, bibliotecas, juegos, diagnostico };

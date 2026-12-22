@@ -8,7 +8,7 @@ Pon tus juegos de PC en español latino con los archivos de **tu propia copia**.
 
 ## Cómo se usa
 
-1. Abre Latinízalo. Encuentra solo los juegos que tienes en Steam; si falta alguno, elige su carpeta.
+1. Abre Latinízalo. Encuentra solo los juegos de Steam, Epic Games, GOG y Ubisoft, y añade los que instales después. Si falta alguno, usa **Agregar un juego**.
 2. Elige el juego y de dónde salen las voces: una carpeta, un RAR (también en partes), un ZIP o un 7z.
 3. Listo. **Volver al original** lo deshace.
 
@@ -25,6 +25,12 @@ El instalador no está firmado, así que Windows puede avisar la primera vez. Ca
 | Batman: Arkham Origins | Ajuste escondido | Método de la comunidad |
 | Alan Wake | Parámetro de inicio | Método de la comunidad |
 | Rise y Shadow of the Tomb Raider | Se elige en el propio juego | Método de la comunidad |
+
+## Gráficos para tu PC
+
+En los juegos de Unreal Engine, Latinízalo lee tu gráfica, tu memoria de vídeo y tu pantalla, y adapta resolución, límite de FPS y niveles de calidad. Solo cambia opciones que el juego ya tiene en su archivo y guarda los valores anteriores.
+
+Es un cálculo con la tabla de [`parches/ajustes.json`](parches/ajustes.json), no una medición de cada juego en cada PC. Los niveles son los de la [documentación de Epic](https://dev.epicgames.com/documentation/unreal-engine/scalability-reference-for-unreal-engine). Si tienes una configuración probada para un juego, propón el cambio.
 
 ## DLSS 5
 

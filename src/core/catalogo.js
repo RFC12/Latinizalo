@@ -35,6 +35,7 @@ class Catalogo {
     const { i, d } = this.indice();
     return i.parches.map((x) => { try { const p = validar(JSON.parse(fs.readFileSync(path.join(d, `${x.id}.json`), 'utf8'))); return p; } catch (_) { return null; } }).filter(Boolean);
   }
+  ajustes() { const { d } = this.indice(); for (const x of [d, this.base]) try { return require('./optimo').validar(JSON.parse(fs.readFileSync(path.join(x, 'ajustes.json'), 'utf8'))); } catch (_) { /* la que trae la app */ } return null; }
   emblema(p) { const { d } = this.indice(); try { return fs.readFileSync(path.join(d, p.emblema), 'utf8'); } catch (_) { return ''; } }
   async get(rel, max = 262144) {
     const r = await this.traer(this.url + rel, { cache: 'no-store', signal: AbortSignal.timeout(15000) }); if (!r.ok) throw mal(`GitHub respondió ${r.status}`);
@@ -62,6 +63,7 @@ class Catalogo {
       const p = JSON.parse(await fsp.readFile(path.join(t, `${x.id}.json`), 'utf8')); if (p.id !== x.id || p.version !== x.version) throw mal(`${x.id}.json no coincide con el índice; se descarta la actualización`);
       try { validar(p); } catch (e) { if (e.code !== 'APP_VIEJA') throw e; }
     }
+    if (nov.indice.ajustes) { const ya = this.leer('ajustes.json'); const b = ya && sha(ya.b) === nov.indice.ajustes ? ya.b : await this.get('ajustes.json'); if (sha(b) !== nov.indice.ajustes) throw mal('ajustes.json no coincide con su huella; se descarta la actualización'); require('./optimo').validar(JSON.parse(b)); await fsp.writeFile(path.join(t, 'ajustes.json'), b); }
     await fsp.writeFile(path.join(t, 'indice.json'), JSON.stringify(nov.indice)); await fsp.rm(this.dir, { recursive: true, force: true }); await fsp.rename(t, this.dir);
     return nov.cambios;
   }

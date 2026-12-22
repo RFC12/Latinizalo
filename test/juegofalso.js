@@ -31,8 +31,9 @@ function steam(raiz) {
   m(A, 391220, 'Rise of the Tomb Raider', 'english');
   fs.mkdirSync(path.join(B, 'steamapps', 'common', 'Copia vieja', '_DLSS5_Backup'), { recursive: true });
   const gt = m(A, 1184050, 'Gears Tactics', 'spanish'); const mod = { 'dxgi.dll': 'r', 'dlss5-feed.addon64': 'a', 'nvngx_dlssnr.dll': 'n', 'dlss5-feed.cfg': 'work_resolution=100\r\n' }; for (const [n, t] of Object.entries(mod)) fs.writeFileSync(path.join(gt, n), t); fs.mkdirSync(path.join(gt, '_DLSS5_Backup')); fs.writeFileSync(path.join(gt, '_DLSS5_Backup', 'manifest.json'), JSON.stringify({ game: { bitness: 64 }, replaced: [], added: Object.keys(mod) }));
+  const pal = m(B, 1623730, 'Palworld', 'spanish'); fs.mkdirSync(path.join(pal, 'Pal', 'Content', 'Paks'), { recursive: true }); const L = path.join(raiz, 'Local'); const cfg = path.join(L, 'Pal', 'Saved', 'Config', 'Windows'); fs.mkdirSync(cfg, { recursive: true }); fs.writeFileSync(path.join(cfg, 'GameUserSettings.ini'), '[ScalabilityGroups]\r\nsg.ShadowQuality=3\r\nsg.TextureQuality=1\r\nFrameRateLimit=0.000000\r\n');
   fs.writeFileSync(path.join(A, 'logs', 'content_log.txt'), '[x] AppID 202970 failed to update ownership ticket (Access Denied)\n'); fs.writeFileSync(path.join(A, 'logs', 'gameprocess_log.txt'), '[x] AppID 202970 no longer tracking PID 1, exit code 53\n'); fs.writeFileSync(path.join(A, 'logs', 'console_log.txt'), '[x] GameAction [AppID 202970, ActionID 9] : LaunchApp waiting for user response to SynchronizingCloud "syncfailed"\n');
-  return { raiz: A, bo, otra, awd, bat, gt };
+  return { raiz: A, bo, otra, awd, bat, gt, local: L, disco2: B, nuevo: () => m(B, 750920, 'Shadow of the Tomb Raider', 'spanish') };
 }
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'lat-'));
 module.exports = { steam, aw, tono, wav, tmp, MAG };

@@ -83,14 +83,14 @@ async function configuracion(dir, v, r) {
 async function ajustar(dir, nivel) {
   const v = await mirar(dir); const c = await configuracion(dir, v, await registro(dir)); if (!c.archivos.length) throw err('Abre el juego una vez con DLSS 5 puesto para que cree sus ajustes.', 'SIN_AJUSTES');
   const ficha = path.join(dir, '_latinizalo', 'dlss5-ajuste.json'); const g = leer(ficha) || { nivel: null, antes: {} }; const cambios = [];
-  if (nivel === 'original') { for (const [f, t] of Object.entries(g.antes)) await fsp.writeFile(dentro(dir, f), t, 'latin1'); await fsp.rm(ficha, { force: true }); await fsp.rmdir(path.dirname(ficha)).catch(() => {}); return { cambios: ['Ajustes originales'] }; }
+  if (nivel === 'original') { for (const [f, t] of Object.entries(g.antes)) await fsp.writeFile(dentro(dir, f), t, 'latin1'); await fsp.rm(ficha, { force: true }); await fsp.rmdir(path.dirname(ficha)).catch(() => {}); return { cambios: ['Ajustes originales.'] }; }
   if (!NIVEL[nivel]) throw err('Ajuste desconocido', 'AJUSTE');
   for (const f of c.archivos) {
     const p = dentro(dir, f); const t = g.antes[f] !== undefined ? g.antes[f] : await fsp.readFile(p, 'latin1'); if (g.antes[f] === undefined) g.antes[f] = t; let s = t; // siempre desde el original
-    if (/feed\.cfg$/i.test(f)) { if (!c.bits32) { s = pon(pon(s, 'work_resolution', NIVEL[nivel]), 'work_upscale', NIVEL[nivel] < 100 ? 1 : 0); cambios.push(`DLSS 5 trabaja al ${NIVEL[nivel]} % de la resolución`); } } else if (/ReShade\.ini$/i.test(f)) {
-      if (nivel !== 'calidad') { s = ponEn(s, 'GENERAL', 'PerformanceMode', 1); s = ponEn(s, 'GENERAL', 'SkipLoadingDisabledEffects', 1); cambios.push('ReShade en modo rendimiento'); }
-      if (!c.cfg) { s = ponEn(s, 'RenoDX.DLSS5', 'NRPasses', 1); if (nivel !== 'calidad') { s = ponEn(s, 'RenoDX.DLSS5', 'NRHookPoint', 1); s = ponEn(s, 'RenoDX.DLSS5', 'NRDetailStability', 2); cambios.push('DLSS 5 actúa antes del escalado, con una pasada'); } }
-    } else if (nivel !== 'calidad') { const q = valor(s, 'Techniques'); if (q) { const x = q.split(',').filter((y) => /^(DLSS5_Feed|Lumenite_(Kernel|QuantMotion)|MartysMods_Launchpad|vort_MotionEffects)@/i.test(y)); if (x.length && x.length < q.split(',').length) { s = pon(s, 'Techniques', x.join(',')); cambios.push(`${q.split(',').length - x.length} efectos extra apagados`); } } }
+    if (/feed\.cfg$/i.test(f)) { if (!c.bits32) { s = pon(pon(s, 'work_resolution', NIVEL[nivel]), 'work_upscale', NIVEL[nivel] < 100 ? 1 : 0); cambios.push(`DLSS 5 trabaja al ${NIVEL[nivel]} % de la resolución.`); } } else if (/ReShade\.ini$/i.test(f)) {
+      if (nivel !== 'calidad') { s = ponEn(s, 'GENERAL', 'PerformanceMode', 1); s = ponEn(s, 'GENERAL', 'SkipLoadingDisabledEffects', 1); cambios.push('ReShade en modo rendimiento.'); }
+      if (!c.cfg) { s = ponEn(s, 'RenoDX.DLSS5', 'NRPasses', 1); if (nivel !== 'calidad') { s = ponEn(s, 'RenoDX.DLSS5', 'NRHookPoint', 1); s = ponEn(s, 'RenoDX.DLSS5', 'NRDetailStability', 2); cambios.push('DLSS 5 actúa antes del escalado, con una pasada.'); } }
+    } else if (nivel !== 'calidad') { const q = valor(s, 'Techniques'); if (q) { const x = q.split(',').filter((y) => /^(DLSS5_Feed|Lumenite_(Kernel|QuantMotion)|MartysMods_Launchpad|vort_MotionEffects)@/i.test(y)); if (x.length && x.length < q.split(',').length) { s = pon(s, 'Techniques', x.join(',')); cambios.push(`${q.split(',').length - x.length} efectos extra apagados.`); } } }
     if (s !== await fsp.readFile(p, 'latin1')) await fsp.writeFile(p, s, 'latin1').catch((e) => { throw claro(e); });
   }
   g.nivel = nivel; await fsp.mkdir(path.dirname(ficha), { recursive: true }); await fsp.writeFile(ficha, JSON.stringify(g)); return { cambios };

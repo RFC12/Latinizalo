@@ -35,7 +35,7 @@ test('Advanced Warfare: lista, reemplaza y deja el resto igual', async () => {
   await taller.deshacer(P('advanced-warfare'), d); assert.equal(huella(d), h0);
 });
 test('Steam: juegos, copias repetidas y por qué no abre', async () => {
-  const r = F.steam(F.tmp()); const { juegos, sueltas } = await steam.juegos(r.raiz); assert.equal(juegos.length, 5); assert.deepEqual(sueltas.map((x) => x.name), ['Copia vieja']); const bo = juegos.find((j) => j.appid === 202970); assert.equal(bo.dir, r.bo); assert.deepEqual(bo.otras, [r.otra]);
+  const r = F.steam(F.tmp()); const { juegos, sueltas } = await steam.juegos(r.raiz); assert.equal(juegos.length, 6); assert.deepEqual(sueltas.map((x) => x.name), ['Copia vieja']); const bo = juegos.find((j) => j.appid === 202970); assert.equal(bo.dir, r.bo); assert.deepEqual(bo.otras, [r.otra]);
   assert.deepEqual((await steam.diagnostico(r.raiz, 202970)).map((x) => x.id), ['licencia', 'nube', 'cierre']); assert.equal((await steam.diagnostico(r.raiz, 209000)).length, 0);
 });
 test('Black Ops II: encuentra las voces de la otra copia, las pone, repara y deshace', async () => {
@@ -55,7 +55,7 @@ test('Voces de Xbox 360 sin convertir: se rechazan y no se toca nada', async () 
 test('Ajustes .ini: cambia solo la clave y deshace', async () => { const r = F.steam(F.tmp()); const h0 = huella(r.bat); await taller.aplicar(P('arkham-origins'), r.bat); assert.match(fs.readFileSync(path.join(r.bat, 'SinglePlayer/BMGame/Config/BmEngine.ini'), 'latin1'), /^\[Engine\]\r\nLanguage=Esm\r\nOtro=1\r\n$/); await taller.deshacer(P('arkham-origins'), r.bat); assert.equal(huella(r.bat), h0); });
 test('ZIP: solo saca lo que hace falta', async (t) => { const r = F.steam(F.tmp()); const d = F.tmp(); try { execFileSync('zip', ['-qr', path.join(d, 'v.zip'), 'sound'], { cwd: r.otra }); execFileSync('tar', ['-tf', path.join(d, 'v.zip')], { stdio: 'ignore' }); } catch (_) { t.skip('sin zip'); return; } const x = await taller.aplicar(P('black-ops-2'), r.bo, { origen: path.join(d, 'v.zip') }); assert.equal(x.estado.archivos, 2); assert.ok(!fs.existsSync(path.join(r.bo, '_latinizalo/temporal'))); });
 test('Catálogo: huellas al día y nada peligroso', () => {
-  const i = JSON.parse(fs.readFileSync(path.join(BASE, 'indice.json'))); for (const x of i.parches) { assert.equal(sha(fs.readFileSync(path.join(BASE, `${x.id}.json`))), x.sha256, `${x.id}: ejecuta tools/catalogo.py`); assert.equal(sha(fs.readFileSync(path.join(BASE, 'emblemas', `${x.id}.svg`))), x.emblema); } assert.equal(new Catalogo('/no').lista().length, i.parches.length);
+  const i = JSON.parse(fs.readFileSync(path.join(BASE, 'indice.json'))); assert.equal(sha(fs.readFileSync(path.join(BASE, 'ajustes.json'))), i.ajustes, 'ejecuta tools/catalogo.py'); for (const x of i.parches) { assert.equal(sha(fs.readFileSync(path.join(BASE, `${x.id}.json`))), x.sha256, `${x.id}: ejecuta tools/catalogo.py`); assert.equal(sha(fs.readFileSync(path.join(BASE, 'emblemas', `${x.id}.svg`))), x.emblema); } assert.equal(new Catalogo('/no').lista().length, i.parches.length);
   const b = P('black-ops-2'); for (const m of [{ reglas: [{ si: 'x', a: '../..' }] }, { reglas: [{ si: '\\.dll$', a: 'sound' }] }, { ini: [{ archivo: 'C:/a.ini', clave: 'A', valor: 'b' }] }, { parametros: ['-x & calc'] }, { emblema: '../a.svg' }]) assert.throws(() => validar({ ...b, ...m })); assert.throws(() => validar({ ...b, motor: 'nuevo' }), { code: 'APP_VIEJA' });
 });
 test('Actualización de parches: baja, comprueba la huella y no rompe lo que hay', async () => {
@@ -94,4 +94,22 @@ test('RAR en partes y con contraseña: la pide, la comprueba y ve el juego de de
   const i = await fuentes.inspeccionar(f, { clave: 'AnDreX' }); assert.equal(i.partes, 3); assert.equal(i.consola[0].tipo, 'XEX');
   const r = F.steam(F.tmp()); await assert.rejects(taller.aplicar(P('advanced-warfare'), r.awd, { origen: f, clave: 'AnDreX' }), /RAR de 3 partes/);
   const d = F.tmp(); fs.copyFileSync(f, path.join(d, 'clave.part2.rar')); await assert.rejects(fuentes.inspeccionar(path.join(d, 'clave.part2.rar')), { code: 'MISSING_VOLUME' });
+});
+test('Otras tiendas: Epic, GOG y Ubisoft', async () => {
+  const t = require('../src/core/tiendas'); const d = F.tmp(); const j = path.join(d, 'Juego'); fs.mkdirSync(j); const m = path.join(d, 'm'); fs.mkdirSync(m); const w = (n, o) => fs.writeFileSync(path.join(m, `${n}.item`), JSON.stringify({ DisplayName: n, AppName: n, InstallLocation: j, LaunchExecutable: 'a.exe', AppCategories: ['games'], ...o })); w('Uno', {}); w('Dos', { bIsIncompleteInstall: true }); w('Motor', { AppCategories: ['engines'] }); fs.writeFileSync(path.join(m, 'x.item'), '{');
+  assert.deepEqual((await t.epic(m)).map((x) => [x.name, x.url]), [['Uno', 'com.epicgames.launcher://apps/Uno?action=launch&silent=true']]);
+  assert.equal(t.gog(`\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\X\\123\r\n    gameName    REG_SZ    Mi Juego\r\n    path    REG_SZ    ${j}\r\n    exe    REG_SZ    b.exe\r\n`)[0].id, 'gog-123'); assert.equal(t.ubi(`HKEY_LOCAL_MACHINE\\SOFTWARE\\Installs\\895\r\n    InstallDir    REG_SZ    ${j}/\r\n    Language    REG_SZ    es\r\n`)[0].url, 'uplay://launch/895/0'); assert.equal(t.gog('').length, 0);
+});
+test('Ajustes según el PC: solo cambia lo que existe y devuelve cada valor', async () => {
+  const o = require('../src/core/optimo'); const tabla = new Catalogo('/no').ajustes(); const d = F.tmp(); const L = F.tmp(); const G = F.tmp(); const base = { local: L, documentos: L }; fs.mkdirSync(path.join(d, 'Pal/Content/Paks'), { recursive: true }); const p = { vram: 8, ancho: 2560, alto: 1080, hz: 100 };
+  assert.equal((await o.estado(F.tmp(), 1, tabla, base, p, 'x', G)).soporte, 'no'); assert.equal((await o.estado(d, 1, tabla, base, p, 'x', G)).soporte, 'abrir');
+  const f = path.join(L, 'Pal/Saved/Config/Windows/GameUserSettings.ini'); fs.mkdirSync(path.dirname(f), { recursive: true }); const t0 = '[ScalabilityGroups]\r\nsg.ResolutionQuality=100\r\nsg.ShadowQuality=3\r\nsg.TextureQuality=2\r\n\r\n[/Script/Engine.GameUserSettings]\r\nResolutionSizeX=1280\r\nResolutionSizeY=720\r\nFrameRateLimit=0.000000\r\nOtro=1\r\n'; fs.writeFileSync(f, t0);
+  await o.aplicar(d, 1, tabla, base, p, 'x', G, 'equilibrado'); let t = fs.readFileSync(f, 'latin1'); assert.match(t, /sg.ResolutionQuality=100\r\nsg.ShadowQuality=2\r\nsg.TextureQuality=2\r\n/); assert.match(t, /X=2560\r\nResolutionSizeY=1080\r\nFrameRateLimit=100.000000\r\nOtro=1/); assert.ok(!/Foliage/.test(t)); assert.equal((await o.estado(d, 1, tabla, base, p, 'x', G)).nivel, 'equilibrado');
+  await o.aplicar(d, 1, tabla, base, p, 'x', G, 'fluidez'); assert.match(fs.readFileSync(f, 'latin1'), /sg.ShadowQuality=1/); await o.aplicar(d, 1, tabla, base, { ...p, vram: 2 }, 'x', G, 'fluidez'); assert.match(fs.readFileSync(f, 'latin1'), /sg.ShadowQuality=0/); await o.aplicar(d, 1, tabla, base, p, 'x', G, 'original'); assert.equal(fs.readFileSync(f, 'latin1'), t0);
+  assert.throws(() => o.validar({ niveles: [{ vram: 1, sg: { 'r.Algo': 1 } }] })); assert.throws(() => o.validar({ ...tabla, carpetas: { 1: 'LOCAL/../../x' } }));
+});
+test('Idiomas: todas las líneas completas y con las mismas partes', () => {
+  const { TEXTOS, IDIOMAS } = require('../src/ui/idiomas'); const v = new Set(); const partes = (s) => new Set(s.match(/\{\w+\}/g) || []);
+  for (const l of TEXTOS) { assert.equal(l.length, IDIOMAS.length, l[0]); assert.ok(l.every((x) => x.trim()), l[0]); assert.ok(!v.has(l[0]), `repetida: ${l[0]}`); v.add(l[0]); for (const x of l.slice(1)) for (const k of partes(x)) assert.ok(partes(l[0]).has(k), x); }
+  for (const p of new Catalogo('/no').lista()) assert.ok(v.has(p.texto), `sin traducir: ${p.id}`);
 });

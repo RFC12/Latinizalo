@@ -1,10 +1,15 @@
 # Cambios
 
-## 1.0.1
+## 1.1.0
 
-- Reconoce juegos GOD y XEX de Xbox 360 dentro de un RAR en partes, un ZIP o un 7z, sin extraerlos. Antes decía que no había nada útil.
-- Si el parche todavía no puede convertir esas voces, lo avisa al momento en vez de extraer decenas de GB.
-- Detecta si al GOD le faltan partes.
+- **Detección en vivo:** cuando instalas o quitas un juego, la lista cambia sola. Busca en Steam, Epic Games, GOG y Ubisoft.
+- **Agregar un juego** a mano eligiendo su .exe, y abrir cualquier juego desde el programa.
+- **Qué le falta:** cada juego muestra qué está listo y qué falta.
+- **Configuración automática:** activa el latino cuando el juego ya lo trae escondido y repara los parches tras una actualización del juego. Se puede apagar.
+- **Gráficos para tu PC:** en juegos de Unreal Engine adapta resolución, límite de FPS y calidad a tu gráfica y tu pantalla. Muestra cada cambio y permite volver atrás. La tabla se actualiza junto con los parches.
+- **Cinco idiomas** con su bandera: español, inglés, portugués, francés e italiano.
+- **Seis temas:** Noche, Grafito, Selva, Vino, Claro y Contraste.
+- Reconoce juegos GOD y XEX de Xbox 360 dentro de un RAR en partes (con o sin contraseña), un ZIP o un 7z, sin extraerlos. Si todavía no puede convertir sus voces, lo dice al momento.
 
 ## 1.0.0
 
