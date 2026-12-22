@@ -1,4 +1,4 @@
-Texture2D t:register(t0);SamplerState s:register(s0);cbuffer c:register(b0){float T,A,I,H;float Luz,Mov,Nieve,Niebla;float Tela,Foco,Gam,z0;float4 z1;}
+Texture2D t:register(t0);Texture2D es:register(t1);Texture2D br:register(t2);SamplerState s:register(s0);cbuffer c:register(b0){float T,A,I,H;float Luz,Mov,Nieve,Niebla;float Tela,Foco,Gam,Rojo;float4 z1;}
 struct S{float4 p:SV_Position;float2 u:TEXCOORD0;};
 S V(uint i:SV_VertexID){S o;o.u=float2((i<<1)&2,i&2);o.p=float4(o.u*float2(2,-2)+float2(-1,1),0,1);return o;}
 float h1(float2 p){p=frac(p*float2(123.34,456.21));p+=dot(p,p+45.32);return frac(p.x*p.y);}
@@ -19,4 +19,8 @@ float4 F(S i):SV_Target{
  k=lerp(k,float3(.74,.79,.84),ni*.55*Niebla);k+=ve*float3(.10,.006,.004)*(.5+.5*sin(T*.7));
  float c=copos(u,16,.9,.0,1)*.35+copos(u,10,1.05,.0,2)*.5+copos(u,6,1.1,.25,3)*.6+copos(u,3.2,1.2,.9,4)*.42;k+=c*Nieve*float3(.92,.96,1);
  float ra=pow(saturate(1-length((u-float2(.5,-.12))*float2(A*.42,1))),2);k+=ra*.22*(.75+.25*sin(T*.4+n*6))*float3(.95,.97,1);
- float2 w=u-.5;k*=1-dot(w,w)*float(.95);k*=lerp(.78,1,smoothstep(.0,.55,u.x));k=saturate(k*Luz);k=pow(k,Gam);k+=(h1(u*H+frac(T))-.5)/200;return float4(k,1);}
+ float2 w=u-.5;k*=1-dot(w,w)*float(.95);k*=lerp(.78,1,smoothstep(.0,.55,u.x));k=saturate(k*Luz);k=pow(k,Gam);
+ if(Rojo>0){float3 e=es.Sample(s,u).rgb;float l=max(e.r,max(e.g,e.b));float3 g=br.Sample(s,u).rgb;float hg=max(g.r,max(g.g,g.b));float pu=.88+.12*sin(T*1.3);
+  float al=smoothstep(.02,.16,l)*Rojo;float so=1-smoothstep(.1,.62,length((u-.5)*float2(A*.62,1)));k*=1-.62*so*Rojo;
+  float3 ro3=lerp(float3(.16,.004,.008),float3(.86,.03,.035),smoothstep(.05,.7,l));ro3+=float3(1,.42,.3)*pow(saturate(l),6)*.35;k=lerp(k,ro3*pu,al);k+=hg*float3(.75,.03,.03)*1.6*pu*Rojo;}
+k+=(h1(u*H+frac(T))-.5)/200;return float4(k,1);}

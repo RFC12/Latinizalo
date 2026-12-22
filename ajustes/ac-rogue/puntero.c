@@ -1,7 +1,7 @@
 /* Precise menu pointer for Assassin's Creed Rogue, PC (MIT, RFC12).
  * The game moves its menu pointer on a 1280x720 grid and truncates every step, so slow movements are lost; on wide screens it is
- * faster sideways, and it selects a few pixels away from the tip of the arrow. This keeps the fraction, evens out both axes and
- * selects at the tip. It only patches memory. If the game version is unknown it changes nothing. */
+ * faster sideways, it selects a few pixels away from the tip of the arrow, and the Windows cursor stays on screen as a second pointer.
+ * This puts the arrow exactly where the Windows pointer is, hides that second cursor and selects at the tip. It only patches memory. If the game version is unknown it changes nothing. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdint.h>
@@ -14,10 +14,23 @@ static u8 *busca(const char *s, int *n) {
   u8 *a = b + t->VirtualAddress, *f = a + t->Misc.VirtualSize - k; for (; a < f; a++) { if (*a != p[0]) continue; int i = 1; while (i < k && (p[i] < 0 || a[i] == p[i])) i++; if (i == k) { if (!r) r = a; ++*n; } } return r;
 }
 static float limite(float v, float m) { return v < 0 ? 0 : v > m ? m : v; }
+/* The window keeps showing the Windows cursor on top of the game's own arrow: hide it over the game */
+static HWND vent; static WNDPROC antesW; static int sigue = 1, quieto; static POINT ult = {-99999, -99999};
+static LRESULT CALLBACK proc(HWND w, UINT m, WPARAM a, LPARAM b) { if (m == WM_SETCURSOR && LOWORD(b) == HTCLIENT) { SetCursor(NULL); return TRUE; } return IsWindowUnicode(w) ? CallWindowProcW(antesW, w, m, a, b) : CallWindowProcA(antesW, w, m, a, b); }
+static void ventana(void) {
+  HWND w = GetForegroundWindow(); DWORD id = 0; if (!w || w == vent) return; GetWindowThreadProcessId(w, &id); RECT r; if (id != GetCurrentProcessId() || !GetClientRect(w, &r) || r.right < 320 || r.bottom < 200) return;
+  vent = w; if (sigue) antesW = (WNDPROC)(IsWindowUnicode(w) ? SetWindowLongPtrW(w, GWLP_WNDPROC, (LONG_PTR)proc) : SetWindowLongPtrA(w, GWLP_WNDPROC, (LONG_PTR)proc)); di("window %ldx%ld, follow %d", r.right, r.bottom, sigue);
+}
 static void mueve(u8 *m) {
-  if (m[oA] || m[oB]) { orig(m); ux = -9999; return; }
-  int dx = *(int *)(m + oX), dy = *(int *)(m + oX + 4), s = *(int *)(m + oS); if (!dx && !dy) return;
-  DWORD t = GetTickCount(); if (t - hora > 1000) { hora = t; HWND w = GetForegroundWindow(); DWORD id = 0; RECT r; GetWindowThreadProcessId(w, &id); if (id == GetCurrentProcessId() && GetClientRect(w, &r) && r.right > 0 && r.bottom > 0) kx = (16.f / 9.f) / ((float)r.right / r.bottom); }
+  if (m[oA] || m[oB]) { orig(m); ux = -9999; return; } static DWORD hv; DWORD t = GetTickCount(); if (t - hv > 500) { hv = t; ventana(); }
+  int dx = *(int *)(m + oX), dy = *(int *)(m + oX + 4), s = *(int *)(m + oS); RECT r; POINT p;
+  /* the arrow goes exactly where the Windows pointer is */
+  if (sigue && vent && GetForegroundWindow() == vent && GetCursorPos(&p) && GetClientRect(vent, &r) && r.right > 0 && r.bottom > 0) {
+    if (p.x != ult.x || p.y != ult.y) { ult = p; quieto = 0; ScreenToClient(vent, &p); fx = limite(p.x * 1280.f / r.right, 1279.9f); fy = limite(p.y * 720.f / r.bottom, 719.9f); ux = (int)fx - ox; uy = (int)fy - oy; *px = ux < 0 ? 0 : ux; *py = uy < 0 ? 0 : uy; ux = *px; uy = *py; return; }
+    if (!dx && !dy) return; if (++quieto < 6) return;
+  }
+  if (!dx && !dy) return;
+  if (t - hora > 1000) { hora = t; HWND w = GetForegroundWindow(); DWORD id = 0; GetWindowThreadProcessId(w, &id); if (id == GetCurrentProcessId() && GetClientRect(w, &r) && r.right > 0 && r.bottom > 0) kx = (16.f / 9.f) / ((float)r.right / r.bottom); }
   if (*px != ux || *py != uy) { fx = *px + .5f; fy = *py + .5f; }
   fx = limite(fx + dx * s * .1f * vel * kx, 1279.9f); fy = limite(fy + dy * s * .1f * vel, 719.9f); *px = ux = (int)fx; *py = uy = (int)fy;
 }
@@ -32,7 +45,7 @@ static int salto(u8 *p, void *a) { p[0] = 0xff; p[1] = 0x25; memset(p + 2, 0, 4)
 static void escribe(u8 *p, const void *b, int n) { DWORD o; if (VirtualProtect(p, n, PAGE_EXECUTE_READWRITE, &o)) { memcpy(p, b, n); VirtualProtect(p, n, o, &o); FlushInstructionCache(GetCurrentProcess(), p, n); } }
 static void pon(void) {
   wchar_t i[MAX_PATH], g[MAX_PATH]; swprintf(i, MAX_PATH, L"%ls.ini", base); swprintf(g, MAX_PATH, L"%ls.log", base); DeleteFileW(g); if (!GetPrivateProfileIntW(L"Pointer", L"Enabled", 1, i)) return;
-  vel = num(L"Speed", L"1.0", i); if (!(vel >= .1f && vel <= 5)) vel = 1; ox = (int)num(L"TipX", L"4", i); oy = (int)num(L"TipY", L"5", i); if (ox < 0 || ox > 20) ox = 4; if (oy < 0 || oy > 20) oy = 5;
+  vel = num(L"Speed", L"1.0", i); if (!(vel >= .1f && vel <= 5)) vel = 1; sigue = GetPrivateProfileIntW(L"Pointer", L"Follow", 1, i); ox = (int)num(L"TipX", L"4", i); oy = (int)num(L"TipY", L"5", i); if (ox < 0 || ox > 20) ox = 4; if (oy < 0 || oy > 20) oy = 5;
   int a, b, c; u8 *f = busca("48 83 EC 28 80 B9 ? ? 02 00 00 4C 8B C1 0F 85 ? ? ? ? 80 B9 ? ? 02 00 00 0F 85 ? ? ? ? 8B 81 ? ? 02 00 45 33 C9 85 C0 74 38 8B 91 ? ? 02 00", &a); u8 *y = busca("8B 05 ? ? ? ? 03 C2 85 C0 41 0F 4E C1 3B C1 0F 4D C1 89 05", &b); u8 *r = busca("3B 05 ? ? ? ? 74 05 E8 ? ? ? ? 48 8B 4C 24 40 8B 44 24 48 48 8D 54 24 30", &c);
   if (a != 1 || b != 1 || c != 1) { di("unknown game version (%d %d %d): nothing changed", a, b, c); return; }
   oA = *(int *)(f + 6); oB = *(int *)(f + 22); oX = *(int *)(f + 35); oS = *(int *)(f + 48);
