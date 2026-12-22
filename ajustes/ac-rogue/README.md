@@ -1,5 +1,7 @@
 # Assassin's Creed Rogue (PC): pantalla ancha y sin límite de FPS
 
+> En pruebas. La descarga todavía no está publicada.
+
 - Imagen completa en 21:9, 32:9 y otras proporciones, sin barras ni deformación. También en los menús.
 - Quita el límite de unos 64 FPS y activa VSync, así que va a la frecuencia de tu monitor.
 - No modifica `ACC.exe`. Guarda lo que cambia y se puede quitar.

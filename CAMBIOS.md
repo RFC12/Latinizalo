@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.2.0
+
+- ReShade al día: cada juego muestra qué versión tiene y se actualiza con un botón. Se descarga de reshade.me, se comprueba su firma y tus ajustes no cambian. **Volver a la anterior** lo deshace.
+- Nueva opción «Actualizar ReShade automáticamente». Viene apagada. Se salta los juegos abiertos y los que usan antitrampas.
+- DLSS 5: avisa si no recibe la profundidad de la escena y ofrece un arreglo (copiar la profundidad antes de que el juego la borre). No sirve para todos los juegos.
+
 ## 1.1.2
 
 - Las actualizaciones aparecen con el programa abierto: comprueba cada minuto si hay una versión o un parche nuevo, sin reiniciar.
