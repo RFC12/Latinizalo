@@ -9,7 +9,7 @@ function hacerGod(f, nombre, datos) {
   const ent = (n, sec, tam, dir) => { const b = Buffer.alloc((14 + n.length + 3) & ~3, 255); b.writeUInt16LE(0, 0); b.writeUInt16LE(0, 2); b.writeUInt32LE(sec, 4); b.writeUInt32LE(tam, 8); b[12] = dir ? 16 : 0; b[13] = n.length; b.write(n, 14); return b; };
   img.write('MICROSOFT*XBOX*MEDIA', 32 * S); img.writeUInt32LE(40, 32 * S + 20); img.writeUInt32LE(S, 32 * S + 24); img.fill(255, 40 * S, 42 * S); Buffer.concat([ent('default.xex', 50, 10), ent('sound', 41, S, true)]).copy(img, 40 * S); ent(nombre, 60, datos.length).copy(img, 41 * S); datos.copy(img, 60 * S);
   fs.mkdirSync(path.dirname(f), { recursive: true }); const parte = Buffer.alloc(god.locate(img.length - 1).offset + 4096); for (let o = 0; o < img.length; o += 4096) img.copy(parte, god.locate(o).offset, o, o + 4096);
-  const cab = Buffer.alloc(0xb000); cab.write('LIVE'); cab.writeUInt32BE(0x415608c3, 0x360); for (let i = 0; i < 5; i++) cab.writeUInt16BE('Juego'.charCodeAt(i), 0x411 + i * 2); fs.writeFileSync(f, cab); fs.mkdirSync(`${f}.data`); fs.writeFileSync(`${f}.data/Data0000`, parte);
+  const cab = Buffer.alloc(0xb000); cab.write('LIVE'); cab.writeUInt32BE(0x415608c3, 0x360); cab.writeUInt32BE(0x7000, 0x344); cab.writeUInt32BE(1, 0x39d); for (let i = 0; i < 5; i++) cab.writeUInt16BE('Juego'.charCodeAt(i), 0x411 + i * 2); fs.writeFileSync(f, cab); fs.mkdirSync(`${f}.data`); fs.writeFileSync(`${f}.data/Data0000`, parte);
   return { datos };
 }
 
@@ -112,4 +112,10 @@ test('Idiomas: todas las líneas completas y con las mismas partes', () => {
   const { TEXTOS, IDIOMAS } = require('../src/ui/idiomas'); const v = new Set(); const partes = (s) => new Set(s.match(/\{\w+\}/g) || []);
   for (const l of TEXTOS) { assert.equal(l.length, IDIOMAS.length, l[0]); assert.ok(l.every((x) => x.trim()), l[0]); assert.ok(!v.has(l[0]), `repetida: ${l[0]}`); v.add(l[0]); for (const x of l.slice(1)) for (const k of partes(x)) assert.ok(partes(l[0]).has(k), x); }
   for (const p of new Catalogo('/no').lista()) assert.ok(v.has(p.texto), `sin traducir: ${p.id}`);
+});
+test('GOD: se reconoce desde cualquier punto, con DLC y actualizaciones, y avisa si faltan partes', async () => {
+  const d = F.tmp(); const f = path.join(d, '41560914/00007000/ABCDEF0123456789AB'); hacerGod(f, 'a.bin', crypto.randomBytes(5000)); const paq = (r, tipo) => { const c = Buffer.alloc(0x2000); c.write('LIVE'); c.writeUInt32BE(tipo, 0x344); c.writeUInt32BE(0x41560914, 0x360); fs.mkdirSync(path.dirname(path.join(d, r)), { recursive: true }); fs.writeFileSync(path.join(d, r), c); }; paq('41560914/00000002/DLC1', 2); paq('41560914/000B0000/tu00000001_00000000', 0xb0000); fs.writeFileSync(path.join(d, 'LEEME'), Buffer.alloc(9000));
+  assert.deepEqual((await fuentes.inspeccionar(d)).consola.map((x) => [x.tipo, x.nombre, x.completo]), [['GOD', 'Juego', true], ['TU', '', true], ['DLC', '', true]]);
+  for (const x of [f, `${f}.data`, `${f}.data/Data0000`, path.dirname(f)]) assert.equal((await fuentes.inspeccionar(x)).consola[0].tipo, 'GOD', x);
+  const h = fs.openSync(f, 'r+'); fs.writeSync(h, Buffer.from([0, 0, 0, 3]), 0, 4, 0x39d); fs.closeSync(h); assert.equal((await fuentes.inspeccionar(f)).consola[0].completo, false);
 });

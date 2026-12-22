@@ -4,7 +4,7 @@ const $ = (s) => document.querySelector(s);
 const lit = (s) => document.createTextNode(String(s));
 const h = (t, a = {}, ...hijos) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) if (k.startsWith('on')) e[k] = v; else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, /^(aria-label|title)$/.test(k) ? tr(v) : v); e.append(...hijos.flat(2).filter((x) => x != null && x !== false).map((x) => (typeof x === 'string' ? tr(x) : x))); return e; };
 const svg = (t) => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement; if (d.nodeName !== 'svg' || d.querySelector('script,foreignObject,image,use')) return document.createElement('span'); d.setAttribute('aria-hidden', 'true'); return document.importNode(d, true); };
-let D = { juegos: [] }; let sel = null; let trabajo = null; let msg = null; let diag = {}; let dl = {}; let opt = {}; const img = {}; let O = { idioma: 'es', tema: 'noche', auto: true }; let PC = null;
+let D = { juegos: [] }; let sel = null; let trabajo = null; let msg = null; let diag = {}; let dl = {}; let opt = {}; const img = {}; const hallado = {}; let O = { idioma: 'es', tema: 'noche', auto: true }; let PC = null;
 const pide = async (n, ...a) => { const r = await lat[n](...a); if (r.error) throw Object.assign(new Error(r.error), { code: r.code }); return r.ok; };
 const boton = (t, f, c = '') => h('button', { class: `b ${c}`, onclick: f, disabled: !!trabajo }, t);
 const frases = (l) => [].concat(l).filter(Boolean).flatMap((x, i) => (i ? [lit(' '), x] : [x]));
@@ -42,6 +42,7 @@ function pinta() {
     if (A.length) C.push(h('div', { class: 'acc' }, A)); if (parche && j.motor !== 'menu') C.push(pasos(j));
     if (!listo && !bajando) for (const s of j.juego.sugeridas) C.push(h('div', { class: 'caja' }, h('h3', {}, 'Encontré otras voces en tu PC'), h('p', {}, frases([`Tienes otra copia de este juego con ${s.distintos} archivos de voz distintos (${gb(s.bytes)}).`, 'Úsala si esa copia es la que está en latino.'])), h('p', { class: 'ruta' }, lit(s.dir)), h('div', { class: 'acc' }, boton('Usar estas voces', () => aplicar(j, { origen: s.dir }), 'p'))));
     if (['archivos', 'codaw'].includes(j.motor) && !listo && !bajando) C.push(cajaVoces(j));
+    if (hallado[j.id] && !listo) C.push(cajaHallado(j));
     if (j.externo) C.push(h('div', { class: 'caja' }, h('h3', {}, 'Español de España, 21:9 y botones de DualSense'), h('p', {}, j.externo.puesto ? 'Está puesto. Para cambiarlo o quitarlo, abre ParcheDmC.exe.' : 'No está puesto. Tiene su propio instalador.'), h('div', { class: 'acc' }, boton(j.externo.puesto ? 'Ver el instalador' : 'Descargar el instalador', () => pide('enlace', j.externo.enlace)))));
     C.push(cajaOpt(j), cajaDlss(j)); const dg = diag[j.id];
     if (dg && dg.length) C.push(h('div', { class: 'caja' }, h('h3', {}, 'Problemas al abrirlo'), h('ul', { class: 'avisos' }, dg.map((x) => h('li', { class: x.nivel }, h('b', {}, x.titulo), x.texto))), h('div', { class: 'acc', style: 'margin-top:14px' }, boton('Abrir propiedades en Steam', () => pide('propiedades', j.id).catch(falla)))));
@@ -59,8 +60,16 @@ function pasos(j) {
 }
 function cajaVoces(j) {
   const c = h('div', { class: 'caja suelta', ondragover: (x) => { x.preventDefault(); c.classList.add('sobre'); }, ondragleave: () => c.classList.remove('sobre'), ondrop: (x) => { x.preventDefault(); c.classList.remove('sobre'); const f = x.dataTransfer.files[0]; if (f && !trabajo) fuente(j, lat.ruta(f)); } }, h('h3', {}, 'Elige tus voces'),
-    h('p', {}, j.motor === 'codaw' ? 'Arrastra aquí la carpeta con tus WAV o FLAC.' : frases(['Arrastra aquí la carpeta o el archivo. Sirven RAR en partes, ZIP y 7z. Si tiene contraseña, te la pediré.', 'También reconoce juegos GOD y XEX de Xbox 360, sueltos o comprimidos.'])),
+    h('p', {}, frases(j.motor === 'codaw' ? ['Arrastra aquí la carpeta con tus WAV o FLAC.', 'También reconoce juegos GOD y XEX de Xbox 360, sueltos o comprimidos.'] : ['Arrastra aquí la carpeta o el archivo. Sirven RAR en partes, ZIP y 7z. Si tiene contraseña, te la pediré.', 'También reconoce juegos GOD y XEX de Xbox 360, sueltos o comprimidos.'])),
     h('div', { class: 'acc' }, boton('Elegir carpeta', async () => fuente(j, await pide('elegir', 'carpeta')), j.juego.sugeridas.length ? '' : 'p'), boton('Elegir archivo', async () => fuente(j, await pide('elegir', 'archivo'))), j.motor === 'codaw' && boton('Exportar lista de voces', () => correr('Leyendo las voces del juego', () => pide('exportar', j.id), (r) => r && `${r.n} voces guardadas en ${r.ruta}`).catch(() => {})))); return c;
+}
+
+/** Lo que hay en la carpeta o archivo elegido, cuando es de Xbox 360. */
+const CLASE = { GOD: 'Juego en formato GOD', XEX: 'Juego en formato XEX', Xbox: 'Juego de la Xbox original', Arcade: 'Juego Arcade', DLC: 'DLC', TU: 'Actualización del juego' };
+function cajaHallado(j) {
+  const l = hallado[j.id]; const juego = l.find((c) => ['GOD', 'XEX'].includes(c.tipo)); const otro = juego && juego.id && juego.id !== j.id; const mio = juego && juego.id === j.id; const nombre = (c) => c.nombre || (D.juegos.find((x) => x.id === c.id) || {}).nombre || c.titulo || '';
+  return h('div', { class: 'caja' }, h('h3', {}, 'Esto es de Xbox 360'), h('ul', { class: 'pasos' }, l.slice(0, 12).map((c) => h('li', { class: c.completo === false ? '' : 'si' }, h('i', { 'aria-hidden': 'true' }, lit(c.completo === false ? '!' : '✓')), h('span', {}, CLASE[c.tipo], lit(`: ${nombre(c)}${c.titulo && nombre(c) !== c.titulo ? ` (${c.titulo})` : ''}`), c.completo === false ? [lit('. '), 'Le faltan partes.'] : null)))),
+    h('p', { style: 'margin-top:12px' }, otro ? 'Es otro juego, no el que tienes abierto aquí.' : mio ? 'Es el juego correcto, pero sus voces todavía no se pueden pasar a PC: usan otro formato de audio. No cambié nada.' : 'Sus voces todavía no se pueden pasar a PC: usan otro formato de audio. No cambié nada.'), h('div', { class: 'acc' }, boton('Cerrar', () => { delete hallado[j.id]; pinta(); })));
 }
 
 /* ---------- Ajustes graficos ---------- */
@@ -116,9 +125,9 @@ async function carpeta(j) { try { if (await pide('carpeta', j.id)) { diag = {}; 
 async function agregar() { try { const r = await pide('agregar'); if (!r) return; await carga(); const j = D.juegos.find((x) => x.id === r.id) || D.juegos.find((x) => x.juego && x.juego.id === r.id); if (j) elige(j.id); msg = { t: r.ya ? 'Ese juego ya estaba en la lista.' : 'Juego agregado.' }; pinta(); fondo(); } catch (e) { falla(e); } }
 function pregunta(titulo, texto) { return new Promise((ok) => { const i = h('input', { type: 'password', 'aria-label': 'Contraseña', autocomplete: 'off' }); const d = $('#dlg'); const fin = (v) => { d.onclose = null; d.close(); ok(v); }; d.onclose = () => ok(null); d.replaceChildren(h('form', { onsubmit: (e) => { e.preventDefault(); fin(i.value); } }, h('h3', {}, titulo), h('p', {}, texto), i, h('div', { class: 'acc' }, h('button', { class: 'b p' }, 'Continuar'), h('button', { class: 'b', type: 'button', onclick: () => fin(null) }, 'Cancelar')))); d.showModal(); i.focus(); }); }
 async function fuente(j, ruta) {
-  if (!ruta) return undefined; let clave; let texto = 'Escribe la contraseña para abrirlo. No se guarda.';
+  if (!ruta) return undefined; delete hallado[j.id]; msg = null; let clave; let texto = 'Escribe la contraseña para abrirlo. No se guarda.';
   for (;;) {
-    try { const i = await pide('mirar', ruta, clave); const c = i.consola[0]; if (c && c.id && c.id !== j.id) { const o = D.juegos.find((x) => x.id === c.id); return falla(new Error(`Eso es ${o.nombre} de Xbox 360, no ${j.nombre}.`)); } break; } catch (e) { if (!['NEEDS_PASSWORD', 'BAD_PASSWORD'].includes(e.code)) return falla(e); if (e.code === 'BAD_PASSWORD') texto = 'Esa contraseña no es correcta. Inténtalo otra vez.'; clave = await pregunta('Este archivo tiene contraseña', texto); if (!clave) return undefined; }
+    try { const i = await pide('mirar', j.id, ruta, clave); if (i.consola.length && !i.util && !i.convierte) { hallado[j.id] = i.consola; pinta(); const c = [...document.querySelectorAll('.caja h3')].find((x) => x.textContent === tr('Esto es de Xbox 360')); if (c) c.scrollIntoView({ block: 'center' }); return undefined; } break; } catch (e) { if (!['NEEDS_PASSWORD', 'BAD_PASSWORD'].includes(e.code)) return falla(e); if (e.code === 'BAD_PASSWORD') texto = 'Esa contraseña no es correcta. Inténtalo otra vez.'; clave = await pregunta('Este archivo tiene contraseña', texto); if (!clave) return undefined; }
   }
   return aplicar(j, { origen: ruta, clave });
 }

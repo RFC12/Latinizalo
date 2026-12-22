@@ -58,7 +58,7 @@ async function aplicar(p, dir, { origen, clave, alAvanzar = () => {} } = {}) {
       if (!origen) throw err('Elige de dónde salen las voces.', 'ORIGEN');
       const ins = await fuentes.inspeccionar(origen, { clave }); let l = ins.archivos; let mover = false; const c360 = ins.consola[0];
       // si solo es la version de Xbox 360 se dice ya, antes de extraer decenas de GB
-      if (c360 && !p.desdeConsola && !sirve(p, l).length) throw err(`Es ${c360.tipo === 'GOD' ? 'un GOD' : 'un juego XEX'} de Xbox 360${c360.titulo ? ` (${c360.titulo})` : ''}${ins.partes > 1 ? `, en un RAR de ${ins.partes} partes` : ''}. Lo reconozco, pero todavía no puedo convertir sus voces a PC, así que no extraje nada.`, 'CONSOLA');
+      if (c360 && !p.desdeConsola && !sirve(p, l).length) throw err(`Es un ${c360.tipo} de Xbox 360${c360.titulo ? ` (${c360.titulo})` : ''}${ins.partes > 1 ? `, en un RAR de ${ins.partes} partes` : ''}. Lo reconozco, pero todavía no puedo convertir sus voces a PC, así que no extraje nada.`, 'CONSOLA');
       if (c360 && c360.completo === false && !sirve(p, l).length) throw err('Al GOD de ese archivo le faltan partes (DataNNNN).', 'DAÑADO');
       if (ins.tipo === 'god') { l = await fuentes.extraerGod(ins.origen, tmp, (r) => sirve(p, [{ ruta: r }]).length > 0, alAvanzar); mover = true; } else if (ins.tipo !== 'carpeta') {
         if (!sirve(p, l).length && !c360) throw err(`Ahí no hay voces de ${p.nombre} para PC.`, 'NADA');
@@ -125,4 +125,4 @@ async function sugerir(p, juego) {
   }
   return out;
 }
-module.exports = { estado, aplicar, deshacer, ponerAlDia, abrir, sugerir, leerMf, CARPETA };
+module.exports = { sirve, estado, aplicar, deshacer, ponerAlDia, abrir, sugerir, leerMf, CARPETA };

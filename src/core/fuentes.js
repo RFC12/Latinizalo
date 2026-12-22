@@ -16,6 +16,18 @@ const conConsola = (archivos) => ({ archivos, consola: consolaEnLista(archivos) 
 const hex = (n) => (n >>> 0).toString(16).toUpperCase().padStart(8, '0');
 async function trozo(f, off, n) { const h = await fsp.open(f, 'r'); try { const b = Buffer.alloc(n); const r = await h.read(b, 0, n, off); return b.subarray(0, r.bytesRead); } finally { await h.close(); } }
 
+const CLASES = { 0x7000: 'GOD', 0x4000: 'GOD', 0x5000: 'Xbox', 0xd0000: 'Arcade', 0x2: 'DLC', 0xb0000: 'TU' };
+const texto = (c, o, n) => Buffer.from(c.subarray(o, o + n)).swap16().toString('utf16le').split('\0')[0].trim();
+/** Que es un paquete de Xbox 360, leyendo solo su cabecera. null si no lo es. */
+async function verPaquete(f) {
+  let c; try { c = await trozo(f, 0, 0x1800); } catch (_) { return null; } if (c.length < 0x1800 || !/^(LIVE|PIRS|CON )$/.test(c.toString('latin1', 0, 4))) return null;
+  const tipo = CLASES[c.readUInt32BE(0x344)] || (fs.existsSync(`${f}.data`) ? 'GOD' : null); if (!tipo) return null;
+  const r = { tipo, titulo: hex(c.readUInt32BE(0x360)), nombre: texto(c, 0x1691, 0x80) || texto(c, 0x411, 0x80), archivo: f, completo: true };
+  if (tipo === 'GOD' || tipo === 'Xbox') { const pide = c.readUInt32BE(0x39d); let hay = 0; try { hay = (await fsp.readdir(`${f}.data`)).filter((x) => /^Data\d{4}$/i.test(x)).length; } catch (_) { /* sin carpeta */ } r.partes = hay; r.completo = hay > 0 && (pide === 0 || pide > 9999 || hay >= pide); }
+  return r;
+}
+/** Si se elige la carpeta .data o un DataNNNN de un GOD, se usa el GOD entero. */
+function subirAlGod(p) { if (/^Data\d{4}$/i.test(path.basename(p)) && /\.data$/i.test(path.dirname(p))) p = path.dirname(p); if (/\.data$/i.test(p) && fs.existsSync(p.slice(0, -5))) p = p.slice(0, -5); return p; }
 /** Cabecera LIVE/PIRS/CON con carpeta .data = GOD. */
 async function verGod(f) {
   if (!fs.existsSync(`${f}.data`)) return null; const c = await trozo(f, 0, 0xb000); if (!/^(LIVE|PIRS|CON )$/.test(c.toString('latin1', 0, 4))) return null;
@@ -36,9 +48,10 @@ function consolaEnLista(archivos) {
   for (const n of nombres) {
     const p = partes.get(n.toLowerCase()); const id = /(?:^|\/)([0-9A-F]{8})\/0000[0-9A-F]000\/[^/]+$/i.exec(n);
     if (p) out.push({ tipo: 'GOD', titulo: id ? id[1].toUpperCase() : null, nombre: '', archivo: n, partes: p.length, completo: Math.max(...p) + 1 === new Set(p).size });
+    else if (id && !/\.data\//i.test(n) && /\/(000D0000|00000002|000B0000)\//i.test(n)) out.push({ tipo: /\/000D0000\//i.test(n) ? 'Arcade' : /\/00000002\//.test(n) ? 'DLC' : 'TU', titulo: id[1].toUpperCase(), nombre: '', archivo: n, completo: true });
     else if (/(^|\/)default\.xex$/i.test(n)) out.push({ tipo: 'XEX', titulo: null, nombre: n.split('/').slice(-2, -1)[0] || '', archivo: n, completo: true });
   }
-  return out;
+  const orden = ['GOD', 'XEX', 'Arcade', 'TU', 'DLC']; return out.sort((a, b) => orden.indexOf(a.tipo) - orden.indexOf(b.tipo));
 }
 
 /**
@@ -46,6 +59,7 @@ function consolaEnLista(archivos) {
  * Con RAR cifrado pide la contraseña (codigo NEEDS_PASSWORD).
  */
 async function inspeccionar(origen, { clave } = {}) {
+  origen = subirAlGod(origen);
   const st = await fsp.stat(origen).catch(() => { throw err('Ya no existe esa carpeta o archivo.', 'NO_ESTA'); });
   if (!st.isDirectory()) {
     if (/\.(rar|r\d\d)$/i.test(origen)) {
@@ -54,14 +68,15 @@ async function inspeccionar(origen, { clave } = {}) {
       return { tipo: 'rar', origen: g.file, partes: g.volumes.length, ...conConsola(l.entries.filter((e) => !e.dir).map((e) => ({ ruta: e.name, tam: e.size }))) };
     }
     if (/\.(zip|7z)$/i.test(origen)) return { tipo: 'zip', origen, partes: 1, ...conConsola((await tar(['-tf', origen])).split(/\r?\n/).filter((x) => x && !/\/$/.test(x)).map((ruta) => ({ ruta, tam: 0 }))) };
-    const g = await verGod(origen); if (g) return { tipo: 'god', origen, partes: 1, archivos: [], consola: [{ tipo: 'GOD', titulo: g.titulo, nombre: g.nombre, archivo: origen }] };
+    const g = await verPaquete(origen); if (g) return { tipo: g.tipo === 'GOD' && g.partes ? 'god' : 'paquete', origen, partes: 1, archivos: [], consola: [g] };
     if (/\.xex$/i.test(origen)) return inspeccionar(path.dirname(origen));
     throw err('Elige una carpeta, un RAR, ZIP o 7z, un GOD o un default.xex.', 'TIPO');
   }
   const archivos = await recorrer(origen); const consola = [];
   for (const a of archivos) {
-    if (/default\.xex$/i.test(a.ruta)) { const t = await tituloXex(a.ruta); if (t) consola.push({ tipo: 'XEX', titulo: t, nombre: path.basename(path.dirname(a.ruta)), archivo: a.ruta }); } else if (!path.extname(a.ruta) && a.tam > 0x3b0 && a.tam < 0x100000) { const g = await verGod(a.ruta).catch(() => null); if (g) consola.push({ tipo: 'GOD', titulo: g.titulo, nombre: g.nombre, archivo: a.ruta }); }
+    if (/default\.xex$/i.test(a.ruta)) { const t = await tituloXex(a.ruta); if (t) consola.push({ tipo: 'XEX', titulo: t, nombre: path.basename(path.dirname(a.ruta)), archivo: a.ruta }); } else if (!path.extname(a.ruta) && a.tam >= 0x1800 && !/\.data$/i.test(path.dirname(a.ruta))) { const g = await verPaquete(a.ruta); if (g) consola.push(g); }
   }
+  const orden = ['GOD', 'XEX', 'Xbox', 'Arcade', 'TU', 'DLC']; consola.sort((a, b) => orden.indexOf(a.tipo) - orden.indexOf(b.tipo));
   return { tipo: 'carpeta', origen, partes: 1, archivos, consola };
 }
 

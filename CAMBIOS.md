@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.1.1
+
+- Reconoce un GOD desde cualquier punto: su carpeta, la carpeta `.data` o un archivo `DataNNNN`. También identifica Arcade, DLC y actualizaciones, y avisa si faltan partes.
+- Muestra una ficha con lo que encontró y qué se puede hacer, en vez de un error en rojo.
+
 ## 1.1.0
 
 - **Detección en vivo:** cuando instalas o quitas un juego, la lista cambia sola. Busca en Steam, Epic Games, GOG y Ubisoft.
