@@ -1,0 +1,36 @@
+# Compila PatchFix (MIT, playday3008) para Assassin's Creed Rogue con los menus panoramicos.
+name: Assassin's Creed Rogue
+on:
+  push:
+    branches: [dev]
+    paths: ['ajustes/ac-rogue/menus-panoramicos.patch', '.github/workflows/ac-rogue.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  compilar:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: l }
+      - shell: bash
+        run: |
+          git config --global core.autocrlf false
+          git clone -q https://github.com/playday3008/PatchFix p
+          cd p && git checkout -q 215fef2 && git apply --ignore-whitespace ../l/ajustes/ac-rogue/menus-panoramicos.patch && cp -r .github/actions ../acciones && git diff --stat
+      - uses: ./acciones/vs-devenv
+        with: { arch: x64 }
+      - working-directory: p
+        run: |
+          cmake --preset windows-x64
+          cmake --build --preset windows-x64-release
+          ctest --preset windows-x64-release
+          Copy-Item build/x64/bin/Release/AC.Rogue.PatchFix.asi, games/ac/rogue/AC.Rogue.PatchFix.ini, LICENSE ..
+          Get-FileHash ../AC.Rogue.PatchFix.* | Format-List Hash, Path
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ac-rogue-menus
+          path: |
+            AC.Rogue.PatchFix.asi
+            AC.Rogue.PatchFix.ini
+            LICENSE

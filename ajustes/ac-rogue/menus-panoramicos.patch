@@ -1,0 +1,69 @@
+diff --git a/games/ac/rogue/AC.Rogue.PatchFix.ini b/games/ac/rogue/AC.Rogue.PatchFix.ini
+index bc445c9..6a1392a 100644
+--- a/games/ac/rogue/AC.Rogue.PatchFix.ini
++++ b/games/ac/rogue/AC.Rogue.PatchFix.ini
+@@ -13,6 +13,8 @@
+ ; Aspect ratio override. Auto(0) = detect from game resolution.
+ ; Accepts ratio like 21:9, 32:9, or decimal like 2.333
+ AspectRatio=0
++; Menus, cutscenes and loading screens at the full width too (added by this build).
++WidescreenMenus=true
+ ; Monitor mode: Auto(0), Single(1), Multi(2)
+ ; Also accepts: Triple (alias for Multi)
+ MultiMonitor=Auto
+diff --git a/games/ac/rogue/include/games/ac/rogue/hooks/viewport_fitting.hpp b/games/ac/rogue/include/games/ac/rogue/hooks/viewport_fitting.hpp
+index 3c371a0..963b10d 100644
+--- a/games/ac/rogue/include/games/ac/rogue/hooks/viewport_fitting.hpp
++++ b/games/ac/rogue/include/games/ac/rogue/hooks/viewport_fitting.hpp
+@@ -47,9 +47,11 @@ namespace hooks {
+ 
+         struct Config : config_base<Config> {
+             ini_field<float, ratio_parser> aspect_ratio {"Display", "AspectRatio", 0.0F};
++            ini_field<bool>                widescreen_menus {"Display", "WidescreenMenus", false};
+ 
+-            static constexpr std::size_t field_count = 1;
+-            static constexpr auto        field_ptrs  = std::tuple {&Config::aspect_ratio};
++            static constexpr std::size_t field_count = 2;
++            static constexpr auto        field_ptrs =
++                std::tuple {&Config::aspect_ratio, &Config::widescreen_menus};
+         };
+ 
+         static void on_reload(const Config &cfg);
+diff --git a/games/ac/rogue/src/hooks/viewport_fitting.cpp b/games/ac/rogue/src/hooks/viewport_fitting.cpp
+index 4334ee5..1357fde 100644
+--- a/games/ac/rogue/src/hooks/viewport_fitting.cpp
++++ b/games/ac/rogue/src/hooks/viewport_fitting.cpp
+@@ -31,6 +31,13 @@ namespace hooks {
+         mem::MidHook g_coord_hook;
+ #pragma clang diagnostic pop
+ 
++        /// Whether the viewport is fitted now: always during gameplay, and in menus and loading
++        /// screens too with `WidescreenMenus`.
++        auto should_fit() -> bool {
++            return is_in_game().load(std::memory_order_relaxed) ||
++                   games::ac::rogue::registry().config<Tag>().widescreen_menus.get();
++        }
++
+         struct ViewportRatioLoad {
+             [[maybe_unused]] static constexpr std::string_view name = "ViewportFitting/RatioLoad";
+ 
+@@ -44,8 +51,7 @@ namespace hooks {
+             }
+ 
+             [[maybe_unused]] static void operator()(mem::Registers &regs) {
+-                if (!games::ac::rogue::registry().enabled<Tag>() ||
+-                    !is_in_game().load(std::memory_order_relaxed)) {
++                if (!games::ac::rogue::registry().enabled<Tag>() || !should_fit()) {
+                     replay(regs);
+                     return;
+                 }
+@@ -77,8 +83,7 @@ namespace hooks {
+             }
+ 
+             [[maybe_unused]] static void operator()(mem::Registers &regs) {
+-                if (!games::ac::rogue::registry().enabled<Tag>() ||
+-                    !is_in_game().load(std::memory_order_relaxed)) {
++                if (!games::ac::rogue::registry().enabled<Tag>() || !should_fit()) {
+                     replay(regs);
+                     return;
+                 }
