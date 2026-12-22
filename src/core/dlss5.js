@@ -39,7 +39,7 @@ async function estado(dir) {
   const propios = new Set((r ? r.m.added : []).map((x) => path.normalize(x.replace(/\\/g, path.sep)).toLowerCase())); const nativo = v.dlss.some((x) => !propios.has(x.toLowerCase()));
   if (v.marcas.length) tipo = 'activo'; else if (g && g.archivos.length) tipo = 'guardado'; else if (v.nr.some((x) => !propios.has(x.toLowerCase()))) tipo = 'juego'; else if (v.sucios.some((x) => /dlss5/i.test(x)) || (r && r.puestos.length)) tipo = 'restos';
   const cfg = await configuracion(dir, v, r);
-  return { tipo, nativo, trampas: v.trampas, bits: r && r.m.game ? r.m.game.bitness : null, conRegistro: !!(r && r.puestos.length), reemplazo: !!(r && r.activo && (r.m.replaced || []).length), sucios: v.sucios.length, ajuste: tipo === 'activo' ? cfg.actual : null, ajustable: tipo === 'activo' && cfg.archivos.length > 0 };
+  return { tipo, nativo, trampas: v.trampas, bits: r && r.m.game ? r.m.game.bitness : null, conRegistro: !!(r && r.puestos.length), reemplazo: !!(r && r.activo && (r.m.replaced || []).length), sucios: v.sucios.length, ajuste: tipo === 'activo' ? cfg.actual : null, ajustable: tipo === 'activo' && cfg.archivos.length > 0, profundidad: tipo === 'activo' ? (await profundidad(dir)).estado : null };
 }
 
 const mover = async (a, b) => { await fsp.mkdir(path.dirname(b), { recursive: true }); await fsp.rename(a, b); };
@@ -95,6 +95,22 @@ async function ajustar(dir, nivel) {
   }
   g.nivel = nivel; await fsp.mkdir(path.dirname(ficha), { recursive: true }); await fsp.writeFile(ficha, JSON.stringify(g)); return { cambios };
 }
+/**
+ * El Feeder anota si la profundidad le llega vacia. Suele pasar cuando el motor la borra antes de que ReShade la lea: se
+ * arregla copiandola antes de cada borrado. Devuelve 'vacia', 'bien' o null si todavia no hay datos.
+ */
+async function profundidad(dir) {
+  const v = await mirar(dir); const b = v.marcas.map((x) => path.dirname(x)).find((x) => hay(dir, path.join(x, 'dlss5-feed.log')) && hay(dir, path.join(x, 'ReShade.ini'))); if (b === undefined) return { estado: null };
+  const t = await fsp.readFile(dentro(dir, path.join(b, 'dlss5-feed.log')), 'latin1'); const ini = path.join(b, 'ReShade.ini'); const l = t.split(/\r?\n/).filter((x) => /Depth probe/.test(x)); if (l.length < 3) return { estado: null, ini };
+  // en los menus es normal que venga vacia: solo cuenta si la imagen se mueve y ninguna muestra trajo datos
+  const movida = /MV probe.*mean \|mv\| (0\.[1-9]|[1-9])/.test(t); const con = l.some((x) => !/variance 0,/.test(x)); return { estado: con ? 'bien' : movida ? 'vacia' : null, ini };
+}
+async function arreglarProfundidad(dir) {
+  const { estado: e, ini } = await profundidad(dir); if (e !== 'vacia') return { hecho: false }; const p = dentro(dir, ini); const t = await fsp.readFile(p, 'latin1'); const i = t.search(/^\[DEPTH\]/im); if (i >= 0 && /^DepthCopyBeforeClears[ \t]*=[ \t]*1/im.test(t.slice(i))) return { hecho: false, ya: true };
+  const s = ponEn(t, 'DEPTH', 'DepthCopyBeforeClears', 1); await fsp.writeFile(p, s, 'latin1').catch((x) => { throw claro(x); });
+  const f = path.join(dir, '_latinizalo', 'dlss5-ajuste.json'); const g = leer(f); if (g && g.antes[ini] !== undefined) { g.antes[ini] = ponEn(g.antes[ini], 'DEPTH', 'DepthCopyBeforeClears', 1); await fsp.writeFile(f, JSON.stringify(g)); }
+  return { hecho: true };
+}
 const HERRAMIENTA = ['C:\\Program Files\\DLSS 5 Swapper\\DLSS 5 Swapper.exe', path.join(process.env.LOCALAPPDATA || '', 'Programs', 'DLSS 5 Swapper', 'DLSS 5 Swapper.exe')];
 const herramienta = () => (process.platform === 'win32' ? HERRAMIENTA.find((f) => fs.existsSync(f)) || null : null);
-module.exports = { estado, quitar, poner, ajustar, herramienta };
+module.exports = { profundidad, arreglarProfundidad, estado, quitar, poner, ajustar, herramienta };

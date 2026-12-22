@@ -129,6 +129,28 @@ Alto|High|Alto|Élevé|Alto
 Épico|Epic|Épico|Épique|Epico
 Cinemático|Cinematic|Cinemático|Cinématique|Cinematico
 DLSS 5|DLSS 5|DLSS 5|DLSS 5|DLSS 5
+ReShade|ReShade|ReShade|ReShade|ReShade
+Tiene la versión {n}. Ya salió la {r}.|It has version {n}. Version {r} is out.|Tem a versão {n}. Já saiu a {r}.|Version {n} installée. La {r} est sortie.|Ha la versione {n}. È uscita la {r}.
+Tiene la última versión ({n}).|It has the latest version ({n}).|Tem a última versão ({n}).|Dernière version installée ({n}).|Ha l’ultima versione ({n}).
+Tiene la versión {n}.|It has version {n}.|Tem a versão {n}.|Version {n} installée.|Ha la versione {n}.
+Actualizar ReShade|Update ReShade|Atualizar o ReShade|Mettre à jour ReShade|Aggiorna ReShade
+Actualizando ReShade|Updating ReShade|Atualizando o ReShade|Mise à jour de ReShade|Aggiornamento di ReShade
+ReShade {n} está puesto. Tus ajustes siguen igual.|ReShade {n} is installed. Your settings are unchanged.|ReShade {n} instalado. Seus ajustes continuam iguais.|ReShade {n} est installé. Vos réglages n’ont pas changé.|ReShade {n} è installato. Le tue impostazioni sono invariate.
+Volver a la anterior|Go back to the previous one|Voltar à anterior|Revenir à la précédente|Torna alla precedente
+Volví a ReShade {n}.|Back to ReShade {n}.|Voltei ao ReShade {n}.|Retour à ReShade {n}.|Tornato a ReShade {n}.
+ReShade {n} está puesto|ReShade {n} is installed|ReShade {n} instalado|ReShade {n} est installé|ReShade {n} è installato
+Hay ReShade {n}|ReShade {n} is available|Há ReShade {n}|ReShade {n} est disponible|È disponibile ReShade {n}
+Actualizar ReShade automáticamente|Update ReShade automatically|Atualizar o ReShade automaticamente|Mettre à jour ReShade automatiquement|Aggiorna ReShade automaticamente
+En los juegos donde ya lo tienes. Se descarga de reshade.me y guarda la versión anterior.|In games that already have it. It’s downloaded from reshade.me and the previous version is kept.|Nos jogos que já o têm. É baixado de reshade.me e a versão anterior fica guardada.|Dans les jeux qui l’ont déjà. Téléchargé depuis reshade.me ; la version précédente est gardée.|Nei giochi che lo hanno già. Si scarica da reshade.me e la versione precedente resta salvata.
+DLSS 5 no recibe la profundidad de la escena y la imagen puede verse rara.|DLSS 5 isn’t getting the scene’s depth, so the image may look odd.|O DLSS 5 não recebe a profundidade da cena e a imagem pode ficar estranha.|DLSS 5 ne reçoit pas la profondeur de la scène : l’image peut paraître étrange.|DLSS 5 non riceve la profondità della scena: l’immagine può apparire strana.
+Arreglar la profundidad|Fix the depth|Corrigir a profundidade|Corriger la profondeur|Correggi la profondità
+Listo. Abre el juego otra vez y juega un minuto para comprobarlo.|Done. Open the game again and play for a minute to check it.|Pronto. Abra o jogo de novo e jogue um minuto para conferir.|C’est fait. Relancez le jeu et jouez une minute pour vérifier.|Fatto. Riapri il gioco e gioca un minuto per verificare.
+El arreglo ya estaba puesto. Este juego necesita ajustarlo a mano en ReShade.|The fix was already in place. This game needs manual setup in ReShade.|A correção já estava aplicada. Este jogo precisa de ajuste manual no ReShade.|La correction était déjà en place. Ce jeu demande un réglage manuel dans ReShade.|La correzione c’era già. Questo gioco richiede una regolazione manuale in ReShade.
+No pude consultar la versión de ReShade.|Couldn’t check the ReShade version.|Não consegui consultar a versão do ReShade.|Impossible de vérifier la version de ReShade.|Impossibile controllare la versione di ReShade.
+El instalador de ReShade está dañado.|The ReShade installer is damaged.|O instalador do ReShade está danificado.|L’installateur de ReShade est endommagé.|Il programma di installazione di ReShade è danneggiato.
+La descarga de ReShade no lleva la firma de su autor. No la usé.|The ReShade download isn’t signed by its author. I didn’t use it.|O download do ReShade não tem a assinatura do autor. Não o usei.|Le téléchargement de ReShade n’est pas signé par son auteur. Je ne l’ai pas utilisé.|Il download di ReShade non è firmato dall’autore. Non l’ho usato.
+Cierra el juego para actualizar ReShade.|Close the game to update ReShade.|Feche o jogo para atualizar o ReShade.|Fermez le jeu pour mettre à jour ReShade.|Chiudi il gioco per aggiornare ReShade.
+Cierra el juego para cambiar ReShade.|Close the game to change ReShade.|Feche o jogo para trocar o ReShade.|Fermez le jeu pour changer ReShade.|Chiudi il gioco per cambiare ReShade.
 DLSS 5 puesto|DLSS 5 installed|DLSS 5 instalado|DLSS 5 installé|DLSS 5 installato
 El mod está puesto en este juego.|The mod is installed in this game.|O mod está instalado neste jogo.|Le mod est installé dans ce jeu.|La mod è installata in questo gioco.
 DLSS 5 quitado|DLSS 5 removed|DLSS 5 removido|DLSS 5 retiré|DLSS 5 rimosso

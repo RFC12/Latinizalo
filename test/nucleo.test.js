@@ -119,3 +119,26 @@ test('GOD: se reconoce desde cualquier punto, con DLC y actualizaciones, y avisa
   for (const x of [f, `${f}.data`, `${f}.data/Data0000`, path.dirname(f)]) assert.equal((await fuentes.inspeccionar(x)).consola[0].tipo, 'GOD', x);
   const h = fs.openSync(f, 'r+'); fs.writeSync(h, Buffer.from([0, 0, 0, 3]), 0, 4, 0x39d); fs.closeSync(h); assert.equal((await fuentes.inspeccionar(f)).consola[0].completo, false);
 });
+test('ReShade: detecta, actualiza desde el instalador, guarda la anterior y no toca otras DLL', async () => {
+  const zlib = require('node:zlib'); const http = require('node:http'); const d = F.tmp();
+  const dll = (v, firmada) => { const b = Buffer.alloc(150000); b.write('MZ'); b.writeUInt32LE(0x80, 0x3c); b.writeUInt32LE(0x4550, 0x80); b.writeUInt16LE(0x8664, 0x84); if (firmada) b.writeUInt32LE(9, 0x80 + 24 + 112 + 36); b.write('ReShade', 2000, 'utf16le'); b.write('crosire', 2100); b.write('bd04effe', 3000, 'hex'); b.writeUInt16LE(v[1], 3008); b.writeUInt16LE(v[0], 3010); b.writeUInt16LE(v[2], 3014); return b; };
+  const zip = (l) => { const a = []; const c = []; let o = 0; for (const [n, x] of l) { const z = zlib.deflateRawSync(x); const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50); h.writeUInt16LE(8, 8); h.writeUInt32LE(z.length, 18); h.writeUInt32LE(x.length, 22); h.writeUInt16LE(n.length, 26); const k = Buffer.alloc(46); k.writeUInt32LE(0x02014b50); k.writeUInt16LE(8, 10); k.writeUInt32LE(z.length, 20); k.writeUInt32LE(x.length, 24); k.writeUInt16LE(n.length, 28); k.writeUInt32LE(o, 42); a.push(h, Buffer.from(n), z); c.push(k, Buffer.from(n)); o += 30 + n.length + z.length; } const cd = Buffer.concat(c); const e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50); e.writeUInt16LE(l.length, 8); e.writeUInt16LE(l.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(o, 16); return Buffer.concat([...a, cd, e]); };
+  const exe = Buffer.concat([Buffer.alloc(5000, 'M'), zip([['ReShade32.dll', dll([6, 9, 1])], ['ReShade64.dll', dll([6, 9, 1])]]), Buffer.alloc(900, 'firma')]); const pedidos = [];
+  const s = http.createServer((q, r) => { pedidos.push(q.url); r.end(q.url === '/tags' ? '[{"name":"v6.8.0"},{"name":"v6.9.1"},{"name":"v6.10-x"}]' : exe); }); await new Promise((r) => s.listen(0, '127.0.0.1', r)); const u = `http://127.0.0.1:${s.address().port}/`;
+  process.env.LATINIZALO_RESHADE = u; process.env.LATINIZALO_RESHADE_VER = `${u}tags`; delete require.cache[require.resolve('../src/core/reshade')]; const x = require('../src/core/reshade');
+  try {
+    const vieja = dll([6, 8, 0]); fs.mkdirSync(path.join(d, 'bin')); fs.writeFileSync(path.join(d, 'bin', 'dxgi.dll'), vieja); const otra = Buffer.alloc(200000, 'x'); fs.writeFileSync(path.join(d, 'd3d11.dll'), otra);
+    assert.deepEqual(await x.estado(d), { hay: true, version: '6.8.0', nueva: '6.9.1', vieja: true, anterior: null }); assert.deepEqual(x.abrir(exe)['64'].length, 150000);
+    if (process.platform !== 'win32') {
+      assert.equal((await x.actualizar(d, path.join(d, 'baja'))).cambiadas, 1); assert.ok(pedidos.includes('/ReShade_Setup_6.9.1_Addon.exe')); assert.equal((await x.estado(d)).anterior, '6.8.0'); assert.equal((await x.actualizar(d, path.join(d, 'baja'))).cambiadas, 0);
+      await x.volver(d); assert.ok(fs.readFileSync(path.join(d, 'bin', 'dxgi.dll')).equals(vieja));
+    } else await assert.rejects(x.actualizar(d, path.join(d, 'baja')), { code: 'FIRMA' });
+    assert.ok(fs.readFileSync(path.join(d, 'd3d11.dll')).equals(otra)); assert.equal(x.identifica(dll([6, 8, 0], true)).complementos, false); assert.throws(() => x.abrir(Buffer.alloc(5000)), { code: 'DAÑADO' });
+  } finally { s.close(); }
+});
+test('DLSS 5: detecta la profundidad vacia y la arregla sin perder los ajustes', async () => {
+  const x = require('../src/core/dlss5'); const d = F.tmp(); const w = (r, t) => { fs.writeFileSync(path.join(d, r), t); }; const sonda = (v) => `[feed] MV probe (centre): mean |mv| 2.371 px\n${`[feed] Depth probe: min 0, variance ${v}, 100% finite\n`.repeat(4)}`;
+  w('dlss5-feed.addon64', 'a'); w('ReShade.ini', '[GENERAL]\r\nPerformanceMode=1\r\n'); w('dlss5-feed.log', sonda('0')); assert.equal((await x.estado(d)).profundidad, 'vacia');
+  assert.deepEqual(await x.arreglarProfundidad(d), { hecho: true }); assert.match(fs.readFileSync(path.join(d, 'ReShade.ini'), 'utf8'), /PerformanceMode=1[^]*\[DEPTH\]\r\nDepthCopyBeforeClears=1/); assert.deepEqual(await x.arreglarProfundidad(d), { hecho: false, ya: true });
+  w('dlss5-feed.log', sonda('0.03')); assert.equal((await x.estado(d)).profundidad, 'bien'); w('dlss5-feed.log', sonda('0').replace('2.371', '0.001')); assert.equal((await x.estado(d)).profundidad, null);
+});

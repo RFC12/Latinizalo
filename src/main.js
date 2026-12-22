@@ -1,6 +1,6 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell, screen } = require('electron'); const path = require('node:path'); const fs = require('node:fs'); const fsp = require('node:fs/promises'); const { Worker } = require('node:worker_threads'); const { spawn } = require('node:child_process');
-const steam = require('./core/steam'); const tiendas = require('./core/tiendas'); const taller = require('./core/taller'); const fuentes = require('./core/fuentes'); const dlss5 = require('./core/dlss5'); const optimo = require('./core/optimo'); const { Catalogo } = require('./core/catalogo');
+const steam = require('./core/steam'); const tiendas = require('./core/tiendas'); const taller = require('./core/taller'); const fuentes = require('./core/fuentes'); const dlss5 = require('./core/dlss5'); const optimo = require('./core/optimo'); const reshade = require('./core/reshade'); const { Catalogo } = require('./core/catalogo');
 if (process.env.LATINIZALO_DATOS) app.setPath('userData', process.env.LATINIZALO_DATOS);
 if (!app.requestSingleInstanceLock()) app.quit();
 let win; let cat; let nov = null; let appNov = null; const datos = (...x) => path.join(app.getPath('userData'), ...x);
@@ -8,7 +8,7 @@ const manda = (n, d) => { if (win && !win.isDestroyed()) win.webContents.send(n,
 let updater = null; try { if (app.isPackaged) { updater = require('electron-updater').autoUpdater; updater.autoDownload = false; updater.autoInstallOnAppQuit = false; } } catch (_) { /* sin actualizador */ }
 
 /* ---------- Lo que se recuerda ---------- */
-const PRE = { idioma: null, tema: 'noche', auto: true, carpetas: {}, manuales: [], vistos: null, noTocar: [] };
+const PRE = { idioma: null, tema: 'noche', auto: true, reshade: false, carpetas: {}, manuales: [], vistos: null, noTocar: [] };
 let O = null;
 function op() { if (!O) { O = { ...PRE }; try { Object.assign(O, JSON.parse(fs.readFileSync(datos('opciones.json'), 'utf8'))); } catch (_) { try { O.carpetas = JSON.parse(fs.readFileSync(datos('carpetas.json'), 'utf8')); } catch (__) { /* primera vez */ } } } return O; }
 function guarda() { fs.mkdirSync(datos(), { recursive: true }); fs.writeFileSync(datos('opciones.json.tmp'), JSON.stringify(O, null, 1)); fs.renameSync(datos('opciones.json.tmp'), datos('opciones.json')); }
@@ -54,6 +54,16 @@ async function automatico() {
   }
   return hechos;
 }
+/** ReShade viejo en los juegos. Con la opcion puesta lo actualiza solo; los juegos abiertos y los que usan antitrampas se saltan. */
+async function reshades(hacer) {
+  const viejos = []; const hechos = []; let nueva = null;
+  for (const j of (await lista()).juegos) {
+    if (!j.juego || op().noTocar.includes(`reshade:${j.id}`)) continue; const e = await reshade.estado(j.juego.dir).catch(() => null); if (!e || !e.vieja) continue; nueva = e.nueva; if ((await dlss5.estado(j.juego.dir)).trampas.length) continue;
+    if (!hacer) { viejos.push({ id: j.id, nombre: j.nombre, version: e.version }); continue; }
+    try { await reshade.actualizar(j.juego.dir, datos('reshade')); hechos.push({ id: j.id, nombre: j.nombre }); } catch (x) { viejos.push({ id: j.id, nombre: j.nombre, version: e.version, error: x.message }); }
+  }
+  return { nueva, viejos, hechos };
+}
 async function novedades() {
   try { nov = await cat.buscar(); } catch (_) { /* sin internet */ }
   if (updater) try { const r = await updater.checkForUpdates(); appNov = r && r.updateInfo && r.isUpdateAvailable !== false && r.updateInfo.version !== app.getVersion() ? r.updateInfo.version : null; } catch (_) { /* sin internet */ }
@@ -82,8 +92,8 @@ const argsOpt = async (j) => [j.juego.dir, j.juego.appid, cat.ajustes(), bases()
 const H = {
   lista, novedades, automatico,
   pc: elPc,
-  async opciones() { const { idioma, tema, auto } = op(); return { idioma: idioma || app.getLocale().slice(0, 2), tema, auto }; },
-  async ponerOpcion(k, v) { if (!((k === 'idioma' || k === 'tema') && /^[a-z]{2,12}$/.test(v)) && !(k === 'auto' && typeof v === 'boolean')) throw new Error('Opción desconocida'); op()[k] = v; guarda(); },
+  async opciones() { const { idioma, tema, auto, reshade: rs } = op(); return { idioma: idioma || app.getLocale().slice(0, 2), tema, auto, reshade: rs }; },
+  async ponerOpcion(k, v) { if (!((k === 'idioma' || k === 'tema') && /^[a-z]{2,12}$/.test(v)) && !((k === 'auto' || k === 'reshade') && typeof v === 'boolean')) throw new Error('Opción desconocida'); op()[k] = v; guarda(); },
   async optimo(id) { const j = await buscar(id); return optimo.estado(...await argsOpt(j)); },
   async optimizar(id, objetivo) { const j = await buscar(id); return optimo.aplicar(...await argsOpt(j), objetivo); },
   async aplicar(id, o = {}) { const j = await buscar(id); const r = await enHilo({ que: 'aplicar', p: limpio(j), dir: j.juego.dir, op: o }); op().noTocar = op().noTocar.filter((x) => x !== id); guarda(); return r; },
@@ -108,8 +118,11 @@ const H = {
     if (g.appid && r) { const b = path.join(r, 'appcache', 'librarycache', String(g.appid)); try { const l = await fsp.readdir(b, { withFileTypes: true }); let f = l.find((x) => x.isFile() && x.name === 'library_600x900.jpg'); let d = b; if (!f) for (const x of l) if (x.isDirectory() && fs.existsSync(path.join(b, x.name, 'library_600x900.jpg'))) { f = { name: 'library_600x900.jpg' }; d = path.join(b, x.name); break; } if (f) { const p = path.join(d, f.name); if ((await fsp.stat(p)).size < 3e6) return `data:image/jpeg;base64,${(await fsp.readFile(p)).toString('base64')}`; } } catch (_) { /* sin cache */ } }
     if (g.exe) { const n = await app.getFileIcon(g.exe, { size: 'large' }).catch(() => null); if (n && !n.isEmpty()) return n.toDataURL(); } return null;
   },
+  async reshade(id) { return reshade.estado((await buscar(id)).juego.dir); },
+  async reshadeHacer(id, que) { const d = (await buscar(id)).juego.dir; const k = `reshade:${id}`; op().noTocar = op().noTocar.filter((x) => x !== k); if (que === 'volver') op().noTocar.push(k); const r = que === 'volver' ? await reshade.volver(d) : await reshade.actualizar(d, datos('reshade')); guarda(); return { ...r, estado: await reshade.estado(d) }; },
+  async reshades(hacer) { return reshades(hacer === true || op().reshade); },
   async dlss(id) { return dlss5.estado((await buscar(id)).juego.dir); },
-  async dlssHacer(id, que, nivel) { const d = (await buscar(id)).juego.dir; const r = que === 'quitar' ? await dlss5.quitar(d) : que === 'poner' ? await dlss5.poner(d) : await dlss5.ajustar(d, nivel); return { ...r, estado: await dlss5.estado(d) }; },
+  async dlssHacer(id, que, nivel) { const d = (await buscar(id)).juego.dir; const r = que === 'profundidad' ? await dlss5.arreglarProfundidad(d) : que === 'quitar' ? await dlss5.quitar(d) : que === 'poner' ? await dlss5.poner(d) : await dlss5.ajustar(d, nivel); return { ...r, estado: await dlss5.estado(d) }; },
   async abrirDlss() { const h = dlss5.herramienta(); if (!h) throw new Error('No encuentro DLSS 5 Swapper en este PC.'); const e = await shell.openPath(h); if (e) throw new Error(e); },
   async diagnostico(id) { const j = await buscar(id); return j.juego.appid && j.juego.tienda === 'Steam' ? steam.diagnostico(null, j.juego.appid) : []; },
   async propiedades(id) { const j = await buscar(id); await shell.openExternal(`steam://gameproperties/${Number(j.juego.appid)}`); },
