@@ -3,7 +3,10 @@
 ## 1.4.0
 
 - **Parches de juegos:** una pantalla nueva muestra qué parches tienes instalados y cuáles no. Cada uno se instala, repara, actualiza o desinstala con un botón, y al quitarlo el juego queda como estaba.
-- **Assassin's Creed Rogue:** pantalla ancha también en los menús, texturas nítidas con calidad alta, ratón preciso en los menús y arranque sin la intro.
+- **Assassin's Creed Rogue:** pantalla ancha también en los menús, texturas nítidas y arranque sin la intro.
+- **Rogue, menús nuevos:** fondo animado en rojo y negro, símbolo rojo al inicio, menú de pausa rehecho, imágenes más nítidas y botones de DualSense (o de Xbox, o de PlayStation a color). Puedes poner tu propia imagen de fondo.
+- **Rogue, ratón preciso:** la flecha sigue tu ratón al píxel. En 21:9 el juego detectaba los recuadros más anchos de lo que se veían; corregido.
+- **Gráficos según tu PC, ahora también en Rogue:** mira tu tarjeta gráfica, procesador, memoria y pantalla, y ajusta cada opción del juego. En automático lo hace solo y lo repasa si cambias de gráfica o de monitor. Opción «FPS sin límite» y **Como estaba** para deshacerlo.
 - **DmC Devil May Cry:** idioma de Steam sin pasar al japonés, y pantalla ancha en el juego, los vídeos y los menús.
 - La pantalla ancha se pone sola si tu monitor no es 16:9. Los parches nuevos llegan desde GitHub sin reinstalar el programa.
 

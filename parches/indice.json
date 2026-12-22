@@ -1,6 +1,6 @@
 {
- "revision": 8,
- "ajustes": "296e043a07ec098dad64a4cdd33e3745d505f9e138d50a4fb31b8fdfe63b0635",
+ "revision": 10,
+ "ajustes": "c7442e38303c96ed7d0dab323fb1ea70cc1352059424e5e9975423c1c6fcc071",
  "parches": [
   {
    "id": "black-ops-2",
@@ -67,5 +67,5 @@
    "emblema": "d507960f1051c179cdcf2236200bebdc581a7dcc0fd66983444183a22b5c93a0"
   }
  ],
- "mods": "02869b2a15d17ff22e50145350ed9de5ec2e7770b51b97a97954396755a59e35"
+ "mods": "e24a163968f20c7a1f2de648c8523c9754498b4cbe06a4f1509b6b35f6f4b44b"
 }

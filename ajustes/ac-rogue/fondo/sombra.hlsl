@@ -1,4 +1,4 @@
-Texture2D t:register(t0);Texture2D es:register(t1);Texture2D br:register(t2);SamplerState s:register(s0);cbuffer c:register(b0){float T,A,I,H;float Luz,Mov,Nieve,Niebla;float Tela,Foco,Gam,Rojo;float Pau;float3 z1;}
+Texture2D t:register(t0);Texture2D es:register(t1);Texture2D br:register(t2);SamplerState s:register(s0);cbuffer c:register(b0){float T,A,I,H;float Luz,Mov,Nieve,Niebla;float Tela,Foco,Gam,Rojo;float Pau,Sin;float2 z1;}
 struct S{float4 p:SV_Position;float2 u:TEXCOORD0;};
 S V(uint i:SV_VertexID){S o;o.u=float2((i<<1)&2,i&2);o.p=float4(o.u*float2(2,-2)+float2(-1,1),0,1);return o;}
 float h1(float2 p){p=frac(p*float2(123.34,456.21));p+=dot(p,p+45.32);return frac(p.x*p.y);}
@@ -7,13 +7,19 @@ float no(float2 p){float2 i=floor(p),f=frac(p);f=f*f*(3-2*f);return lerp(lerp(h1
 float fb(float2 p){float v=0,a=.5;for(int i=0;i<5;i++){v+=a*no(p);p=mul(float2x2(1.6,1.2,-1.2,1.6),p)+3.7;a*=.5;}return v;}
 float2 cu(float2 u){float r=A/I;return r>1?float2(u.x,u.y/r+Foco*(1-1/r)):float2((u.x-.5)*r+.5,u.y);}
 float copos(float2 u,float e,float v,float b,float n){float2 q=float2(u.x*A,u.y)*e;q.x+=T*v*.55+sin(T*.35+n)*.35;q.y-=T*v;float2 i=floor(q),f=frac(q)-.5;float2 r=h2(i+n*17.3);if(r.x<.45)return 0;float2 o=(r-.5)*.62;o.x+=sin(T*(.6+r.y)+r.x*40)*.09;float2 d=f-o;d=float2(d.x*.89+d.y*.45,d.y*.89-d.x*.45);d.y*=.55;float g=(.035+.05*r.y)*(1+b);return smoothstep(g,g*(.25-.2*b),length(d))*(.45+.55*r.y);}
+float3 tela(float2 u){ /* no picture: crimson sailcloth and smoke, all drawn here */
+ float2 v=float2((u.x-.5)*A,u.y);float d=fb(v*float2(.9,.7)+float2(T*.012,2))-.5;float x=v.x*(1+.12*v.y)+d*.55+sin(v.y*2.2+T*.21)*.035*Mov;
+ float p=.5+.5*sin(x*8.3+sin(x*3.1+T*.13)*1.4+T*.17*Mov);float r=.5+.5*sin(x*21+d*9);float f=pow(p,1.7)*.8+r*.2;float hi=fb(float2(v.x*60,v.y*3))*.1+fb(float2(v.x*3,v.y*70))*.06;
+ float3 c=lerp(float3(.022,.002,.004),float3(.56,.022,.034),f*(.78+hi*1.8));c+=float3(.5,.10,.09)*pow(p,9)*.18;
+ float m=1-smoothstep(.30,.95,abs(v.x)*1.05/A*1.9);float h=fb(float2(v.x*1.6-T*.03,v.y*2+T*.01));float3 g=float3(.17,.175,.185)*(.35+h);c=lerp(g,c,saturate(m+.12));
+ return c*lerp(1.15,.55,smoothstep(.2,1.05,u.y));}
 float4 F(S i):SV_Target{
  float2 u=i.u,m=float2(sin(T*.23),sin(T*.17+1.3))*Mov;float zo=1.045+.02*sin(T*.11)*Mov;float2 q=(cu(u)-.5)/zo+.5;
  float bo=smoothstep(.30,.47,abs(q.x-.5));float cen=1-smoothstep(.0,.26,length((q-float2(.5,.42))*float2(1.25,.55)));
  q+=m*float2(.0045,.003)*(1-2.6*bo-1.1*cen);
  float3 b=t.SampleLevel(s,q,2).rgb;float ro=saturate((b.r-max(b.g,b.b))*3.2);float ve=ro*smoothstep(.09,.17,abs(q.x-.5))*(1-bo)*smoothstep(.13,.3,q.y);
  q+=float2(sin(q.y*21+T*1.5+q.x*9)*.0024,sin(q.x*17+T*1.15)*.0016)*ve*Tela*Mov;
- float3 k=t.Sample(s,q).rgb;if(Pau>0){float3 y=0;for(int j=0;j<8;j++){float w=j*.7854;y+=t.SampleLevel(s,q+float2(cos(w),sin(w))*float2(.0065,.011),3.2).rgb;}k=lerp(k,y/8,.9*Pau);k=lerp(k,k*float3(1.45,.8,.8),Pau*saturate((k.r-max(k.g,k.b))*4));}k*=1+ve*.16*sin(q.x*19-T*1.6+q.y*7)*Tela;
+ float3 k=t.Sample(s,q).rgb;if(Sin>0)k=tela(u);if(Pau>0){float3 y=0;for(int j=0;j<8;j++){float w=j*.7854;y+=t.SampleLevel(s,q+float2(cos(w),sin(w))*float2(.0065,.011),3.2).rgb;}k=lerp(k,y/8,.9*Pau);k=lerp(k,k*float3(1.45,.8,.8),Pau*saturate((k.r-max(k.g,k.b))*4));}k*=1+ve*.16*sin(q.x*19-T*1.6+q.y*7)*Tela;
  float re=dot(k,float3(.3,.59,.11));float fo=(1-ro)*smoothstep(.35,.75,re)*(1-cen);
  float n=fb(float2(u.x*A*1.5-T*.05,u.y*2.2+T*.012)),n2=fb(float2(u.x*A*2.6+T*.075,u.y*3.4-n));float ni=smoothstep(.35,.95,n*.65+n2*.5)*(smoothstep(.35,1.05,u.y)*.75+fo*.35);
  k=lerp(k,float3(.74,.79,.84),ni*.55*Niebla);k+=ve*float3(.10,.006,.004)*(.5+.5*sin(T*.7));

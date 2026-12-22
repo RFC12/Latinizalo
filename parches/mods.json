@@ -17,11 +17,11 @@
     "Schermo intero ultrawide"
    ],
    "texto": [
-    "Llena la pantalla en 21:9 y 32:9, también en los menús. Quita el límite de FPS, activa VSync y usa la resolución y los hercios de tu monitor.",
-    "Fills 21:9 and 32:9 screens, menus included. Removes the FPS cap, turns VSync on and uses your monitor’s resolution and refresh rate.",
-    "Preenche telas 21:9 e 32:9, inclusive nos menus. Remove o limite de FPS, ativa o VSync e usa a resolução e os hertz do seu monitor.",
-    "Remplit les écrans 21:9 et 32:9, menus compris. Supprime la limite de FPS, active la VSync et utilise la définition et la fréquence de votre écran.",
-    "Riempie gli schermi 21:9 e 32:9, menu compresi. Toglie il limite di FPS, attiva il VSync e usa risoluzione e frequenza del monitor."
+    "Llena la pantalla en 21:9 y 32:9, también en los menús. Quita el límite de FPS del juego y usa la resolución y los hercios de tu monitor.",
+    "Fills 21:9 and 32:9 screens, menus included. Removes the game’s FPS cap and uses your monitor’s resolution and refresh rate.",
+    "Preenche telas 21:9 e 32:9, inclusive nos menus. Remove o limite de FPS do jogo e usa a resolução e os hertz do seu monitor.",
+    "Remplit les écrans 21:9 et 32:9, menus compris. Supprime la limite de FPS du jeu et utilise la définition et la fréquence de votre écran.",
+    "Riempie gli schermi 21:9 e 32:9, menu compresi. Toglie il limite di FPS del gioco e usa risoluzione e frequenza del monitor."
    ],
    "archivos": [
     {
@@ -59,8 +59,7 @@
       "DisplayWidth": "{ancho}",
       "DisplayHeight": "{alto}",
       "RefreshRate": "{hz}",
-      "BorderlessWindow": "0",
-      "VSync": "1"
+      "BorderlessWindow": "0"
      }
     }
    ]
@@ -74,18 +73,18 @@
    },
    "publicacion": "parches-v1",
    "nombre": [
-    "Texturas nítidas y calidad alta",
-    "Sharp textures and high quality",
-    "Texturas nítidas e alta qualidade",
-    "Textures nettes et haute qualité",
-    "Texture nitide e alta qualità"
+    "Texturas nítidas",
+    "Sharp textures",
+    "Texturas nítidas",
+    "Textures nettes",
+    "Texture nitide"
    ],
    "texto": [
-    "Sube texturas, reflejos, sombras y efectos, y aplica filtrado 16x. No añade texturas nuevas: muestra las del juego con todo su detalle.",
-    "Raises textures, reflections, shadows and effects, and forces 16x filtering. It adds no new textures: it shows the game’s own in full detail.",
-    "Aumenta texturas, reflexos, sombras e efeitos, com filtro 16x. Não adiciona texturas: mostra as do jogo com todo o detalhe.",
-    "Augmente textures, reflets, ombres et effets, avec un filtrage 16x. N’ajoute aucune texture : montre celles du jeu en détail.",
-    "Alza texture, riflessi, ombre ed effetti, con filtro 16x. Non aggiunge texture: mostra quelle del gioco in dettaglio."
+    "Aplica filtrado 16x y muestra más detalle a distancia. No añade texturas nuevas: muestra las del juego con todo su detalle.",
+    "Forces 16x filtering and shows more detail in the distance. It adds no new textures: it shows the game’s own in full detail.",
+    "Aplica filtro 16x e mostra mais detalhe à distância. Não adiciona texturas: mostra as do jogo com todo o detalhe.",
+    "Applique un filtrage 16x et montre plus de détails au loin. N’ajoute aucune texture : montre celles du jeu en détail.",
+    "Applica il filtro 16x e mostra più dettagli in lontananza. Non aggiunge texture: mostra quelle del gioco in dettaglio."
    ],
    "archivos": [
     {
@@ -107,23 +106,6 @@
    ],
    "restos": [
     "plugins/AC-Rogue-Sharp-Textures.log"
-   ],
-   "ajustes": [
-    {
-     "en": "documentos",
-     "r": "Assassin's Creed Rogue/AssassinRogue.ini",
-     "claves": {
-      "TextureQuality": "1",
-      "EnvironmentQuality": "2",
-      "AnisotropicFiltering": "3",
-      "ShadowQuality": "2",
-      "ReflectionQuality": "2",
-      "PostFX": "1",
-      "UseGodRays": "1",
-      "SSAO": "1",
-      "UseVolumetricFog": "1"
-     }
-    }
    ]
   },
   {
@@ -142,11 +124,11 @@
     "Mouse preciso nei menu"
    ],
    "texto": [
-    "El juego pierde los movimientos lentos y selecciona al lado de la flecha. Esto lo corrige.",
-    "The game loses slow movements and selects next to the arrow. This corrects both.",
-    "O jogo perde movimentos lentos e seleciona ao lado da seta. Isto corrige.",
-    "Le jeu perd les mouvements lents et sélectionne à côté de la flèche. Ceci corrige les deux.",
-    "Il gioco perde i movimenti lenti e seleziona accanto alla freccia. Questo lo corregge."
+    "La flecha sigue tu ratón al píxel, elige justo lo que señalas (también en 21:9) y ya no sale el puntero de Windows encima.",
+    "The arrow follows your mouse to the pixel, picks exactly what you point at (21:9 too) and the Windows pointer no longer shows on top.",
+    "A seta segue o mouse pixel a pixel, escolhe exatamente o que você aponta (também em 21:9) e o ponteiro do Windows não aparece mais por cima.",
+    "La flèche suit votre souris au pixel près, choisit ce que vous pointez (en 21:9 aussi) et le pointeur de Windows ne s’affiche plus par-dessus.",
+    "La freccia segue il mouse al pixel, sceglie ciò che indichi (anche in 21:9) e il puntatore di Windows non compare più sopra."
    ],
    "archivos": [
     {
@@ -158,16 +140,65 @@
     {
      "r": "plugins/AC-Rogue-Menu-Pointer.asi",
      "a": "AC-Rogue-Menu-Pointer.asi",
-     "h": "bb481dd6c8de0cfa104449659ac40caf07c37ff3de85becd378f2df5e78db35c"
+     "h": "c021a9bd69d2e5cff2d59c9582e6534da6199bd51e09e24d16d92ab9c2a68f63"
     },
     {
      "r": "plugins/AC-Rogue-Menu-Pointer.ini",
      "a": "AC-Rogue-Menu-Pointer.ini",
-     "h": "b40fb3f193c758fbb4de10b60dcf61a966136abd4f14f752d2850c2ceccd912f"
+     "h": "ce2cfc5e656bdc4e2c79487a629070a8e7c58038ab06317d2aa1d8608b2bad3d"
     }
    ],
    "restos": [
     "plugins/AC-Rogue-Menu-Pointer.log"
+   ]
+  },
+  {
+   "id": "acr-menu",
+   "version": "1.0.0",
+   "juego": {
+    "exe": "ACC.exe",
+    "marca": "DataPC_NorthAtlantic.forge"
+   },
+   "publicacion": "parches-v1",
+   "nombre": [
+    "Menús nuevos y botones de PlayStation",
+    "New menus and PlayStation buttons",
+    "Menus novos e botões de PlayStation",
+    "Nouveaux menus et boutons PlayStation",
+    "Nuovi menu e pulsanti PlayStation"
+   ],
+   "texto": [
+    "Fondo animado en rojo y negro, símbolo rojo al inicio, textos y paneles más legibles, imágenes más nítidas y botones de DualSense. Puedes poner tu propia imagen de fondo.",
+    "Animated red and black background, red emblem at the start, clearer text and panels, sharper pictures and DualSense buttons. You can use your own background picture.",
+    "Fundo animado em vermelho e preto, símbolo vermelho no início, textos e painéis mais legíveis, imagens mais nítidas e botões do DualSense. Você pode usar sua própria imagem de fundo.",
+    "Fond animé rouge et noir, emblème rouge au démarrage, textes et panneaux plus lisibles, images plus nettes et boutons DualSense. Vous pouvez mettre votre propre image de fond.",
+    "Sfondo animato rosso e nero, emblema rosso all’avvio, testi e pannelli più leggibili, immagini più nitide e pulsanti DualSense. Puoi usare la tua immagine di sfondo."
+   ],
+   "archivos": [
+    {
+     "r": "dinput8.dll",
+     "a": "dinput8-x64.dll",
+     "h": "c4248c3cf49f2647d15a32d546cd30bfb5f572e5c95c80e62b0389baf8920d68",
+     "cargador": true
+    },
+    {
+     "r": "plugins/AC-Rogue-Menu-Background.asi",
+     "a": "AC-Rogue-Menu-Background.asi",
+     "h": "f5d17749f8823e95722dc064fd10dff551a651bac6c94f47ef50bac6238f5f1f"
+    },
+    {
+     "r": "plugins/AC-Rogue-Menu-Background.ini",
+     "a": "AC-Rogue-Menu-Background.ini",
+     "h": "405f4800afa322ee7f444b1f14f70151734080bedd6e4d9d736a99479de02cf1"
+    },
+    {
+     "r": "plugins/AC-Rogue-Menu-Background-Story.jpg",
+     "a": "AC-Rogue-Menu-Background-Story.jpg",
+     "h": "82536e535f4c8c79ac85e09bcebe847d9bd937c0f905b58bf5e1ee1df2e49a25"
+    }
+   ],
+   "restos": [
+    "plugins/AC-Rogue-Menu-Background.log"
    ]
   },
   {

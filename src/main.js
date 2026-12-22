@@ -59,10 +59,12 @@ async function automatico() {
 const gus = async (j) => { const [dir, appid, tabla, base] = await argsOpt(j); return (await optimo.archivo(dir, appid, tabla, base)).f; };
 /** Modo automatico: raton directo en Unreal y DLSS 5 segun los FPS medidos. No pisa lo que elegiste a mano. */
 async function afinar() {
-  const hechos = []; const { hz } = await elPc();
+  const hechos = []; const { hz, ...pc } = await elPc(); const huella = [pc.nombre, pc.vram, pc.ram, pc.nucleos, pc.ancho, pc.alto, hz].join('|'); const miPcNuevo = op().pc !== undefined && op().pc !== huella; if (op().pc !== huella) { op().pc = huella; guarda(); }
   for (const j of (await lista()).juegos) {
     if (!j.juego || j.juego.listo === false) continue; const d = j.juego.dir;
     if (!op().noTocar.includes(`raton:${j.id}`)) try { if ((await fluido.ratonPoner(await gus(j), j.id, datos('ajustes'))).hecho) hechos.push({ id: j.id, nombre: j.nombre, que: 'raton' }); } catch (_) { /* protegido o abierto */ }
+    // juegos con perfil propio: calidad segun tu PC, y se repasa si cambias de grafica o de monitor
+    if (!op().noTocar.includes(`graficos:${j.id}`)) try { const a = await argsOpt(j); const e = await optimo.estado(...a); if (e.propio && e.cambios && (e.nivel === null || miPcNuevo)) { await optimo.aplicar(...a, e.nivel || 'equilibrado'); hechos.push({ id: j.id, nombre: j.nombre, que: 'graficos' }); } } catch (_) { /* protegido o abierto */ }
     try { const e = await dlss5.estado(d); if (e.tipo === 'activo' && !e.trampas.length && [null, 'auto'].includes(e.ajuste)) { const m = await dlss5.medido(d, hz); if (m && m.resolucion !== m.actual) { await dlss5.ajustar(d, 'auto', hz); hechos.push({ id: j.id, nombre: j.nombre, que: 'dlss' }); } } } catch (_) { /* abierto */ }
   }
   return hechos;
@@ -116,7 +118,7 @@ const H = {
   async opciones() { const { idioma, tema, auto, reshade: rs } = op(); return { idioma: idioma || app.getLocale().slice(0, 2), tema, auto, reshade: rs }; },
   async ponerOpcion(k, v) { if (!((k === 'idioma' || k === 'tema') && /^[a-z]{2,12}$/.test(v)) && !((k === 'auto' || k === 'reshade') && typeof v === 'boolean')) throw new Error('Opción desconocida'); op()[k] = v; guarda(); },
   async optimo(id) { const j = await buscar(id); return optimo.estado(...await argsOpt(j)); },
-  async optimizar(id, objetivo) { const j = await buscar(id); return optimo.aplicar(...await argsOpt(j), objetivo); },
+  async optimizar(id, objetivo, libre) { const j = await buscar(id); const r = await optimo.aplicar(...await argsOpt(j), objetivo, typeof libre === 'boolean' ? libre : undefined); const k = `graficos:${id}`; op().noTocar = op().noTocar.filter((x) => x !== k); if (objetivo === 'original') op().noTocar.push(k); guarda(); return r; },
   async aplicar(id, o = {}) { const j = await buscar(id); const r = await enHilo({ que: 'aplicar', p: limpio(j), dir: j.juego.dir, op: o }); op().noTocar = op().noTocar.filter((x) => x !== id); guarda(); return r; },
   async deshacer(id) { const j = await buscar(id); if (!op().noTocar.includes(id)) { op().noTocar.push(id); guarda(); } return enHilo({ que: 'deshacer', p: limpio(j), dir: j.juego.dir }); },
   async alDia(id, o = {}) { const j = await buscar(id); return enHilo({ que: 'alDia', p: limpio(j), dir: j.juego.dir, op: o }); },

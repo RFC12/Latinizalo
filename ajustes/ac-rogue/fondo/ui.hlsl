@@ -81,3 +81,8 @@ float4 E(B i):SV_Target{
  if(Bot>1.5&&i.n<4.5){float3 q=i.n<1.5?float3(.55,.70,.95):i.n<2.5?float3(.95,.36,.36):i.n<3.5?float3(.90,.55,.80):float3(.28,.80,.66);k=max(k.r,max(k.g,k.b))*q;}
  return float4(k,saturate(a*m.a+G[129].a));}
 float4 K(S i):SV_Target{return puntero(float2(i.u.x,1-i.u.y)*2-1,saturate(i.c.a*G[128].a));}
+cbuffer cur:register(b12){float4 Cu;}
+/* the arrow is drawn where the mouse is right now, not on the 1280x720 grid of the game */
+[maxvertexcount(3)] void W(triangle S v[3],inout TriangleStream<S> o){
+ float2 a=v[0].p.xy/v[0].p.w,b=v[1].p.xy/v[1].p.w,c=v[2].p.xy/v[2].p.w,n=min(a,min(b,c)),x=max(a,max(b,c));float2 d=Cu.xy-float2(n.x+(x.x-n.x)*.03125,x.y-(x.y-n.y)*.03125);if(Cu.z<.5||abs(d.x)>.03||abs(d.y)>.05)d=0;
+ for(int i=0;i<3;i++){S s=v[i];s.p.xy+=d*s.p.w;o.Append(s);}}

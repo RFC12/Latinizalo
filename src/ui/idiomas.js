@@ -128,6 +128,9 @@ Descargar el instalador|Download the installer|Baixar o instalador|Télécharger
 Gráficos para tu PC|Graphics for your PC|Gráficos para o seu PC|Graphismes pour votre PC|Grafica per il tuo PC
 Abre el juego una vez para que cree sus ajustes. Después podré adaptarlos.|Open the game once so it creates its settings. Then they can be adapted.|Abra o jogo uma vez para criar os ajustes. Depois será possível adaptá-los.|Ouvrez le jeu une fois pour qu’il crée ses réglages. Ils pourront ensuite être adaptés.|Apri il gioco una volta perché crei le impostazioni. Poi si potranno adattare.
 Adapta resolución, límite de FPS y calidad a tu tarjeta gráfica y tu pantalla. Es un cálculo, no una prueba: si va lento, elige Más fluido.|Adapts resolution, FPS limit and quality to your graphics card and screen. It’s an estimate, not a test: if it runs slowly, choose Smoother.|Adapta resolução, limite de FPS e qualidade à sua placa e à sua tela. É um cálculo, não um teste: se ficar lento, escolha Mais fluido.|Adapte la résolution, la limite d’IPS et la qualité à votre carte et à votre écran. C’est un calcul, pas un test : si c’est lent, choisissez Plus fluide.|Adatta risoluzione, limite di FPS e qualità alla tua scheda e al tuo schermo. È un calcolo, non una prova: se è lento, scegli Più fluido.
+Ajusta la calidad del juego a tu gráfica, tu procesador, tu memoria y tu pantalla. Es un cálculo, no una prueba: si va lento, elige Más fluido.|Matches the game’s quality to your graphics card, processor, memory and screen. It’s an estimate, not a test: if it runs slowly, choose Smoother.|Ajusta a qualidade do jogo à sua placa, ao processador, à memória e à tela. É um cálculo, não um teste: se ficar lento, escolha Mais fluido.|Adapte la qualité du jeu à votre carte graphique, votre processeur, votre mémoire et votre écran. C’est un calcul, pas un test : si c’est lent, choisissez Plus fluide.|Adatta la qualità del gioco a scheda grafica, processore, memoria e schermo. È un calcolo, non una prova: se va lento, scegli Più fluido.
+FPS sin límite|Unlimited FPS|FPS sem limite|FPS sans limite|FPS senza limite
+Apaga VSync. Responde más rápido, pero la imagen puede partirse si tu monitor no tiene G-SYNC o FreeSync.|Turns VSync off. It responds faster, but the image may tear if your monitor has no G-SYNC or FreeSync.|Desliga o VSync. Responde mais rápido, mas a imagem pode se partir se o monitor não tiver G-SYNC ou FreeSync.|Désactive la VSync. Plus réactif, mais l’image peut se déchirer si votre écran n’a pas G-SYNC ou FreeSync.|Disattiva il VSync. Risponde più in fretta, ma l’immagine può spezzarsi se il monitor non ha G-SYNC o FreeSync.
 Más fluido|Smoother|Mais fluido|Plus fluide|Più fluido
 Equilibrado|Balanced|Equilibrado|Équilibré|Bilanciato
 Más calidad|Better quality|Mais qualidade|Plus de qualité|Più qualità
@@ -138,6 +141,13 @@ Suavizado de bordes|Anti-aliasing|Suavização de bordas|Anticrénelage|Anti-ali
 Sombras|Shadows|Sombras|Ombres|Ombre
 Iluminación global|Global illumination|Iluminação global|Illumination globale|Illuminazione globale
 Reflejos|Reflections|Reflexos|Reflets|Riflessi
+Distancia de visión|View distance|Distância de visão|Distance de vue|Distanza visiva
+Oclusión ambiental|Ambient occlusion|Oclusão ambiental|Occlusion ambiante|Occlusione ambientale
+Océano|Ocean|Oceano|Océan|Oceano
+Antialiasing|Anti-aliasing|Antialiasing|Anticrénelage|Antialiasing
+VSync|VSync|VSync|VSync|VSync
+Sí|On|Sim|Oui|Sì
+No|Off|Não|Non|No
 Efectos de imagen|Post-processing|Pós-processamento|Post-traitement|Post-elaborazione
 Texturas|Textures|Texturas|Textures|Texture
 Efectos|Effects|Efeitos|Effets|Effetti

@@ -14,7 +14,7 @@ function validar(c) {
   for (const m of c.mods) {
     if (!/^[a-z0-9-]+$/.test(m.id) || ids.has(m.id) || !/^\d+\.\d+\.\d+$/.test(m.version) || !cinco(m.nombre) || !cinco(m.texto) || !m.juego || !rel(m.juego.exe) || !/\.exe$/i.test(m.juego.exe) || (m.juego.marca && !rel(m.juego.marca))) throw mal('Parche mal formado'); ids.add(m.id);
     if (m.publicacion && !/^[\w.-]+$/.test(m.publicacion)) throw mal('Publicación no permitida');
-    for (const a of m.archivos || []) if (!rel(a.r) || !/\.(asi|ini|dll)$/i.test(a.r) || !/^[\w.-]+$/.test(a.a) || !hex(a.h) || !(a.antes || []).every(hex) || (/\.dll$/i.test(a.r) && !a.cargador)) throw mal('Archivo no permitido');
+    for (const a of m.archivos || []) if (!rel(a.r) || !/\.(asi|ini|dll|jpg)$/i.test(a.r) || !/^[\w.-]+$/.test(a.a) || !hex(a.h) || !(a.antes || []).every(hex) || (/\.dll$/i.test(a.r) && !a.cargador)) throw mal('Archivo no permitido');
     for (const g of m.ajustes || []) if (!['juego', 'documentos'].includes(g.en) || !rel(g.r) || !/\.ini$/i.test(g.r) || !Object.entries(g.claves).every(([k, v]) => /^\w+$/.test(k) && /^(\w+|\{(ancho|alto|hz)\})$/.test(v))) throw mal('Ajuste no permitido');
     if (![...(m.apagar || []), ...(m.choca || []), ...(m.restos || [])].every(rel) || !(m.apagar || []).every((x) => /\.(bik|bk2|webm|wmv|mp4)$/i.test(x)) || !(m.restos || []).every((x) => /\.(log|journal)$/i.test(x))) throw mal('Archivo no permitido');
   } return c;
@@ -37,7 +37,7 @@ const esCargador = (b) => b.includes('Ultimate ASI Loader') || b.includes(Buffer
 
 async function uno(m, dir, docs, p) {
   const s = leer(dir)[m.id]; let hay = 0; let faltan = 0; let viejo = false; let otro = null; const A = m.archivos || [];
-  for (const a of A) { const b = await lee(path.join(dir, a.r)); if (!b) { faltan++; continue; } const h = sha(b); if (a.cargador) { if (h !== a.h && !esCargador(b)) otro = a.r; } else { hay++; if (!/\.ini$/i.test(a.r) && h !== a.h) viejo = true; } }
+  for (const a of A) { const b = await lee(path.join(dir, a.r)); if (!b) { faltan++; continue; } const h = sha(b); if (a.cargador) { if (h !== a.h && !esCargador(b)) otro = a.r; } else { hay++; if (!/\.(ini|jpg)$/i.test(a.r) && h !== a.h) viejo = true; } }
   for (const c of m.choca || []) if (fs.existsSync(path.join(dir, c))) otro = c;
   let enc = 0; let apa = 0; for (const v of m.apagar || []) { if (fs.existsSync(path.join(dir, v))) enc++; if (fs.existsSync(path.join(dir, v) + APAGADO)) apa++; }
   let mal = 0; let sinAjustes = false; for (const g of m.ajustes || []) { const t = await lee(donde(g, dir, docs)); if (!t) { if (g.en === 'documentos') sinAjustes = true; continue; } const x = t.toString('latin1'); for (const [k, v] of Object.entries(claves(g, p))) { const y = valor(x, k); if (y !== null && y.toLowerCase() !== v.toLowerCase()) mal++; } }
@@ -54,7 +54,7 @@ async function poner(cat, dir, docs, p, id) {
   if (await abierto(path.join(dir, m.juego.exe))) throw err('Cierra el juego y vuelve a intentarlo.', 'OCUPADO'); if (e.sinAjustes && m.exigeAjustes) throw err('Abre el juego una vez para que cree sus ajustes.', 'SIN_AJUSTES');
   const bajar = [];
   for (const a of m.archivos || []) {
-    const b = await lee(path.join(dir, a.r)); if (b && (a.cargador || /\.ini$/i.test(a.r) || sha(b) === a.h)) continue;
+    const b = await lee(path.join(dir, a.r)); if (b && (a.cargador || /\.(ini|jpg)$/i.test(a.r) || sha(b) === a.h)) continue;
     const r = await fetch(`${raiz()}${m.publicacion}/${a.a}`, { signal: AbortSignal.timeout(180000) }).catch(() => null); if (!r || !r.ok) throw err('No pude descargar el parche. Revisa tu conexión.', 'RED');
     const d = Buffer.from(await r.arrayBuffer()); if (sha(d) !== a.h) throw err('La descarga no coincide con la publicación. No cambié nada.', 'DAÑADO'); bajar.push([a, d]);
   }
