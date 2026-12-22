@@ -7,18 +7,22 @@ float4 bl(float4 c){float m=max(c.r,max(c.g,c.b));float k=saturate((c.b-c.r)/max
 float4 tn(Texture2D x,float2 u){float2 z;x.GetDimensions(z.x,z.y);float2 g=float2(length(float2(ddx(u.x),ddy(u.x))),length(float2(ddx(u.y),ddy(u.y))))*z;float4 b=x.Sample(s,u);if(max(g.x,g.y)>.95||min(z.x,z.y)<24)return b;
  float2 p=u*z,c=floor(p-.5)+.5,f=p-c;float2 w0=f*(-.5+f*(1-.5*f)),w1=1+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2-1.5*f)),w3=f*f*(-.5+.5*f);float2 w=w1+w2,o=w2/w,t0=(c-1)/z,t1=(c+o)/z,t3=(c+2)/z;
  float4 r=(x.SampleLevel(s,float2(t0.x,t0.y),0)*w0.x+x.SampleLevel(s,float2(t1.x,t0.y),0)*w.x+x.SampleLevel(s,float2(t3.x,t0.y),0)*w3.x)*w0.y+(x.SampleLevel(s,float2(t0.x,t1.y),0)*w0.x+x.SampleLevel(s,t1,0)*w.x+x.SampleLevel(s,float2(t3.x,t1.y),0)*w3.x)*w.y+(x.SampleLevel(s,float2(t0.x,t3.y),0)*w0.x+x.SampleLevel(s,float2(t1.x,t3.y),0)*w.x+x.SampleLevel(s,t3,0)*w3.x)*w3.y;
- float2 e=1/z;float4 q=(x.SampleLevel(s,u+float2(e.x,0),0)+x.SampleLevel(s,u-float2(e.x,0),0)+x.SampleLevel(s,u+float2(0,e.y),0)+x.SampleLevel(s,u-float2(0,e.y),0))*.25;return saturate(r+(r-q)*.55);}
+ float2 e=1/z;float4 l=x.SampleLevel(s,u-float2(e.x,0),0),d=x.SampleLevel(s,u+float2(e.x,0),0),a=x.SampleLevel(s,u-float2(0,e.y),0),v=x.SampleLevel(s,u+float2(0,e.y),0);
+ float4 y=float4(.3,.55,.15,.6);float2 gr=float2(dot(d-l,y),dot(v-a,y));float gm=length(gr);if(gm>.02){float2 ta=float2(-gr.y,gr.x)/gm*e;float4 m=(x.SampleLevel(s,u+ta*.8,0)+x.SampleLevel(s,u-ta*.8,0)+x.SampleLevel(s,u+ta*1.6,0)+x.SampleLevel(s,u-ta*1.6,0))*.25;r=lerp(r,r*.45+m*.55,smoothstep(.05,.35,gm));}
+ float4 q=(l+d+a+v)*.25,mn=min(min(l,d),min(a,min(v,b))),mx=max(max(l,d),max(a,max(v,b)));return clamp(r+(r-q)*.9,mn-(mx-mn)*.12,mx+(mx-mn)*.12);}
 /* small pieces: outlines, glows, icons */
 float4 P(S i):SV_Target{float4 r=tn(t,i.u)*i.c;return bl(r*G[128]+G[129]);}
 /* tiles: the ones not chosen are see-through in the game; here they are solid and darker, so the picture behind does not get in the way */
 float so(float a){return 1-pow(saturate(1-a),1+5*Solido);}
+float4 arte(S i){float4 x=tn(t,i.u);float4 c=bl(float4(i.c.rgb*G[128].rgb,1));float al=saturate(i.c.a*G[128].a);float3 k=x.rgb*c.rgb+G[129].rgb;return float4(k*lerp(1,lerp(.6,1,smoothstep(.45,1,al)),saturate(Solido)*step(.9,Solido)),saturate(x.a*(al>.004?so(al):al)+G[129].a));}
+float4 A(S i):SV_Target{return arte(i);}
 float4 pieza(S i){float4 x=tn(t,i.u);float os=1-smoothstep(.06,.2,max(x.r,max(x.g,x.b)));x.a=lerp(x.a,1-pow(saturate(1-x.a),1+1.6*Solido),os);float al=saturate(i.c.a*G[128].a);float3 k=x.rgb*i.c.rgb*G[128].rgb+G[129].rgb;float a=x.a*(al>.004?so(al):al);
  return float4(bl(float4(k,1)).rgb*lerp(1,lerp(.5,1,smoothstep(.45,1,al)),saturate(Solido)),saturate(a+G[129].a));}
 float4 Q(S i):SV_Target{return pieza(i);}
 /* story tile with its own picture: recognised by its 4:3 shape and size on screen */
 Texture2D ar:register(t1);
 float4 R(S i):SV_Target{
- float dx=abs(ddx(i.u.x)),dy=abs(ddy(i.u.y));float vm=.75*dy/max(dx,1e-7);float4 j=pieza(i);if(vm<.6||vm>1.04||1/max(dx,1e-7)<Ui*.55)return j;
+ float dx=abs(ddx(i.u.x)),dy=abs(ddy(i.u.y));float vm=.75*dy/max(dx,1e-7);float4 j=arte(i);if(vm<.6||vm>1.04||1/max(dx,1e-7)<Ui*.55)return j;
  float2 u=float2(i.u.x,1-i.u.y/min(vm,1));float z=1.05+.025*sin(Tm*.13);float2 q=(u-.5)/z+.5+float2(sin(Tm*.19),sin(Tm*.14+1))*.006;
  float w=smoothstep(.72,.95,q.y);float3 k=tn(ar,saturate(q+w*float2(sin(q.y*70+Tm*1.6)*.0022,sin(q.x*40+Tm*1.3)*.0012))).rgb;
  k*=lerp(.6,1,smoothstep(0,.3,u.y+u.x*.5))*lerp(1,.4,smoothstep(.8,1,u.y));

@@ -16,13 +16,15 @@ static u8 *busca(const char *s, int *n) {
 static float limite(float v, float m) { return v < 0 ? 0 : v > m ? m : v; }
 /* The window keeps showing the Windows cursor on top of the game's own arrow: hide it over the game */
 static HWND vent; static WNDPROC antesW; static int sigue = 1, quieto; static POINT ult = {-99999, -99999};
-static LRESULT CALLBACK proc(HWND w, UINT m, WPARAM a, LPARAM b) { if (m == WM_SETCURSOR && LOWORD(b) == HTCLIENT) { SetCursor(NULL); return TRUE; } return IsWindowUnicode(w) ? CallWindowProcW(antesW, w, m, a, b) : CallWindowProcA(antesW, w, m, a, b); }
-static void ventana(void) {
-  HWND w = GetForegroundWindow(); DWORD id = 0; if (!w || w == vent) return; GetWindowThreadProcessId(w, &id); RECT r; if (id != GetCurrentProcessId() || !GetClientRect(w, &r) || r.right < 320 || r.bottom < 200) return;
-  vent = w; if (sigue) antesW = (WNDPROC)(IsWindowUnicode(w) ? SetWindowLongPtrW(w, GWLP_WNDPROC, (LONG_PTR)proc) : SetWindowLongPtrA(w, GWLP_WNDPROC, (LONG_PTR)proc)); di("window %ldx%ld, follow %d", r.right, r.bottom, sigue);
+static UINT aviso;
+static LRESULT CALLBACK proc(HWND w, UINT m, WPARAM a, LPARAM b) { if (m == aviso && aviso) { CURSORINFO c = {sizeof c}; if (GetForegroundWindow() == w && GetCursorInfo(&c) && (c.flags & CURSOR_SHOWING)) { SetCursor(NULL); for (int i = 0; i < 20 && ShowCursor(FALSE) >= 0; i++); } return 0; } if (m == WM_SETCURSOR && LOWORD(b) == HTCLIENT) { SetCursor(NULL); return TRUE; } return IsWindowUnicode(w) ? CallWindowProcW(antesW, w, m, a, b) : CallWindowProcA(antesW, w, m, a, b); }
+static BOOL CALLBACK mira(HWND w, LPARAM p) { DWORD id = 0; RECT r; GetWindowThreadProcessId(w, &id); if (id == GetCurrentProcessId() && IsWindowVisible(w) && !GetWindow(w, GW_OWNER) && GetClientRect(w, &r) && r.right >= 640 && r.bottom >= 360) { *(HWND *)p = w; return FALSE; } return TRUE; }
+/* The cursor stays where it was when the mouse is still (or the controller is in use), so it is checked all the time, also while playing */
+static DWORD WINAPI vigila(void *x) {
+  (void)x; aviso = RegisterWindowMessageW(L"AC-Rogue-Menu-Pointer"); for (;; Sleep(250)) { if (vent && !IsWindow(vent)) vent = NULL; if (!vent) { HWND w = NULL; EnumWindows(mira, (LPARAM)&w); if (!w) continue; RECT r; GetClientRect(w, &r); WNDPROC a = (WNDPROC)(IsWindowUnicode(w) ? GetWindowLongPtrW(w, GWLP_WNDPROC) : GetWindowLongPtrA(w, GWLP_WNDPROC)); if (a != proc) { antesW = a; if (IsWindowUnicode(w)) SetWindowLongPtrW(w, GWLP_WNDPROC, (LONG_PTR)proc); else SetWindowLongPtrA(w, GWLP_WNDPROC, (LONG_PTR)proc); } vent = w; di("window %ldx%ld", r.right, r.bottom); } if (GetForegroundWindow() == vent) PostMessageW(vent, aviso, 0, 0); } return 0;
 }
 static void mueve(u8 *m) {
-  if (m[oA] || m[oB]) { orig(m); ux = -9999; return; } static DWORD hv; DWORD t = GetTickCount(); if (t - hv > 500) { hv = t; ventana(); }
+  if (m[oA] || m[oB]) { orig(m); ux = -9999; return; } DWORD t = GetTickCount();
   int dx = *(int *)(m + oX), dy = *(int *)(m + oX + 4), s = *(int *)(m + oS); RECT r; POINT p;
   /* the arrow goes exactly where the Windows pointer is */
   if (sigue && vent && GetForegroundWindow() == vent && GetCursorPos(&p) && GetClientRect(vent, &r) && r.right > 0 && r.bottom > 0) {
@@ -53,6 +55,7 @@ static void pon(void) {
   u8 *z = cerca(f); if (!z) { di("no memory near the game"); return; }
   memcpy(z, f, 14); salto(z + 14, f + 14); orig = (Mueve)(void *)z; u8 *w = z + 64; salto(w, (void *)punta); u8 *l = r + 8; rayo = (Rayo)(void *)(l + 5 + *(int *)(l + 1)); u8 *q = (u8 *)(void *)rayo; if (q[0x13] != 0x48 || q[0x14] != 0x8b || q[0x15] != 0x0d || q[0x1a] != 0xe8) { di("unknown view: nothing changed"); return; } duena = (void **)(q + 0x1a + *(int *)(q + 0x16)); vista = (Vista)(void *)(q + 0x1f + *(int *)(q + 0x1b)); wcscpy(ini, i);
   u8 j[14]; salto(j, (void *)mueve); escribe(f, j, 14); int64_t d = w - (l + 5); if (d == (int32_t)d) { int32_t e = (int32_t)d; escribe(l + 1, &e, 4); }
+  if (sigue) CloseHandle(CreateThread(NULL, 0, vigila, NULL, 0, NULL));
   di("ready: speed %.2f, tip %d,%d (%x %x %x)", vel, ox, oy, oA, oX, oS);
 }
 BOOL WINAPI DllMain(HINSTANCE h, DWORD r, LPVOID x) { (void)x; if (r != DLL_PROCESS_ATTACH) return TRUE; DisableThreadLibraryCalls(h); GetModuleFileNameW(h, base, MAX_PATH); wchar_t *e = wcsrchr(base, L'.'); if (e) *e = 0; pon(); return TRUE; }
