@@ -62,13 +62,13 @@ function planPropio(t, g, p, objetivo, libre) {
   const orden = [...g.niveles].sort((a, b) => b.vram - a.vram); let i = orden.findIndex((n) => p.vram >= n.vram); if (i < 0) i = orden.length - 1;
   if ((p.ancho * p.alto * p.hz) / 1e6 > (g.pixeles || 350)) i++; if ((p.nucleos && p.nucleos <= (g.nucleos || 0)) || (p.ram && p.ram < (g.ram || 0))) i++;
   i = Math.max(0, Math.min(orden.length - 1, i - OBJ[objetivo])); const q = { ...orden[i].claves };
-  for (const [k, v] of Object.entries(g.pantalla || {})) { const x = p[v.slice(1, -1)]; if (x) q[k] = x; } if (g.vsync) q[g.vsync] = libre ? 0 : 1;
+  for (const [k, v] of Object.entries(g.pantalla || {})) { const x = p[v.slice(1, -1)]; if (x) q[k] = x; } if (g.vsync && typeof libre === 'boolean') q[g.vsync] = libre ? 0 : 1; // sin elegirlo a mano, el VSync se queda como esta
   const out = []; for (const [k, v] of Object.entries(q)) { const a = val(t, k); if (a !== null && /^\d+$/.test(a) && Number(a) !== Number(v)) out.push({ clave: k, antes: a, despues: String(v) }); } return out;
 }
 const ficha = (d, id) => path.join(d, `${String(id).replace(/[^\w-]/g, '_')}.json`); const leeFicha = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return null; } };
 async function estado(dir, appid, tabla, base, p, id, guarda) {
   const a = await archivo(dir, appid, tabla, base); if (!a.unreal) return { soporte: 'no' }; if (!a.f) return { soporte: 'abrir' };
-  const { t } = await lee(a.f); if (a.perfil) { const g = leeFicha(ficha(guarda, id)); const mio = g && g.archivo === a.f; return { soporte: 'si', propio: true, nivel: mio ? g.objetivo : null, libre: a.perfil.vsync ? (mio ? !!g.libre : false) : null, cambios: planPropio(t, a.perfil, p, (mio && g.objetivo) || 'equilibrado', mio && g.libre).length }; }
+  const { t } = await lee(a.f); if (a.perfil) { const g = leeFicha(ficha(guarda, id)); const mio = g && g.archivo === a.f; return { soporte: 'si', propio: true, nivel: mio ? g.objetivo : null, libre: a.perfil.vsync ? val(t, a.perfil.vsync) === '0' : null, cambios: planPropio(t, a.perfil, p, (mio && g.objetivo) || 'equilibrado', mio ? g.libre : undefined).length }; }
   if (!/^(sg\.\w+|ResolutionSizeX|FrameRateLimit)=/m.test(t)) return { soporte: 'no' }; // el juego guarda sus graficos en otro sitio
   const g = leeFicha(ficha(guarda, id)); return { soporte: 'si', nivel: g && g.archivo === a.f ? g.objetivo : null, cambios: plan(t, tabla, p, 'equilibrado').length };
 }
