@@ -35,7 +35,7 @@ test('Advanced Warfare: lista, reemplaza y deja el resto igual', async () => {
   await taller.deshacer(P('advanced-warfare'), d); assert.equal(huella(d), h0);
 });
 test('Steam: juegos, copias repetidas y por qué no abre', async () => {
-  const r = F.steam(F.tmp()); const { juegos, sueltas } = await steam.juegos(r.raiz); assert.equal(juegos.length, 6); assert.deepEqual(sueltas.map((x) => x.name), ['Copia vieja']); const bo = juegos.find((j) => j.appid === 202970); assert.equal(bo.dir, r.bo); assert.deepEqual(bo.otras, [r.otra]);
+  const r = F.steam(F.tmp()); const { juegos, sueltas } = await steam.juegos(r.raiz); assert.equal(juegos.length, 7); assert.deepEqual(sueltas.map((x) => x.name), ['Copia vieja']); const bo = juegos.find((j) => j.appid === 202970); assert.equal(bo.dir, r.bo); assert.deepEqual(bo.otras, [r.otra]);
   assert.deepEqual((await steam.diagnostico(r.raiz, 202970)).map((x) => x.id), ['licencia', 'nube', 'cierre']); assert.equal((await steam.diagnostico(r.raiz, 209000)).length, 0);
 });
 test('Black Ops II: encuentra las voces de la otra copia, las pone, repara y deshace', async () => {
