@@ -1,12 +1,12 @@
 # Assassin's Creed Rogue (PC): 21:9, sin limite de 64 FPS y con VSync.
-# Descarga PatchFix y Ultimate ASI Loader de sus publicaciones oficiales y comprueba su huella antes de copiar nada.
+# Descarga PatchFix (compilado aqui con menus panoramicos) y Ultimate ASI Loader, y comprueba su huella antes de copiar nada.
 param([ValidateSet('instalar', 'quitar')][string]$Accion = 'instalar', [string]$Juego, [string]$Ajustes)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $Archivos = @(
-  @{ n = 'AC.Rogue.PatchFix.asi'; h = '02da4f9dd5056eb5188dfdd0062ccb89be15001a875456d6b3ad33c825d6d064'; u = 'https://github.com/playday3008/PatchFix/releases/download/ac-rogue/v3.5.1/AC.Rogue.PatchFix.asi' },
-  @{ n = 'AC.Rogue.PatchFix.ini'; h = 'f098d7498c8e1f4f9c864be1e15ed9819010745fbc3ae059da45c16390caae9a'; u = 'https://github.com/playday3008/PatchFix/releases/download/ac-rogue/v3.5.1/AC.Rogue.PatchFix.ini' },
+  @{ n = 'AC.Rogue.PatchFix.asi'; h = '340f48fc58e6ec33fe9f524cc90d1eff6ab48ba8e749265f68285fabc29fda79'; u = 'https://github.com/RFC12/Latinizalo/releases/download/ac-rogue-v1.0/AC.Rogue.PatchFix.asi' },
+  @{ n = 'AC.Rogue.PatchFix.ini'; h = '016279db6982fa7c17039f3cd84973c194844f1ec9a92695698389d130b1de9c'; u = 'https://github.com/RFC12/Latinizalo/releases/download/ac-rogue-v1.0/AC.Rogue.PatchFix.ini' },
   @{ n = 'cargador.zip'; h = '67f8e8e775b8144301e69c38139ac231bf496a4dcc766c12e48d864eda8608d3'; u = 'https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/v10.1.4/Ultimate-ASI-Loader_x64.zip' }
 )
 
