@@ -31,7 +31,7 @@ async function archivo(dir, appid, tabla, base) {
   const raices = { LOCAL: base.local, DOCUMENTOS: base.documentos }; const c = []; const f = (tabla.carpetas || {})[appid]; if (f) { const [r, ...x] = f.split('/'); c.push(path.join(raices[r], ...x)); }
   const p = await proyectos(dir); for (const n of p) c.push(path.join(base.local, n, 'Saved', 'Config'), path.join(dir, n, 'Saved', 'Config'));
   let mejor = null;
-  for (const d of c) { let l = []; try { l = await fsp.readdir(d); } catch (_) { continue; } for (const s of l) { const g = path.join(d, s, 'GameUserSettings.ini'); try { const st = await fsp.stat(g); if (!/Editor$/i.test(s) && (!mejor || st.mtimeMs > mejor.t)) mejor = { f: g, t: st.mtimeMs }; } catch (_) { /* no */ } } }
+  for (const d of c) { let l = []; try { l = await fsp.readdir(d); } catch (_) { continue; } for (const s of l) { const g = path.join(d, s, 'GameUserSettings.ini'); try { const st = await fsp.stat(g); if (!/^WindowsEditor$/i.test(s) && (!mejor || st.mtimeMs > mejor.t)) mejor = { f: g, t: st.mtimeMs }; } catch (_) { /* no */ } } }
   return { unreal: p.length > 0 || !!f, f: mejor && mejor.f };
 }
 const lee = async (f) => { const b = await fsp.readFile(f); return b[0] === 0xff && b[1] === 0xfe ? { t: b.subarray(2).toString('utf16le'), e: 'utf16' } : { t: b.toString('latin1'), e: 'latin1' }; };
