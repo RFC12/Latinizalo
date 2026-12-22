@@ -46,7 +46,7 @@ Para juegos sin DLSS 5 oficial es un mod no oficial. Latinízalo no lo incluye n
 
 ## ReShade
 
-Muestra la versión que tiene cada juego y la actualiza desde [reshade.me](https://reshade.me), con un botón o automáticamente si lo activas en las opciones. Comprueba la firma del autor, no toca tus ajustes ni tus shaders y guarda la versión anterior. No instala ReShade donde no lo tengas.
+Muestra la versión que tiene cada juego y la actualiza desde [reshade.me](https://reshade.me), con un botón o automáticamente si lo activas en las opciones. Comprueba la firma del autor, no toca tus ajustes ni tus shaders y guarda la versión anterior. No instala ReShade donde no lo tengas ni lo cambia en juegos con DLSS 5 puesto, porque pueden colgarse al abrir.
 
 ## Qué no hace
 

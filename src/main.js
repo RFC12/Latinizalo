@@ -58,7 +58,7 @@ async function automatico() {
 async function reshades(hacer) {
   const viejos = []; const hechos = []; let nueva = null;
   for (const j of (await lista()).juegos) {
-    if (!j.juego || op().noTocar.includes(`reshade:${j.id}`)) continue; const e = await reshade.estado(j.juego.dir).catch(() => null); if (!e || !e.vieja) continue; nueva = e.nueva; if ((await dlss5.estado(j.juego.dir)).trampas.length) continue;
+    if (!j.juego || op().noTocar.includes(`reshade:${j.id}`)) continue; const e = await reshade.estado(j.juego.dir).catch(() => null); if (!e || !e.vieja) continue; const ds = await dlss5.estado(j.juego.dir); if (ds.trampas.length || ds.tipo === 'activo') continue; nueva = e.nueva;
     if (!hacer) { viejos.push({ id: j.id, nombre: j.nombre, version: e.version }); continue; }
     try { await reshade.actualizar(j.juego.dir, datos('reshade')); hechos.push({ id: j.id, nombre: j.nombre }); } catch (x) { viejos.push({ id: j.id, nombre: j.nombre, version: e.version, error: x.message }); }
   }
@@ -118,8 +118,9 @@ const H = {
     if (g.appid && r) { const b = path.join(r, 'appcache', 'librarycache', String(g.appid)); try { const l = await fsp.readdir(b, { withFileTypes: true }); let f = l.find((x) => x.isFile() && x.name === 'library_600x900.jpg'); let d = b; if (!f) for (const x of l) if (x.isDirectory() && fs.existsSync(path.join(b, x.name, 'library_600x900.jpg'))) { f = { name: 'library_600x900.jpg' }; d = path.join(b, x.name); break; } if (f) { const p = path.join(d, f.name); if ((await fsp.stat(p)).size < 3e6) return `data:image/jpeg;base64,${(await fsp.readFile(p)).toString('base64')}`; } } catch (_) { /* sin cache */ } }
     if (g.exe) { const n = await app.getFileIcon(g.exe, { size: 'large' }).catch(() => null); if (n && !n.isEmpty()) return n.toDataURL(); } return null;
   },
-  async reshade(id) { return reshade.estado((await buscar(id)).juego.dir); },
-  async reshadeHacer(id, que) { const d = (await buscar(id)).juego.dir; const k = `reshade:${id}`; op().noTocar = op().noTocar.filter((x) => x !== k); if (que === 'volver') op().noTocar.push(k); const r = que === 'volver' ? await reshade.volver(d) : await reshade.actualizar(d, datos('reshade')); guarda(); return { ...r, estado: await reshade.estado(d) }; },
+  /** Con DLSS 5 puesto no se cambia: ReShade 6.9.1 dejo un juego colgado al arrancar (DLSS5_Feed.fx no terminaba de compilar). */
+  async reshade(id) { const d = (await buscar(id)).juego.dir; const e = await reshade.estado(d); return { ...e, fijo: !!e.vieja && (await dlss5.estado(d)).tipo === 'activo' }; },
+  async reshadeHacer(id, que) { const d = (await buscar(id)).juego.dir; const k = `reshade:${id}`; if (que !== 'volver' && (await dlss5.estado(d)).tipo === 'activo') throw new Error('Con DLSS 5 puesto no cambio ReShade: el juego puede quedarse colgado al abrir.'); op().noTocar = op().noTocar.filter((x) => x !== k); if (que === 'volver') op().noTocar.push(k); const r = que === 'volver' ? await reshade.volver(d) : await reshade.actualizar(d, datos('reshade')); guarda(); return { ...r, estado: await H.reshade(id) }; },
   async reshades(hacer) { return reshades(hacer === true || op().reshade); },
   async dlss(id) { return dlss5.estado((await buscar(id)).juego.dir); },
   async dlssHacer(id, que, nivel) { const d = (await buscar(id)).juego.dir; const r = que === 'profundidad' ? await dlss5.arreglarProfundidad(d) : que === 'quitar' ? await dlss5.quitar(d) : que === 'poner' ? await dlss5.poner(d) : await dlss5.ajustar(d, nivel); return { ...r, estado: await dlss5.estado(d) }; },

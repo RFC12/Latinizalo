@@ -130,6 +130,8 @@ Alto|High|Alto|Élevé|Alto
 Cinemático|Cinematic|Cinemático|Cinématique|Cinematico
 DLSS 5|DLSS 5|DLSS 5|DLSS 5|DLSS 5
 ReShade|ReShade|ReShade|ReShade|ReShade
+Tiene la versión {n}. No la cambio porque DLSS 5 puede fallar con la {r}.|It has version {n}. I’m not changing it because DLSS 5 may fail with {r}.|Tem a versão {n}. Não a troco porque o DLSS 5 pode falhar com a {r}.|Version {n} installée. Je ne la change pas : DLSS 5 peut échouer avec la {r}.|Ha la versione {n}. Non la cambio perché DLSS 5 può non funzionare con la {r}.
+Con DLSS 5 puesto no cambio ReShade: el juego puede quedarse colgado al abrir.|I don’t change ReShade while DLSS 5 is installed: the game may freeze on launch.|Com o DLSS 5 instalado não troco o ReShade: o jogo pode travar ao abrir.|Je ne change pas ReShade quand DLSS 5 est installé : le jeu peut se bloquer au lancement.|Con DLSS 5 installato non cambio ReShade: il gioco può bloccarsi all’avvio.
 Tiene la versión {n}. Ya salió la {r}.|It has version {n}. Version {r} is out.|Tem a versão {n}. Já saiu a {r}.|Version {n} installée. La {r} est sortie.|Ha la versione {n}. È uscita la {r}.
 Tiene la última versión ({n}).|It has the latest version ({n}).|Tem a última versão ({n}).|Dernière version installée ({n}).|Ha l’ultima versione ({n}).
 Tiene la versión {n}.|It has version {n}.|Tem a versão {n}.|Version {n} installée.|Ha la versione {n}.

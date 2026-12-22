@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.2.1
+
+- Importante: ya no actualiza ReShade en juegos con DLSS 5 puesto. Con ReShade 6.9.1, Assassin's Creed Rogue se quedaba colgado al abrir. Si te pasó, usa **Volver a la anterior**.
+
 ## 1.2.0
 
 - ReShade al día: cada juego muestra qué versión tiene y se actualiza con un botón. Se descarga de reshade.me, se comprueba su firma y tus ajustes no cambian. **Volver a la anterior** lo deshace.
