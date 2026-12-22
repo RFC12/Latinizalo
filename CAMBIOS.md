@@ -1,0 +1,14 @@
+# Cambios
+
+## 1.0.0
+
+Primera versión.
+
+- Encuentra tus juegos en todas las bibliotecas de Steam, o en la carpeta que elijas.
+- **Black Ops II:** cambia las voces de España por las latinas. Si otra copia del juego en tu PC ya las tiene, las encuentra solo.
+- **Black Ops III, Wolfenstein II, Arkham Origins, Alan Wake y los dos Tomb Raider:** aplica o explica el método que usa la comunidad.
+- **Advanced Warfare (experimental):** reemplaza las voces de la campaña con tus WAV o FLAC. Aún no convierte las de Xbox 360 y falta probarlo dentro del juego.
+- Abre RAR en partes, ZIP, 7z y carpetas. Si el RAR tiene contraseña, la pide y no la guarda. Reconoce juegos GOD y XEX de Xbox 360.
+- Guarda los originales y los devuelve cuando quieras.
+- Avisa cuando hay parches nuevos y los actualiza sin reinstalar el programa.
+- Lee los registros de Steam y explica por qué un juego no abre.

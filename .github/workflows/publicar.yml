@@ -1,0 +1,24 @@
+# Al subir una etiqueta vX.Y.Z se compila el instalador y se publica. Los parches no necesitan esto: basta con subirlos a main.
+name: Publicar
+on:
+  push:
+    tags: ['v*']
+permissions: { contents: write }
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          awk -v v="## $V" '$0==v{on=1;next} /^## /{if(on)exit} on' CAMBIOS.md > notas.md
+          cd dist && sha256sum Latinizalo-Setup-*.exe > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" Latinizalo-Setup-*.exe Latinizalo-Setup-*.exe.blockmap latest.yml SHA256SUMS.txt --title "Latinízalo $V" --notes-file ../notas.md

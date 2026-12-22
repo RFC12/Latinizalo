@@ -1,0 +1,20 @@
+name: Pruebas
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  nucleo:
+    strategy: { matrix: { os: [ubuntu-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - if: runner.os == 'Linux'
+        run: npm install --no-save playwright-core@1 && xvfb-run -a node test/ventana.js build/e2e
+      - if: runner.os == 'Windows'
+        run: npm install --no-save playwright-core@1 && node test/ventana.js build/e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'ventana-${{ matrix.os }}', path: build/e2e/*.png }

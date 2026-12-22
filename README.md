@@ -1,2 +1,51 @@
-# Latinizalo
-Pon tus juegos de PC en español latino con los archivos de tu propia copia. Detecta el juego, aplica el parche, lo actualiza y lo deshace.
+# Latinízalo
+
+Pon tus juegos de PC en español latino con los archivos de **tu propia copia**.
+
+**[Descargar para Windows](https://github.com/RFC12/Latinizalo/releases/latest)**
+
+![Ventana de Latinízalo](docs/ventana.png)
+
+## Cómo se usa
+
+1. Abre Latinízalo. Encuentra solo los juegos que tienes en Steam; si falta alguno, elige su carpeta.
+2. Elige el juego y de dónde salen las voces: una carpeta, un RAR (también en partes), un ZIP o un 7z.
+3. Listo. **Volver al original** lo deshace.
+
+El instalador no está firmado, así que Windows puede avisar la primera vez. Cada publicación incluye su SHA-256.
+
+## Juegos
+
+| Juego | Cómo | Estado |
+|---|---|---|
+| Call of Duty: Black Ops II | Reemplaza las voces de la campaña y los demás modos que tengas | Probado con archivos reales |
+| Call of Duty: Advanced Warfare | Reemplaza las voces de la campaña con tus WAV o FLAC | Experimental |
+| Call of Duty: Black Ops III | Paquete de la comunidad | Método de la comunidad |
+| Wolfenstein II | Archivo de voces y parámetro de inicio | Método de la comunidad |
+| Batman: Arkham Origins | Ajuste escondido | Método de la comunidad |
+| Alan Wake | Parámetro de inicio | Método de la comunidad |
+| Rise y Shadow of the Tomb Raider | Se elige en el propio juego | Método de la comunidad |
+
+## Qué no hace
+
+- **No incluye ni descarga voces.** Son de cada editora.
+- **No quita protecciones ni licencias.** Si Steam no reconoce el juego en tu cuenta, te lo dice, pero no lo salta.
+- **No convierte todavía las voces de Xbox 360.** Usan otro formato y copiarlas tal cual no funciona; el programa las reconoce y avisa antes de tocar nada.
+
+## Advanced Warfare: cómo están guardadas las voces
+
+Está explicado en [src/core/motores/codaw.js](src/core/motores/codaw.js). En resumen: cada voz es un FLAC dentro de `spa_soundfileN.pak`, y los `spa_*.ff` de la campaña dicen qué nombre corresponde a cada una. Latinízalo identifica 4867 voces por su nombre, añade las nuevas al final del paquete y corrige los índices. Los archivos del multijugador van firmados y no se tocan.
+
+**Exportar lista de voces** guarda un CSV con todos los nombres. Un archivo `bet_at11_nobodymove.wav` reemplaza la voz `bet_at11_nobodymove`.
+
+Falta leer las voces de la versión de Xbox 360. Si conoces su formato, abre un issue.
+
+## Añadir o corregir un parche
+
+Cada parche es un archivo de datos en [`parches/`](parches/), sin código. Cambia el JSON, sube su `version`, ejecuta `python3 tools/catalogo.py` y súbelo a `main`: a quien tenga el programa le sale el aviso y lo actualiza desde ahí mismo.
+
+`npm test` pasa las pruebas con juegos simulados. `npm start` abre el programa.
+
+## Licencias
+
+Código MIT. Tipografía [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (OFL). RAR con [node-unrar-js](https://github.com/YuJianrong/node-unrar.js). Los emblemas son dibujos propios. Las marcas son de sus dueños; este proyecto no tiene relación con ellos.

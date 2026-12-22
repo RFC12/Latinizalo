@@ -112,7 +112,7 @@ async function sugerir(p, juego) {
   const out = [];
   for (const d of juego.otras || []) {
     const l = repartir(p, (await Promise.all([...new Set(p.reglas.map((r) => r.a))].map((a) => fuentes.recorrer(path.join(d, a))))).flat()); let dif = 0; let bytes = 0;
-    for (const x of l) try { bytes += x.tam; if ((await fsp.stat(dentro(juego.dir, x.rel))).size !== x.tam) dif++; } catch (_) { /* no esta en la activa */ }
+    for (const x of l) try { const a = await fsp.stat(dentro(juego.dir, x.rel)); bytes += x.tam; if (a.size !== x.tam) dif++; } catch (_) { /* no esta en la activa */ }
     if (dif) out.push({ dir: path.join(d, p.reglas[0].a), distintos: dif, bytes });
   }
   return out;
