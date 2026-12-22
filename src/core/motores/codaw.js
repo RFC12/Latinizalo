@@ -11,6 +11,9 @@
  * Los audios «preparados» (tipo 3) llevan ademas, dentro de la zona, sus datos y los primeros 32 KB del FLAC:
  *   ... {-1} u32 rate, u32 tamaño, u32 muestras, u8 canales, u8 bits, u16 bloque, u32, u32 32768, nombre, datos
  *
+ * Los .ff del multijugador, supervivencia y zombis van firmados («S1ff0100»): no se tocan. Siguen valiendo, porque los
+ * audios originales no se mueven de sitio.
+ *
  * Nada cambia de tamaño dentro de la zona: el audio nuevo se añade al final del paquete y solo se corrigen los numeros.
  */
 const fs = require('node:fs');
@@ -21,25 +24,27 @@ const flac = require('../flac');
 const CAB = 0x38; const TROZO = 0x10000; const ALIN = 2048;
 const PTR = Buffer.from('fffffffffffdfdfd', 'hex');
 
+const firmado = (b) => b.toString('latin1', 0, 8) === 'S1ff0100';
 function abrir(b) {
   if (b.toString('latin1', 0, 8) !== 'S1ffu100') throw Object.assign(new Error('Este .ff va firmado o no es de Advanced Warfare para PC'), { code: 'FORMATO' });
   if (b.readUInt32LE(8) !== 0x72e || b[0x37] !== 4) throw Object.assign(new Error('Versión de .ff desconocida'), { code: 'FORMATO' });
-  const partes = []; let q = CAB;
+  const partes = []; const bloques = []; let q = CAB;
   while (q + 8 <= b.length) {
     const c = b.readUInt32LE(q); const d = b.readUInt32LE(q + 4);
     if (!c || !d) break;
     if (d > TROZO || q + 8 + c > b.length) throw new Error('El .ff está dañado');
-    const s = b.subarray(q + 8, q + 8 + c); partes.push(lz4.descomprimir(s, d)); q = (q + 8 + c + 3) & ~3;
+    const s = b.subarray(q + 8, q + 8 + c); const x = lz4.descomprimir(s, d); partes.push(x); bloques.push({ s, x }); q = (q + 8 + c + 3) & ~3;
   }
   const zona = Buffer.concat(partes);
   if (zona.length !== b.readUInt32LE(0x2c)) throw new Error('El .ff está incompleto');
-  return { cab: Buffer.from(b.subarray(0, CAB)), zona };
+  return { cab: Buffer.from(b.subarray(0, CAB)), zona, bloques };
 }
 
-function cerrar({ cab, zona }) {
-  const out = [Buffer.from(cab)]; let n = CAB;
-  for (let i = 0; i < zona.length; i += TROZO) {
-    const s = zona.subarray(i, i + TROZO); const c = lz4.comprimir(s); const h = Buffer.alloc(8);
+/** Vuelve a montar el .ff. Los bloques que no cambiaron se copian tal como estaban. */
+function cerrar({ cab, zona, bloques }) {
+  const out = [Buffer.from(cab)]; let n = CAB; let i = 0;
+  for (let k = 0; i < zona.length; k++) {
+    const o = bloques && bloques[k]; const s = zona.subarray(i, i + (o ? o.x.length : TROZO)); i += s.length; const c = o && o.x.equals(s) ? o.s : lz4.comprimir(s); const h = Buffer.alloc(8);
     h.writeUInt32LE(c.length, 0); h.writeUInt32LE(s.length, 4); const pad = -c.length & 3;
     out.push(h, c, Buffer.alloc(pad)); n += 8 + c.length + pad;
   }
@@ -76,7 +81,7 @@ function audios(z) {
         if ((rate === 48000 || rate === 44100) && z.readUInt32LE(p + 4) === tam && z[p + 13] === 16) {
           const largo = z.readUInt32LE(p + 20); const s = cadena(z, p + 24);
           const datos = s ? p + 24 + s.length + 1 : 0;
-          if (s && z.toString('latin1', datos, datos + 4) === 'fLaC') { a.prep = { p, largo, datos }; a.voz = s; }
+          if (s && z.toString('latin1', datos, datos + 4) === 'fLaC') { a.prep = { p, largo, datos }; a.voz = s; a.dur = Math.round((z.readUInt32LE(p + 8) / rate) * 1000); }
           break;
         }
       }
@@ -97,15 +102,16 @@ function archivos(dir, idioma, pre) {
 
 /** Lista de voces del juego: [{ clave, voz, paquete, off, tam, ms, ffs }]. Cada audio sale una vez. */
 function inventario(dir, { idioma = 'spanish', pre = 'spa' } = {}) {
-  const { d, ffs } = archivos(dir, idioma, pre); const m = new Map(); const fallos = [];
+  const { d, ffs } = archivos(dir, idioma, pre); const m = new Map(); const fallos = []; let firmados = 0;
   for (const f of ffs) {
-    let z; try { z = abrir(fs.readFileSync(path.join(d, f))).zona; } catch (e) { fallos.push(`${f}: ${e.message}`); continue; }
+    const b = fs.readFileSync(path.join(d, f)); if (firmado(b)) { firmados++; continue; }
+    let z; try { z = abrir(b).zona; } catch (e) { fallos.push(`${f}: ${e.message}`); continue; }
     for (const a of audios(z)) {
       const k = `${a.paquete}:${a.off}`; const v = m.get(k);
-      if (v) { v.ffs.add(f); v.claves.add(clave(a)); if (a.voz) v.voz = a.voz; } else m.set(k, { claves: new Set([clave(a)]), voz: a.voz, paquete: a.paquete, off: a.off, tam: a.tam, ms: a.ms, ffs: new Set([f]) });
+      if (v) { v.ffs.add(f); v.claves.add(clave(a)); if (a.voz) v.voz = a.voz; } else m.set(k, { claves: new Set([clave(a)]), voz: a.voz, paquete: a.paquete, off: a.off, tam: a.tam, ms: a.ms || a.dur || 0, ffs: new Set([f]) });
     }
   }
-  return { voces: [...m.values()], fallos, archivos: ffs.length };
+  return { voces: [...m.values()], fallos, firmados, archivos: ffs.length };
 }
 
 const nombreDe = (f) => path.basename(f).replace(/\.(wav|flac)$/i, '').toLowerCase();
@@ -142,11 +148,11 @@ function construir(dir, fuentes, salida, { idioma = 'spanish', pre = 'spa', alAv
   try {
     ffs.forEach((f, idx) => {
       alAvanzar({ hecho: idx, total: ffs.length, archivo: f });
-      const ff = abrir(fs.readFileSync(path.join(d, f))); let tocado = false;
+      const b = fs.readFileSync(path.join(d, f)); if (firmado(b)) return; const ff = abrir(b); let tocado = false;
       for (const a of audios(ff.zona)) {
         const r = meter(a); if (!r) continue; const z = ff.zona;
         if (a.prep && a.prep.largo > r.ini.length) throw new Error(`${a.alias}: inicio más largo de lo previsto`);
-        z.writeBigUInt64LE(BigInt(r.off), a.q + 8); z.writeBigUInt64LE(BigInt(r.tam), a.q + 16); z.writeUInt32LE(r.ms, a.q + 24);
+        z.writeBigUInt64LE(BigInt(r.off), a.q + 8); z.writeBigUInt64LE(BigInt(r.tam), a.q + 16); if (a.ms) z.writeUInt32LE(r.ms, a.q + 24);
         if (a.prep) { const { p, datos, largo } = a.prep; z.writeUInt32LE(r.i.rate, p); z.writeUInt32LE(r.tam, p + 4); z.writeUInt32LE(r.i.muestras, p + 8); r.ini.copy(z, datos, 0, largo); }
         tocado = true;
       }

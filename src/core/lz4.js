@@ -31,11 +31,16 @@ function comprimir(s) {
     const r = m - 4; out[p] |= r < 15 ? r : 15; if (r >= 15) largo(r - 15);
   };
   // el formato exige acabar en literales: ultimos 5 bytes, y ninguna copia empieza en los ultimos 12
+  const previo = new Int32Array(n); const anotar = (q) => { const h = Math.imul(s.readUInt32LE(q), 2654435761) >>> 18; previo[q] = tabla[h]; tabla[h] = q; };
   while (i < n - 12) {
-    const v = s.readUInt32LE(i); const h = Math.imul(v, 2654435761) >>> 18; const c = tabla[h]; tabla[h] = i;
-    if (c < 0 || i - c > 65535 || s.readUInt32LE(c) !== v) { i++; continue; }
-    let m = 4; while (i + m < n - 5 && s[c + m] === s[i + m]) m++;
-    emitir(i, i - c, m); i += m; ancla = i;
+    anotar(i); let m = 0; let f = 0;
+    for (let c = previo[i], k = 0; c >= 0 && i - c < 65536 && k < 64; c = previo[c], k++) {
+      if (m && s[c + m] !== s[i + m]) continue;
+      let l = 0; while (i + l < n - 5 && s[c + l] === s[i + l]) l++;
+      if (l > m) { m = l; f = i - c; }
+    }
+    if (m < 4) { i++; continue; }
+    emitir(i, f, m); const fin = i + m; for (i++; i < fin; i++) if (i < n - 12) anotar(i); ancla = i;
   }
   emitir(n, 0, 0);
   return out.subarray(0, o);

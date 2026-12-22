@@ -14,9 +14,10 @@ function aw(dir) {
   for (const f of v) { off.push(n); const t = Math.ceil(f.length / 2048) * 2048; partes.push(f, Buffer.alloc(t - f.length)); n += t; }
   fs.writeFileSync(path.join(d, 'spa_soundfile54.pak'), Buffer.concat(partes));
   const dos = (k) => Buffer.concat([Buffer.from('0201000000000000', 'hex'), flujo(54, off[k], v[k].length, 400)]);
-  const zona = Buffer.concat([Buffer.alloc(300, 0x26), lista('abc_uno', 1), Buffer.alloc(200), dos(0), Buffer.alloc(40), lista('abc_dos', 2), Buffer.alloc(150), dos(0), Buffer.alloc(90), Buffer.from('0301000000000000', 'hex'), P, flujo(54, off[1], v[1].length, 900), prep(v[1], 'voiceovers/nivel/abc_020_pcap'), Buffer.alloc(70000, 'relleno '), lista('abc_tres', 1), Buffer.alloc(99), dos(2), Buffer.alloc(60)]);
+  const zona = Buffer.concat([Buffer.alloc(300, 0x26), lista('abc_uno', 1), Buffer.alloc(200), dos(0), Buffer.alloc(40), lista('abc_dos', 2), Buffer.alloc(150), dos(0), Buffer.alloc(90), Buffer.from('0301000000000000', 'hex'), P, flujo(54, off[1], v[1].length, 0), prep(v[1], 'voiceovers/nivel/abc_020_pcap'), Buffer.alloc(70000, 'relleno '), lista('abc_tres', 1), Buffer.alloc(99), dos(2), Buffer.alloc(60)]);
   const cab = Buffer.alloc(0x38); cab.write('S1ffu100'); cab.writeUInt32LE(0x72e, 8); cab.write('\x01\x04\x08\x04', 12, 'latin1'); cab.writeUInt32LE(zona.length, 0x2c); cab[0x36] = 1; cab[0x37] = 4;
   fs.writeFileSync(path.join(d, 'spa_nivel.ff'), codaw.cerrar({ cab, zona })); fs.writeFileSync(path.join(d, 'spa_ui.ff'), codaw.cerrar({ cab: (() => { const c = Buffer.from(cab); c.writeUInt32LE(500, 0x2c); return c; })(), zona: Buffer.alloc(500, 1) }));
+  fs.writeFileSync(path.join(d, 'spa_mp_x.ff'), Buffer.concat([Buffer.from('S1ff0100'), Buffer.alloc(200, 7)]));
 }
 const MAG = Buffer.from('325558230e000000', 'hex');
 function steam(raiz) {

@@ -1,5 +1,5 @@
 {
- "revision": 1,
+ "revision": 2,
  "parches": [
   {
    "id": "black-ops-2",
@@ -12,9 +12,9 @@
   {
    "id": "advanced-warfare",
    "nombre": "Call of Duty: Advanced Warfare",
-   "version": "0.1.0",
+   "version": "0.1.1",
    "novedad": "Primera versión.",
-   "sha256": "a5b3b8a4eae21f121a7ec3da3d2c41fb5c3314ad99aac4c60fd7aeb9d6d03490",
+   "sha256": "37d40d96c3000ebe9505f8f983ce57977ff2496e3a5c96a30ff9ca7d90c60b6f",
    "emblema": "e10b252dcf631b9ba37aeea8ea30330f3f84735c1034f9a220344d18268d76ca"
   },
   {

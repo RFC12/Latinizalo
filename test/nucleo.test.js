@@ -15,12 +15,12 @@ test('FLAC: ffmpeg lo decodifica idéntico', (t) => {
   }
 });
 test('Advanced Warfare: lista, reemplaza y deja el resto igual', async () => {
-  const d = F.tmp(); F.aw(d); const h0 = huella(d); const inv = codaw.inventario(d); assert.equal(inv.fallos.length, 0); assert.equal(inv.voces.length, 3);
+  const d = F.tmp(); F.aw(d); const h0 = huella(d); const inv = codaw.inventario(d); assert.equal(inv.fallos.length, 0); assert.equal(inv.firmados, 1); assert.equal(inv.voces.find((v) => v.voz).ms, 900); assert.equal(inv.voces.length, 3);
   assert.deepEqual(inv.voces.flatMap((v) => [...v.claves]).sort(), ['abc_dos', 'abc_dos#2', 'abc_tres', 'abc_uno']); assert.equal(inv.voces.find((v) => v.voz).voz, 'voiceovers/nivel/abc_020_pcap');
   const s = F.tmp(); const nueva = F.tono(2.5, 700); fs.writeFileSync(path.join(s, 'ABC_020_pcap.wav'), F.wav(nueva)); fs.writeFileSync(path.join(s, 'abc_uno.wav'), F.wav(F.tono(0.1, 90, 44100, 2))); fs.writeFileSync(path.join(s, 'nadie.wav'), F.wav(nueva));
   const r = await taller.aplicar(P('advanced-warfare'), d, { origen: s }); assert.equal(r.puestas, 2); assert.deepEqual(r.omitidos, ['nadie']); assert.ok(r.estado.aplicado);
   const z = codaw.abrir(fs.readFileSync(path.join(d, 'spanish/spa_nivel.ff'))).zona; const pak = fs.readFileSync(path.join(d, 'spanish/spa_soundfile54.pak')); const l = codaw.audios(z); assert.equal(l.length, 4);
-  const x = l.find((a) => a.prep); const f = pak.subarray(x.off, x.off + x.tam); assert.equal(x.ms, 2500); assert.equal(flac.info(f).muestras, 120000); assert.deepEqual(z.subarray(x.prep.datos, x.prep.datos + 32768), f.subarray(0, 32768)); assert.equal(z.readUInt32LE(x.prep.p + 8), 120000);
+  const x = l.find((a) => a.prep); const f = pak.subarray(x.off, x.off + x.tam); assert.equal(x.ms, 0); assert.equal(x.dur, 2500); assert.equal(flac.info(f).muestras, 120000); assert.deepEqual(z.subarray(x.prep.datos, x.prep.datos + 32768), f.subarray(0, 32768)); assert.equal(z.readUInt32LE(x.prep.p + 8), 120000);
   assert.equal(l[0].off, l[1].off); assert.equal(l[0].ms, 100); assert.equal(flac.info(pak.subarray(l[0].off)).canales, 1);
   const h1 = huella(path.join(d, 'spanish')); await taller.aplicar(P('advanced-warfare'), d, { origen: s }); assert.equal(huella(path.join(d, 'spanish')), h1, 'repetir no acumula');
   await taller.deshacer(P('advanced-warfare'), d); assert.equal(huella(d), h0);
