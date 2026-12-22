@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.4.0
+
+- **Parches de juegos:** una pantalla nueva muestra qué parches tienes instalados y cuáles no. Cada uno se instala, repara, actualiza o desinstala con un botón, y al quitarlo el juego queda como estaba.
+- **Assassin's Creed Rogue:** pantalla ancha también en los menús, texturas nítidas con calidad alta, ratón preciso en los menús y arranque sin la intro.
+- **DmC Devil May Cry:** idioma de Steam sin pasar al japonés, y pantalla ancha en el juego, los vídeos y los menús.
+- La pantalla ancha se pone sola si tu monitor no es 16:9. Los parches nuevos llegan desde GitHub sin reinstalar el programa.
+
 ## 1.3.0
 
 - DLSS 5 en automático: usa los FPS y los milisegundos que midió en tus partidas para elegir la resolución de trabajo más alta que va fluida en tu pantalla. Se ajusta solo después de jugar, salvo que elijas un nivel a mano.
