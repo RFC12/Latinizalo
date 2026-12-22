@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.1.2
+
+- Las actualizaciones aparecen con el programa abierto: comprueba cada minuto si hay una versión o un parche nuevo, sin reiniciar.
+- Si eliges «Después», queda un botón «Actualización disponible» en el menú, y el aviso vuelve si sale algo más nuevo.
+
 ## 1.1.1
 
 - Reconoce un GOD desde cualquier punto: su carpeta, la carpeta `.data` o un archivo `DataNNNN`. También identifica Arcade, DLC y actualizaciones, y avisa si faltan partes.

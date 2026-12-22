@@ -196,6 +196,7 @@ Ese juego ya estaba en la lista.|That game was already on the list.|Esse jogo j�
 Hay parches nuevos|New patches available|Há patches novos|Nouveaux patchs disponibles|Ci sono nuove patch
 Latinízalo {v} está disponible|Latinízalo {v} is available|Latinízalo {v} está disponível|Latinízalo {v} est disponible|Latinízalo {v} è disponibile
 Se descarga aquí mismo y el programa se vuelve a abrir.|It downloads right here and the app reopens.|É baixado aqui mesmo e o programa reabre.|Le téléchargement se fait ici et le programme se relance.|Si scarica qui e il programma si riapre.
+Actualización disponible|Update available|Atualização disponível|Mise à jour disponible|Aggiornamento disponibile
 Actualizar ahora|Update now|Atualizar agora|Mettre à jour|Aggiorna ora
 Después|Later|Depois|Plus tard|Dopo
 Actualizando Latinízalo|Updating Latinízalo|Atualizando o Latinízalo|Mise à jour de Latinízalo|Aggiornamento di Latinízalo

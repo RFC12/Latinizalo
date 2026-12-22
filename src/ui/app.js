@@ -22,7 +22,7 @@ function pintaLista() {
   const a = document.activeElement; const foco = a && a.closest && a.closest('#lista') ? a.dataset.id : null; const alto = $('#lista').scrollTop; const g = (t, l) => (l.length ? [h('h2', {}, t), ...l.map(f)] : []);
   $('#lista').replaceChildren(...g('Con parche de idioma', D.juegos.filter((j) => j.juego && j.motor !== 'ninguno')), ...g('Tus otros juegos', D.juegos.filter((j) => j.motor === 'ninguno')), ...g('Con latino, no instalados', D.juegos.filter((j) => !j.juego)));
   $('#lista').scrollTop = alto; if (foco) { const b = [...document.querySelectorAll('.j')].find((x) => x.dataset.id === foco); if (b) b.focus({ preventScroll: true }); }
-  $('#pie').replaceChildren(boton('Agregar un juego', agregar), h('button', { class: 'b', 'aria-current': String(sel === '*'), onclick: () => elige('*') }, bandera(O.idioma), 'Idioma, tema y opciones'));
+  $('#pie').replaceChildren(...(nove && $('#nov').hidden && (nove.app || nove.parches.length) ? [h('button', { class: 'b p', disabled: !!trabajo, onclick: () => pintaNov(true) }, 'Actualización disponible')] : []), boton('Agregar un juego', agregar), h('button', { class: 'b', 'aria-current': String(sel === '*'), onclick: () => elige('*') }, bandera(O.idioma), 'Idioma, tema y opciones'));
 }
 function elige(id) { sel = id; msg = null; pinta(); $('#ficha').scrollTop = 0; if (id !== '*') { verDlss(id); verDiag(); verOpt(id); } }
 const mensaje = () => (msg ? h('div', { class: 'caja', role: 'status' }, h('p', { class: msg.mal ? 'error' : '' }, frases(msg.t))) : null);
@@ -141,10 +141,13 @@ async function repasa() {
 let espera = false; lat.al('cambio', async () => { if (trabajo) { espera = true; return; } for (const x of [diag, opt, dl]) if (sel) delete x[sel]; await repasa().catch(() => {}); if (sel !== '*') { verDlss(sel); verDiag(); verOpt(sel); } fondo(); });
 setInterval(() => { if (espera && !trabajo) { espera = false; repasa().catch(() => {}); } }, 3000);
 lat.al('avance', (p) => { const b = $('.barra i'); if (!b) return; b.style.width = p.total ? `${Math.min(100, (p.hecho / p.total) * 100)}%` : '30%'; const n = { extraer: 'Extrayendo', copiar: 'Copiando', construir: 'Preparando voces', app: 'Descargando Latinízalo' }[p.paso]; $('#ta').textContent = `${tr(n || '')} ${p.archivo ? p.archivo.split(/[\\/]/).pop() : ''}`; });
-lat.al('novedades', (n) => {
-  const a = $('#nov'); if (!n.app && !n.parches.length) { a.hidden = true; return; } const cierra = () => { a.hidden = true; };
+let nove = null; let luego = null; const firma = (n) => JSON.stringify([n.app, n.parches.map((p) => p.id + p.version)]);
+/** Aviso de actualizacion. «Despues» lo cierra, pero queda el boton en el menu; si sale algo mas nuevo vuelve a aparecer. */
+function pintaNov(abrir) {
+  const a = $('#nov'); const n = nove; if (!n || (!n.app && !n.parches.length)) { nove = null; a.hidden = true; pintaLista(); return; } if (!abrir && luego === firma(n)) return; luego = null; const cierra = () => { a.hidden = true; };
   a.replaceChildren(h('h3', {}, n.app ? `Latinízalo ${n.app} está disponible` : 'Hay parches nuevos'), n.app ? h('p', {}, 'Se descarga aquí mismo y el programa se vuelve a abrir.') : h('ul', {}, n.parches.map((p) => h('li', {}, lit(`${p.nombre} ${p.version}${p.novedad ? `: ${p.novedad}` : ''}`)))),
-    h('div', { class: 'acc' }, h('button', { class: 'b', onclick: async () => { cierra(); if (sel === '*') sel = (D.juegos.find((x) => x.juego) || D.juegos[0]).id; if (n.app) await correr('Actualizando Latinízalo', () => pide('actualizarApp')).catch(() => {}); else await correr('Actualizando parches', () => pide('actualizarParches'), (r) => { const m = r.hechos.filter((x) => !x.ok); return m.length ? m.map((x) => lit(`${x.nombre}: ${tr(x.error)}`)) : 'Parches al día.'; }).catch(() => {}); } }, 'Actualizar ahora'), h('button', { class: 'b t', onclick: cierra }, 'Después'))); a.hidden = false;
-});
+    h('div', { class: 'acc' }, h('button', { class: 'b', onclick: async () => { if (trabajo) return; cierra(); if (sel === '*') sel = (D.juegos.find((x) => x.juego) || D.juegos[0]).id; if (n.app) await correr('Actualizando Latinízalo', () => pide('actualizarApp')).catch(() => {}); else await correr('Actualizando parches', async () => { const r = await pide('actualizarParches'); nove = null; return r; }, (r) => { const m = r.hechos.filter((x) => !x.ok); return m.length ? m.map((x) => lit(`${x.nombre}: ${tr(x.error)}`)) : 'Parches al día.'; }).catch(() => {}); } }, 'Actualizar ahora'), h('button', { class: 'b t', onclick: () => { luego = firma(n); cierra(); pintaLista(); } }, 'Después'))); a.hidden = false; pintaLista();
+}
+lat.al('novedades', (n) => { nove = n; pintaNov(); });
 document.addEventListener('dragover', (e) => e.preventDefault()); document.addEventListener('drop', (e) => e.preventDefault());
 (async () => { O = { ...O, ...await pide('opciones') }; if (!IDIOMAS.some(([k]) => k === O.idioma)) O.idioma = 'en'; viste(); await repasa(); elige(sel); PC = await pide('pc').catch(() => null); if (sel === '*') pinta(); await fondo(); })().catch(falla);

@@ -60,6 +60,16 @@ async function novedades() {
   const d = { parches: nov ? nov.cambios : [], app: appNov }; if (nov && !nov.cambios.length) { await cat.actualizar(nov).catch(() => {}); nov = null; }
   manda('novedades', d); return d;
 }
+/* Vigia: cada minuto mira dos cosas muy pequeñas (el numero de revision de los parches y a que version apunta «latest»).
+   Solo si algo cambio hace la comprobacion completa. No usa la API de GitHub, que tiene limite de consultas. */
+const CADA = Number(process.env.LATINIZALO_CADA) || 60000; const ULTIMA = process.env.LATINIZALO_ULTIMA || 'https://github.com/RFC12/Latinizalo/releases/latest'; let visto = null; let mirando = false;
+async function vigia() {
+  if (mirando) return; mirando = true;
+  try {
+    const [r, v] = await Promise.all([cat.get(`indice.json?t=${Date.now()}`).then((b) => JSON.parse(b).revision, () => null), fetch(ULTIMA, { method: 'HEAD', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15000) }).then((x) => (/\/tag\/v([\d.]+)$/.exec(x.headers.get('location') || '') || [])[1] || null, () => null)]);
+    const ahora = `${r === null ? (visto || '|').split('|')[0] : r}|${v === null ? (visto || '|').split('|')[1] : v}`; if (visto !== null && ahora !== visto) await novedades(); visto = ahora;
+  } finally { mirando = false; }
+}
 const enHilo = (d, callado) => new Promise((ok, no) => { const w = new Worker(path.join(__dirname, 'core', 'hilo.js'), { workerData: d }); w.on('message', (m) => { if (m.p) { if (!callado) manda('avance', m.p); } else if (m.ok !== undefined) ok(m.ok); else no(Object.assign(new Error(m.error), { code: m.code })); }); w.on('error', no); });
 const limpio = ({ juego, svg, ...p }) => p;
 
@@ -120,7 +130,7 @@ app.whenReady().then(() => {
   for (const [n, f] of Object.entries(H)) ipcMain.handle(n, async (_e, ...a) => { try { return { ok: await f(...a) }; } catch (e) { return { error: e.message, code: e.code }; } });
   win = new BrowserWindow({ width: 1180, height: 800, minWidth: 780, minHeight: 560, backgroundColor: '#102a43', autoHideMenuBar: true, title: 'Latinízalo', webPreferences: { preload: path.join(__dirname, 'preload.js') } });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', (e) => e.preventDefault());
-  win.loadFile(path.join(__dirname, 'ui', 'index.html')); win.webContents.once('did-finish-load', () => { novedades(); vigilar().catch(() => {}); }); setInterval(novedades, 30 * 60000);
-  let ult = Date.now(); win.on('focus', () => { if (Date.now() - ult > 20000) { ult = Date.now(); manda('cambio'); } }); // GOG, Ubisoft y discos sin avisos
+  win.loadFile(path.join(__dirname, 'ui', 'index.html')); win.webContents.once('did-finish-load', () => { novedades(); vigia().catch(() => {}); vigilar().catch(() => {}); }); setInterval(() => vigia().catch(() => {}), CADA); setInterval(novedades, 60 * 60000);
+  let ult = Date.now(); win.on('focus', () => { if (Date.now() - ult > 20000) { ult = Date.now(); manda('cambio'); vigia().catch(() => {}); } }); // GOG, Ubisoft y discos sin avisos
 });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } }); app.on('window-all-closed', () => app.quit());
