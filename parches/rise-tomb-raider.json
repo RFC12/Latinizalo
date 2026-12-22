@@ -1,0 +1,17 @@
+{
+ "id": "rise-tomb-raider",
+ "nombre": "Rise of the Tomb Raider",
+ "version": "1.0.0",
+ "orden": 7,
+ "appids": [
+  391220
+ ],
+ "motor": "menu",
+ "estado": "comunidad",
+ "idiomaSteam": "spanish",
+ "texto": "Ya lo trae. Elige Español - España en Steam y, dentro del juego, el latino en Opciones › Audio e idiomas.",
+ "color": "#9fe3ff",
+ "fuente": "https://steamcommunity.com/app/391220/discussions/0/1660069015238020810/",
+ "emblema": "emblemas/rise-tomb-raider.svg",
+ "novedad": "Primera versión."
+}

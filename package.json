@@ -1,0 +1,60 @@
+{
+  "name": "latinizalo",
+  "productName": "Latinizalo",
+  "version": "1.0.0",
+  "description": "Pon tus juegos de PC en español latino con los archivos de tu propia copia.",
+  "main": "src/main.js",
+  "author": "RFC12",
+  "license": "MIT",
+  "homepage": "https://github.com/RFC12/Latinizalo",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "e2e": "node test/ventana.js build/e2e",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "io.github.rfc12.latinizalo",
+    "productName": "Latinizalo",
+    "asarUnpack": [
+      "node_modules/node-unrar-js/**"
+    ],
+    "files": [
+      "src/**/*",
+      "parches/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Latinizalo-Setup-${version}.${ext}",
+      "shortcutName": "Latinízalo"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "RFC12",
+        "repo": "Latinizalo"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "node-unrar-js": "^2.0.2"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

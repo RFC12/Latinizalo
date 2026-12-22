@@ -1,0 +1,19 @@
+{
+ "id": "alan-wake",
+ "nombre": "Alan Wake",
+ "version": "1.0.0",
+ "orden": 5,
+ "appids": [
+  108710
+ ],
+ "motor": "parametros",
+ "estado": "comunidad",
+ "parametros": [
+  "-locale=esm"
+ ],
+ "texto": "Se abre con un parámetro que activa el latino. Si sigue en otro idioma, tu versión no trae esos archivos.",
+ "color": "#ffe08a",
+ "fuente": "https://steamcommunity.com/sharedfiles/filedetails/?id=1768204985",
+ "emblema": "emblemas/alan-wake.svg",
+ "novedad": "Primera versión."
+}

@@ -1,0 +1,27 @@
+{
+ "id": "wolfenstein-2",
+ "nombre": "Wolfenstein II: The New Colossus",
+ "version": "1.0.0",
+ "orden": 6,
+ "appids": [
+  612880
+ ],
+ "motor": "archivos",
+ "estado": "comunidad",
+ "reemplaza": false,
+ "reglas": [
+  {
+   "si": "latin_spanish.*\\.pack$",
+   "a": "base/sound/soundbanks/pc"
+  }
+ ],
+ "parametros": [
+  "+sys_languages",
+  "latin_spanish"
+ ],
+ "texto": "Steam trae los textos latinos, no las voces. Necesita el archivo latin_spanish.pack y abrirse desde aquí.",
+ "color": "#ff4b4b",
+ "fuente": "https://www.pcgamingwiki.com/wiki/Wolfenstein_II:_The_New_Colossus",
+ "emblema": "emblemas/wolfenstein-2.svg",
+ "novedad": "Primera versión."
+}

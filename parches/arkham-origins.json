@@ -1,0 +1,29 @@
+{
+ "id": "arkham-origins",
+ "nombre": "Batman: Arkham Origins",
+ "version": "1.0.0",
+ "orden": 4,
+ "appids": [
+  209000
+ ],
+ "motor": "ini",
+ "estado": "comunidad",
+ "idiomaSteam": "spanish",
+ "ini": [
+  {
+   "archivo": "SinglePlayer/BMGame/Config/BmEngine.ini",
+   "clave": "Language",
+   "valor": "Esm"
+  },
+  {
+   "archivo": "SinglePlayer/Engine/Config/BaseEngine.ini",
+   "clave": "Language",
+   "valor": "ESM"
+  }
+ ],
+ "texto": "El juego ya trae el latino, pero ningún menú lo ofrece. Aquí se activa.",
+ "color": "#7fb4ff",
+ "fuente": "https://www.pcgamingwiki.com/wiki/Batman:_Arkham_Origins",
+ "emblema": "emblemas/arkham-origins.svg",
+ "novedad": "Primera versión."
+}

@@ -1,0 +1,65 @@
+'use strict';
+const test = require('node:test'); const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path'); const crypto = require('node:crypto'); const { execFileSync } = require('node:child_process');
+const F = require('./juegofalso'); const lz4 = require('../src/core/lz4'); const flac = require('../src/core/flac'); const codaw = require('../src/core/motores/codaw'); const steam = require('../src/core/steam'); const taller = require('../src/core/taller'); const fuentes = require('../src/core/fuentes'); const { Catalogo, validar, sha, BASE } = require('../src/core/catalogo');
+const huella = (d) => { const o = []; const r = (x) => { for (const e of fs.readdirSync(x, { withFileTypes: true })) { const p = path.join(x, e.name); if (e.isDirectory()) r(p); else o.push(`${path.relative(d, p)}:${sha(fs.readFileSync(p))}`); } }; r(d); return o.sort().join('\n'); };
+const P = (id) => new Catalogo('/no').lista().find((p) => p.id === id);
+
+test('LZ4: ida y vuelta', () => { for (const b of [Buffer.alloc(0), Buffer.from('hola'), Buffer.alloc(65536), crypto.randomBytes(65536), Buffer.from('abcabcabcabd'.repeat(4000)), crypto.randomBytes(13)]) if (b.length) assert.deepEqual(lz4.descomprimir(lz4.comprimir(b), b.length), b); assert.ok(lz4.comprimir(Buffer.alloc(65536)).length < 400); assert.throws(() => lz4.descomprimir(Buffer.from([0x10, 1, 9, 9]), 50)); });
+test('FLAC: ffmpeg lo decodifica idéntico', (t) => {
+  try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); } catch (_) { t.skip('sin ffmpeg'); return; }
+  const d = F.tmp();
+  for (const [s, r, c, min] of [[1.3, 48000, 1, 0], [4.7, 44100, 2, 0], [0.01, 48000, 1, 32768]]) {
+    const a = F.tono(s, 333, r, c); const f = path.join(d, 'a.flac'); fs.writeFileSync(f, flac.codificar(a, { minimo: min })); assert.ok(fs.statSync(f).size >= min);
+    const pcm = execFileSync('ffmpeg', ['-v', 'error', '-xerror', '-i', f, '-f', 's16le', '-'], { maxBuffer: 1e8 }); assert.deepEqual(pcm, F.wav(a).subarray(44));
+    const g = flac.rellenar(fs.readFileSync(f), 90000); assert.ok(g.length >= 90000); fs.writeFileSync(f, g); assert.deepEqual(execFileSync('ffmpeg', ['-v', 'error', '-xerror', '-i', f, '-f', 's16le', '-'], { maxBuffer: 1e8 }), pcm);
+  }
+});
+test('Advanced Warfare: lista, reemplaza y deja el resto igual', async () => {
+  const d = F.tmp(); F.aw(d); const h0 = huella(d); const inv = codaw.inventario(d); assert.equal(inv.fallos.length, 0); assert.equal(inv.voces.length, 3);
+  assert.deepEqual(inv.voces.flatMap((v) => [...v.claves]).sort(), ['abc_dos', 'abc_dos#2', 'abc_tres', 'abc_uno']); assert.equal(inv.voces.find((v) => v.voz).voz, 'voiceovers/nivel/abc_020_pcap');
+  const s = F.tmp(); const nueva = F.tono(2.5, 700); fs.writeFileSync(path.join(s, 'ABC_020_pcap.wav'), F.wav(nueva)); fs.writeFileSync(path.join(s, 'abc_uno.wav'), F.wav(F.tono(0.1, 90, 44100, 2))); fs.writeFileSync(path.join(s, 'nadie.wav'), F.wav(nueva));
+  const r = await taller.aplicar(P('advanced-warfare'), d, { origen: s }); assert.equal(r.puestas, 2); assert.deepEqual(r.omitidos, ['nadie']); assert.ok(r.estado.aplicado);
+  const z = codaw.abrir(fs.readFileSync(path.join(d, 'spanish/spa_nivel.ff'))).zona; const pak = fs.readFileSync(path.join(d, 'spanish/spa_soundfile54.pak')); const l = codaw.audios(z); assert.equal(l.length, 4);
+  const x = l.find((a) => a.prep); const f = pak.subarray(x.off, x.off + x.tam); assert.equal(x.ms, 2500); assert.equal(flac.info(f).muestras, 120000); assert.deepEqual(z.subarray(x.prep.datos, x.prep.datos + 32768), f.subarray(0, 32768)); assert.equal(z.readUInt32LE(x.prep.p + 8), 120000);
+  assert.equal(l[0].off, l[1].off); assert.equal(l[0].ms, 100); assert.equal(flac.info(pak.subarray(l[0].off)).canales, 1);
+  const h1 = huella(path.join(d, 'spanish')); await taller.aplicar(P('advanced-warfare'), d, { origen: s }); assert.equal(huella(path.join(d, 'spanish')), h1, 'repetir no acumula');
+  await taller.deshacer(P('advanced-warfare'), d); assert.equal(huella(d), h0);
+});
+test('Steam: juegos, copias repetidas y por qué no abre', async () => {
+  const r = F.steam(F.tmp()); const { juegos } = await steam.juegos(r.raiz); assert.equal(juegos.length, 4); const bo = juegos.find((j) => j.appid === 202970); assert.equal(bo.dir, r.bo); assert.deepEqual(bo.otras, [r.otra]);
+  assert.deepEqual((await steam.diagnostico(r.raiz, 202970)).map((x) => x.id), ['licencia', 'nube', 'cierre']); assert.equal((await steam.diagnostico(r.raiz, 209000)).length, 0);
+});
+test('Black Ops II: encuentra las voces de la otra copia, las pone, repara y deshace', async () => {
+  const r = F.steam(F.tmp()); const p = P('black-ops-2'); const j = (await steam.juegos(r.raiz)).juegos.find((x) => x.appid === 202970); const h0 = huella(r.bo);
+  const s = await taller.sugerir(p, j); assert.equal(s.length, 1); assert.equal(s[0].distintos, 2);
+  const x = await taller.aplicar(p, r.bo, { origen: s[0].dir }); assert.deepEqual(x.omitidos, ['mpl_x.spanish.sabs']); assert.equal(x.estado.archivos, 2); assert.ok(fs.readFileSync(path.join(r.bo, 'sound/spl_a.spanish.sabs')).includes('latino')); assert.equal((await taller.sugerir(p, j)).length, 0);
+  const nuevo = { ...p, version: '1.1.0' }; assert.ok(taller.estado(nuevo, r.bo).vieja); assert.equal((await taller.ponerAlDia(nuevo, r.bo)).rehecho, false); assert.ok(!taller.estado(nuevo, r.bo).vieja);
+  fs.writeFileSync(path.join(r.bo, 'sound/spl_a.spanish.sabs'), Buffer.concat([F.MAG, Buffer.alloc(5000, 'espana')])); assert.equal(taller.estado(p, r.bo).rotos, 1); assert.equal((await taller.ponerAlDia(p, r.bo)).rehecho, true); assert.equal(taller.estado(p, r.bo).rotos, 0);
+  await taller.deshacer(p, r.bo); assert.equal(huella(r.bo), h0);
+});
+test('Voces de Xbox 360 sin convertir: se rechazan y no se toca nada', async () => {
+  const r = F.steam(F.tmp()); const h0 = huella(r.bo); const s = F.tmp(); fs.writeFileSync(path.join(s, 'spl_a.spanish.sabs'), Buffer.concat([Buffer.from('235855320000000e', 'hex'), Buffer.alloc(99)]));
+  await assert.rejects(taller.aplicar(P('black-ops-2'), r.bo, { origen: s }), { code: 'FORMATO' }); assert.equal(huella(r.bo), h0);
+  const x = Buffer.alloc(200); x.write('XEX2'); x.writeUInt32BE(1, 0x14); x.writeUInt32BE(0x40006, 0x18); x.writeUInt32BE(100, 0x1c); x.writeUInt32BE(0x415608c3, 112); const c = F.tmp(); fs.writeFileSync(path.join(c, 'default.xex'), x);
+  const i = await fuentes.inspeccionar(path.join(c, 'default.xex')); assert.deepEqual(i.consola.map((k) => [k.tipo, k.titulo]), [['XEX', '415608C3']]); await assert.rejects(taller.aplicar(P('black-ops-2'), r.bo, { origen: c }), { code: 'CONSOLA' });
+});
+test('Ajustes .ini: cambia solo la clave y deshace', async () => { const r = F.steam(F.tmp()); const h0 = huella(r.bat); await taller.aplicar(P('arkham-origins'), r.bat); assert.match(fs.readFileSync(path.join(r.bat, 'SinglePlayer/BMGame/Config/BmEngine.ini'), 'latin1'), /^\[Engine\]\r\nLanguage=Esm\r\nOtro=1\r\n$/); await taller.deshacer(P('arkham-origins'), r.bat); assert.equal(huella(r.bat), h0); });
+test('ZIP: solo saca lo que hace falta', async (t) => { const r = F.steam(F.tmp()); const d = F.tmp(); try { execFileSync('zip', ['-qr', path.join(d, 'v.zip'), 'sound'], { cwd: r.otra }); execFileSync('tar', ['-tf', path.join(d, 'v.zip')], { stdio: 'ignore' }); } catch (_) { t.skip('sin zip'); return; } const x = await taller.aplicar(P('black-ops-2'), r.bo, { origen: path.join(d, 'v.zip') }); assert.equal(x.estado.archivos, 2); assert.ok(!fs.existsSync(path.join(r.bo, '_latinizalo/temporal'))); });
+test('Catálogo: huellas al día y nada peligroso', () => {
+  const i = JSON.parse(fs.readFileSync(path.join(BASE, 'indice.json'))); for (const x of i.parches) { assert.equal(sha(fs.readFileSync(path.join(BASE, `${x.id}.json`))), x.sha256, `${x.id}: ejecuta tools/catalogo.py`); assert.equal(sha(fs.readFileSync(path.join(BASE, 'emblemas', `${x.id}.svg`))), x.emblema); } assert.equal(new Catalogo('/no').lista().length, i.parches.length);
+  const b = P('black-ops-2'); for (const m of [{ reglas: [{ si: 'x', a: '../..' }] }, { reglas: [{ si: '\\.dll$', a: 'sound' }] }, { ini: [{ archivo: 'C:/a.ini', clave: 'A', valor: 'b' }] }, { parametros: ['-x & calc'] }, { emblema: '../a.svg' }]) assert.throws(() => validar({ ...b, ...m })); assert.throws(() => validar({ ...b, motor: 'nuevo' }), { code: 'APP_VIEJA' });
+});
+test('Actualización de parches: baja, comprueba la huella y no rompe lo que hay', async () => {
+  const red = F.tmp(); fs.cpSync(BASE, red, { recursive: true }); const ap = path.join(F.tmp(), 'parches'); const traer = async (u) => { const f = path.join(red, new URL(u).pathname.slice(1)); return { ok: fs.existsSync(f), status: 404, arrayBuffer: async () => fs.readFileSync(f) }; }; const c = new Catalogo(ap, { url: 'https://x/', traer });
+  assert.equal(await c.buscar(), null); const f = path.join(red, 'black-ops-2.json'); const p = JSON.parse(fs.readFileSync(f)); p.version = '1.2.0'; fs.writeFileSync(f, JSON.stringify(p)); const i = JSON.parse(fs.readFileSync(path.join(red, 'indice.json'))); i.revision++; const e = i.parches.find((x) => x.id === p.id); e.version = '1.2.0'; e.novedad = 'Arreglo'; fs.writeFileSync(path.join(red, 'indice.json'), JSON.stringify(i));
+  await assert.rejects(c.actualizar(), /no coincide/); assert.equal(c.lista().find((x) => x.id === p.id).version, '1.0.0'); e.sha256 = sha(fs.readFileSync(f)); fs.writeFileSync(path.join(red, 'indice.json'), JSON.stringify(i));
+  assert.deepEqual((await c.buscar()).cambios.map((x) => [x.id, x.antes, x.version, x.novedad]), [['black-ops-2', '1.0.0', '1.2.0', 'Arreglo']]); await c.actualizar(); assert.equal(c.lista().find((x) => x.id === p.id).version, '1.2.0'); assert.equal(await c.buscar(), null); assert.ok(c.emblema(c.lista()[0]).startsWith('<svg'));
+});
+test('GOD: recorre el disco y saca solo lo pedido', async () => {
+  const god = require('../src/core/god'); const S = 2048; const img = Buffer.alloc(1200 * 4096); const datos = crypto.randomBytes(1500000);
+  const ent = (n, sec, tam, dir) => { const b = Buffer.alloc((14 + n.length + 3) & ~3, 255); b.writeUInt16LE(0, 0); b.writeUInt16LE(0, 2); b.writeUInt32LE(sec, 4); b.writeUInt32LE(tam, 8); b[12] = dir ? 16 : 0; b[13] = n.length; b.write(n, 14); return b; };
+  img.write('MICROSOFT*XBOX*MEDIA', 32 * S); img.writeUInt32LE(40, 32 * S + 20); img.writeUInt32LE(S, 32 * S + 24); img.fill(255, 40 * S, 42 * S); Buffer.concat([ent('default.xex', 50, 10), ent('sound', 41, S, true)]).copy(img, 40 * S); ent('voz.wav', 60, datos.length).copy(img, 41 * S); datos.copy(img, 60 * S);
+  const d = F.tmp(); const f = path.join(d, 'ABCDEF'); const parte = Buffer.alloc(god.locate(img.length - 1).offset + 4096); for (let o = 0; o < img.length; o += 4096) img.copy(parte, god.locate(o).offset, o, o + 4096);
+  const cab = Buffer.alloc(0xb000); cab.write('LIVE'); cab.writeUInt32BE(0x415608c3, 0x360); for (let i = 0; i < 5; i++) cab.writeUInt16BE('Juego'.charCodeAt(i), 0x411 + i * 2); fs.writeFileSync(f, cab); fs.mkdirSync(`${f}.data`); fs.writeFileSync(`${f}.data/Data0000`, parte);
+  const i = await fuentes.inspeccionar(d); assert.deepEqual(i.consola.map((x) => [x.tipo, x.titulo, x.nombre]), [['GOD', '415608C3', 'Juego']]); const s = F.tmp(); const l = await fuentes.extraerGod(f, s, (r) => /\.wav$/.test(r)); assert.equal(l.length, 1); assert.deepEqual(fs.readFileSync(path.join(s, 'sound/voz.wav')), datos);
+});

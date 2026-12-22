@@ -1,0 +1,69 @@
+{
+ "revision": 1,
+ "parches": [
+  {
+   "id": "black-ops-2",
+   "nombre": "Call of Duty: Black Ops II",
+   "version": "1.0.0",
+   "novedad": "Primera versión.",
+   "sha256": "af0e4e788ddd2196441d36b46cd746717790c214abc7aa50f18e569b13dc991f",
+   "emblema": "b56eba4f09aaaf4adf7f3faeb3b22ae2e475fd2d1396ccc50f2eebd30e110a0b"
+  },
+  {
+   "id": "advanced-warfare",
+   "nombre": "Call of Duty: Advanced Warfare",
+   "version": "0.1.0",
+   "novedad": "Primera versión.",
+   "sha256": "a5b3b8a4eae21f121a7ec3da3d2c41fb5c3314ad99aac4c60fd7aeb9d6d03490",
+   "emblema": "e10b252dcf631b9ba37aeea8ea30330f3f84735c1034f9a220344d18268d76ca"
+  },
+  {
+   "id": "black-ops-3",
+   "nombre": "Call of Duty: Black Ops III",
+   "version": "1.0.0",
+   "novedad": "Primera versión.",
+   "sha256": "3289dc8166f90148c4903a07c9ca20504543b5e6391db9fa5aeba2de38dac245",
+   "emblema": "16f8f3a1ddc36bf2d980f83286d52667f713d96fc1a86eddedf91a278d4bebc8"
+  },
+  {
+   "id": "arkham-origins",
+   "nombre": "Batman: Arkham Origins",
+   "version": "1.0.0",
+   "novedad": "Primera versión.",
+   "sha256": "0ed83b94b75cfa9e01d31882352e6ed5c3a26dd7b47f5e75baa0583c57fa9a11",
+   "emblema": "e3e77268a16e42c9bd505f2cf1e2253015361f29456da5eb4b710813d6a74963"
+  },
+  {
+   "id": "alan-wake",
+   "nombre": "Alan Wake",
+   "version": "1.0.0",
+   "novedad": "Primera versión.",
+   "sha256": "2908bea90970b50e7c95a6fab6f2c28e1cfd7aa7ef45330f9f8d5798b7ca6416",
+   "emblema": "5d45d55eef6f2fcdb33abeb614e65e91b52ce1ea710a0768399eabdf3fc6aacd"
+  },
+  {
+   "id": "wolfenstein-2",
+   "nombre": "Wolfenstein II: The New Colossus",
+   "version": "1.0.0",
+   "novedad": "Primera versión.",
+   "sha256": "ecf30b4308551582379ad6a1c708e3609acd307750e39559a92ebbeedfd9a53f",
+   "emblema": "3628f86dfa2dfe617f7f11d1cdb9e596ba53c62169df5ba2d1d96ab3ef70dfce"
+  },
+  {
+   "id": "rise-tomb-raider",
+   "nombre": "Rise of the Tomb Raider",
+   "version": "1.0.0",
+   "novedad": "Primera versión.",
+   "sha256": "6b9168f0fbe46eb53580eaf9d1c1a2dffbf2fc03ffa7e9cb70b8f99eb409d426",
+   "emblema": "96b650abcf0b2f28fdd6fde8bd24bd70a6089320f476eb97575fee408989bc14"
+  },
+  {
+   "id": "shadow-tomb-raider",
+   "nombre": "Shadow of the Tomb Raider",
+   "version": "1.0.0",
+   "novedad": "Primera versión.",
+   "sha256": "12080b03916fe028bf6d9cca677c8f4a5da550fda544c60d636e2a3bee6a4810",
+   "emblema": "d507960f1051c179cdcf2236200bebdc581a7dcc0fd66983444183a22b5c93a0"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "id": "shadow-tomb-raider",
+ "nombre": "Shadow of the Tomb Raider",
+ "version": "1.0.0",
+ "orden": 8,
+ "appids": [
+  750920
+ ],
+ "motor": "menu",
+ "estado": "comunidad",
+ "idiomaSteam": "spanish",
+ "texto": "Ya lo trae. Elige Español - España en Steam, espera la descarga y elige latino en Audio e idioma.",
+ "color": "#e8b35a",
+ "fuente": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178629812",
+ "emblema": "emblemas/shadow-tomb-raider.svg",
+ "novedad": "Primera versión."
+}

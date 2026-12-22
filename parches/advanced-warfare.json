@@ -1,0 +1,22 @@
+{
+ "id": "advanced-warfare",
+ "nombre": "Call of Duty: Advanced Warfare",
+ "version": "0.1.0",
+ "orden": 2,
+ "appids": [
+  209650,
+  209660
+ ],
+ "motor": "codaw",
+ "codaw": {
+  "idioma": "spanish",
+  "pre": "spa"
+ },
+ "estado": "beta",
+ "idiomaSteam": "spanish",
+ "texto": "Reemplaza las voces del juego una a una con tus archivos WAV o FLAC. Cada archivo debe llamarse como la voz que reemplaza; exporta la lista para ver los nombres. La conversión directa desde Xbox 360 todavía no está lista.",
+ "color": "#ffc400",
+ "fuente": "https://steamcommunity.com/app/209650/discussions/0/809099732343331273/",
+ "emblema": "emblemas/advanced-warfare.svg",
+ "novedad": "Primera versión."
+}

@@ -1,0 +1,30 @@
+{
+ "id": "black-ops-2",
+ "nombre": "Call of Duty: Black Ops II",
+ "version": "1.0.0",
+ "orden": 1,
+ "appids": [
+  202970,
+  202990,
+  212910
+ ],
+ "motor": "archivos",
+ "estado": "probado",
+ "idiomaSteam": "spanish",
+ "reemplaza": true,
+ "reglas": [
+  {
+   "si": "\\.spanish\\.(sabs|sabl)$",
+   "a": "sound",
+   "cabecera": "325558230e000000"
+  }
+ ],
+ "texto": "Cambia las voces de España por las latinas, archivo por archivo. Si tienes otra copia del juego que ya esté en latino, Latinízalo la encuentra solo.",
+ "consola": [
+  "415608C3"
+ ],
+ "color": "#ff7a1a",
+ "fuente": "https://steamcommunity.com/sharedfiles/filedetails/?id=2174541457",
+ "emblema": "emblemas/black-ops-2.svg",
+ "novedad": "Primera versión."
+}

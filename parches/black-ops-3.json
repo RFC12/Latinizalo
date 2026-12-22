@@ -1,0 +1,28 @@
+{
+ "id": "black-ops-3",
+ "nombre": "Call of Duty: Black Ops III",
+ "version": "1.0.0",
+ "orden": 3,
+ "appids": [
+  311210
+ ],
+ "motor": "archivos",
+ "estado": "comunidad",
+ "idiomaSteam": "spanish",
+ "reemplaza": true,
+ "reglas": [
+  {
+   "si": "\\.(sabs|sabl)$",
+   "a": "zone/snd/es",
+   "cabecera": "32555823"
+  }
+ ],
+ "texto": "Los paquetes de la comunidad reemplazan las voces de España. Instala primero los marcados como requeridos.",
+ "consola": [
+  "4156091D"
+ ],
+ "color": "#ff5a2b",
+ "fuente": "https://steamcommunity.com/sharedfiles/filedetails/?id=3476068089",
+ "emblema": "emblemas/black-ops-3.svg",
+ "novedad": "Primera versión."
+}
