@@ -1,6 +1,6 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron'); const path = require('node:path'); const fsp = require('node:fs/promises'); const { Worker } = require('node:worker_threads');
-const steam = require('./core/steam'); const taller = require('./core/taller'); const fuentes = require('./core/fuentes'); const { Catalogo } = require('./core/catalogo');
+const steam = require('./core/steam'); const taller = require('./core/taller'); const fuentes = require('./core/fuentes'); const dlss5 = require('./core/dlss5'); const fs = require('node:fs'); const { Catalogo } = require('./core/catalogo');
 if (process.env.LATINIZALO_DATOS) app.setPath('userData', process.env.LATINIZALO_DATOS);
 if (!app.requestSingleInstanceLock()) app.quit();
 let win; let cat; let nov = null; let appNov = null; const manuales = () => path.join(app.getPath('userData'), 'carpetas.json');
@@ -15,7 +15,10 @@ async function lista() {
     if (man[p.id]) { try { await fsp.access(man[p.id]); j = { appid: j ? j.appid : p.appids[0], dir: man[p.id], idioma: j && j.dir === man[p.id] ? j.idioma : '', otras: [], manual: true }; } catch (_) { /* ya no esta */ } }
     out.push({ ...p, svg: cat.emblema(p), juego: j && { ...j, estado: taller.estado(p, j.dir), sugeridas: await taller.sugerir(p, j).catch(() => []) } });
   }
-  return { juegos: out, steam: !!raiz, version: app.getVersion() };
+  // el resto de juegos de Steam: aqui solo se gestiona DLSS 5 (y el parche de DmC, que tiene su propio instalador)
+  const ya = new Set(out.filter((x) => x.juego).map((x) => x.juego.dir.toLowerCase()));
+  for (const j of juegos.sort((a, b) => a.name.localeCompare(b.name))) if (!ya.has(j.dir.toLowerCase()) && !/^(Steamworks Common|Proton|Steam Linux)/i.test(j.name)) out.push({ id: `steam-${j.appid}`, nombre: j.name, motor: 'ninguno', color: '#8fb3cf', svg: OTRO, juego: { ...j, estado: {}, sugeridas: [] }, externo: j.appid === 220440 ? { nombre: 'Español de España, 21:9 y botones de DualSense', puesto: fs.existsSync(path.join(j.dir, '_parche-dmc', 'originales')), enlace: 'https://github.com/RFC12/Blue360-Companion/releases/tag/parche-dmc-v1.0' } : null });
+  return { juegos: out, steam: !!raiz, version: app.getVersion(), herramientaDlss: !!dlss5.herramienta() };
 }
 async function buscar(id) { const j = (await lista()).juegos.find((x) => x.id === id); if (!j) throw new Error('Ese parche no existe.'); if (!j.juego) throw new Error('Primero indica dónde está el juego.'); return j; }
 async function novedades() {
@@ -25,7 +28,11 @@ async function novedades() {
   manda('novedades', d); return d;
 }
 const enHilo = (datos) => new Promise((ok, no) => { const w = new Worker(path.join(__dirname, 'core', 'hilo.js'), { workerData: datos }); w.on('message', (m) => { if (m.p) manda('avance', m.p); else if (m.ok !== undefined) ok(m.ok); else no(Object.assign(new Error(m.error), { code: m.code })); }); w.on('error', no); });
+const OTRO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" color="#8fb3cf" fill="currentColor"><path d="M26 34h44c12 0 18 12 18 24 0 9-10 12-15 4l-5-8H28l-5 8c-5 8-15 5-15-4 0-12 6-24 18-24z"/><path d="M26 42h5v5h5v5h-5v5h-5v-5h-5v-5h5z" fill="#fff"/></svg>';
 const H = {
+  async dlss(id) { return dlss5.estado((await buscar(id)).juego.dir); },
+  async dlssHacer(id, que, nivel) { const d = (await buscar(id)).juego.dir; const r = que === 'quitar' ? await dlss5.quitar(d) : que === 'poner' ? await dlss5.poner(d) : await dlss5.ajustar(d, nivel); return { ...r, estado: await dlss5.estado(d) }; },
+  async abrirDlss() { const h = dlss5.herramienta(); if (!h) throw new Error('No encuentro DLSS 5 Swapper en este PC.'); const e = await shell.openPath(h); if (e) throw new Error(e); },
   lista,
   novedades,
   // los errores viajan como datos: asi la ventana conserva el codigo

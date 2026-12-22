@@ -26,7 +26,7 @@ test('Advanced Warfare: lista, reemplaza y deja el resto igual', async () => {
   await taller.deshacer(P('advanced-warfare'), d); assert.equal(huella(d), h0);
 });
 test('Steam: juegos, copias repetidas y por qué no abre', async () => {
-  const r = F.steam(F.tmp()); const { juegos } = await steam.juegos(r.raiz); assert.equal(juegos.length, 4); const bo = juegos.find((j) => j.appid === 202970); assert.equal(bo.dir, r.bo); assert.deepEqual(bo.otras, [r.otra]);
+  const r = F.steam(F.tmp()); const { juegos } = await steam.juegos(r.raiz); assert.equal(juegos.length, 5); const bo = juegos.find((j) => j.appid === 202970); assert.equal(bo.dir, r.bo); assert.deepEqual(bo.otras, [r.otra]);
   assert.deepEqual((await steam.diagnostico(r.raiz, 202970)).map((x) => x.id), ['licencia', 'nube', 'cierre']); assert.equal((await steam.diagnostico(r.raiz, 209000)).length, 0);
 });
 test('Black Ops II: encuentra las voces de la otra copia, las pone, repara y deshace', async () => {
@@ -62,4 +62,17 @@ test('GOD: recorre el disco y saca solo lo pedido', async () => {
   const d = F.tmp(); const f = path.join(d, 'ABCDEF'); const parte = Buffer.alloc(god.locate(img.length - 1).offset + 4096); for (let o = 0; o < img.length; o += 4096) img.copy(parte, god.locate(o).offset, o, o + 4096);
   const cab = Buffer.alloc(0xb000); cab.write('LIVE'); cab.writeUInt32BE(0x415608c3, 0x360); for (let i = 0; i < 5; i++) cab.writeUInt16BE('Juego'.charCodeAt(i), 0x411 + i * 2); fs.writeFileSync(f, cab); fs.mkdirSync(`${f}.data`); fs.writeFileSync(`${f}.data/Data0000`, parte);
   const i = await fuentes.inspeccionar(d); assert.deepEqual(i.consola.map((x) => [x.tipo, x.titulo, x.nombre]), [['GOD', '415608C3', 'Juego']]); const s = F.tmp(); const l = await fuentes.extraerGod(f, s, (r) => /\.wav$/.test(r)); assert.equal(l.length, 1); assert.deepEqual(fs.readFileSync(path.join(s, 'sound/voz.wav')), datos);
+});
+test('DLSS 5: detecta, ajusta, quita, vuelve a poner y no toca lo del juego', async () => {
+  const x = require('../src/core/dlss5'); const d = F.tmp(); const w = (r, t) => { const p = path.join(d, r); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); }; const B = 'Bin/Win64/';
+  w('juego.exe', 'x'); w(`${B}nvngx_dlss.dll`, 'del juego'); assert.deepEqual((({ tipo, nativo }) => ({ tipo, nativo }))(await x.estado(d)), { tipo: 'no', nativo: true }); const h0 = huella(d);
+  const p = { [`${B}dxgi.dll`]: 'r', [`${B}dlss5-feed.addon64`]: 'a', [`${B}renodx-dlss5.addon64`]: 'n', [`${B}nvngx_dlssnr.dll`]: 'm', [`${B}reshade-shaders/Shaders/F.fx`]: 'f', [`${B}dlss5-feed.cfg`]: 'enabled=1\r\nwork_resolution=100\r\n', [`${B}ReShade.ini`]: '[ADDON]\r\nA=1\r\n\r\n[GENERAL]\r\nPerformanceMode=0\r\n\r\n[INPUT]\r\nK=1\r\n', [`${B}ReShadePreset.ini`]: 'Techniques=Lumenite_Kernel@k.fx,DLSS5_Feed@f.fx,Lumenite_LSAO@l.fx\r\n' };
+  for (const [r, t] of Object.entries(p)) w(r, t); w('_DLSS5_Backup/manifest.json', JSON.stringify({ game: { bitness: 64 }, replaced: [], added: Object.keys(p).map((r) => r.replace(/\//g, '\\')) })); const h1 = huella(d);
+  let e = await x.estado(d); assert.equal(e.tipo, 'activo'); assert.ok(e.nativo && e.ajustable); await x.ajustar(d, 'equilibrado'); const l = (r) => fs.readFileSync(path.join(d, B, r), 'latin1'); assert.match(l('dlss5-feed.cfg'), /work_resolution=75\r\nwork_upscale=1/); assert.match(l('ReShade.ini'), /\[GENERAL\]\r\nSkipLoadingDisabledEffects=1\r\nPerformanceMode=1\r\n\r\n\[INPUT\]/); assert.equal(l('ReShadePreset.ini'), 'Techniques=Lumenite_Kernel@k.fx,DLSS5_Feed@f.fx\r\n'); assert.equal((await x.estado(d)).ajuste, 'equilibrado');
+  await x.ajustar(d, 'calidad'); assert.match(l('ReShadePreset.ini'), /LSAO/); await x.ajustar(d, 'original'); assert.equal(huella(d), h1);
+  w(`${B}dlss5-feed.log`, 'log'); await x.quitar(d); assert.equal((await x.estado(d)).tipo, 'guardado'); assert.equal(fs.readFileSync(path.join(d, B, 'nvngx_dlss.dll'), 'utf8'), 'del juego'); assert.ok(!fs.existsSync(path.join(d, B, 'reshade-shaders')));
+  w('EasyAntiCheat/EasyAntiCheat_x64.dll', ''); await assert.rejects(x.poner(d), { code: 'TRAMPAS' }); fs.rmSync(path.join(d, 'EasyAntiCheat'), { recursive: true }); await x.poner(d); assert.equal(huella(d), h1);
+  fs.rmSync(path.join(d, '_DLSS5_Backup'), { recursive: true }); await assert.rejects(x.quitar(d), { code: 'SIN_REGISTRO' }); assert.equal((await x.estado(d)).tipo, 'activo');
+  for (const r of Object.keys(p)) fs.rmSync(path.join(d, r)); fs.rmSync(path.join(d, B, 'reshade-shaders'), { recursive: true }); w(`${B}dlss5-feed.log`, 'l'); assert.equal((await x.estado(d)).tipo, 'restos'); await x.quitar(d); assert.equal(huella(d), h0);
+  w(`${B}nvngx_dlssnr.dll`, 'oficial'); assert.equal((await x.estado(d)).tipo, 'juego');
 });

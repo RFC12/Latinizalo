@@ -35,6 +35,9 @@ async function poner(dir, m, rel, desde, mover) {
 const libre = (d) => fsp.statfs(d).then((s) => s.bavail * s.bsize, () => Infinity);
 const gb = (n) => `${(n / 1073741824).toFixed(1)} GB`;
 
+/** Borra lo suyo de _latinizalo, no lo que guarda DLSS 5. */
+async function limpiar(dir) { for (const x of ['originales', 'temporal', 'parche.json', 'parche.json.tmp']) await fsp.rm(path.join(dir, CARPETA, x), { recursive: true, force: true }); await fsp.rmdir(path.join(dir, CARPETA)).catch(() => {}); }
+
 let ocupado = false;
 async function aplicar(p, dir, { origen, clave, alAvanzar = () => {} } = {}) {
   if (ocupado) throw err('Ya hay un parche en marcha.', 'OCUPADO'); ocupado = true;
@@ -83,7 +86,7 @@ async function aplicar(p, dir, { origen, clave, alAvanzar = () => {} } = {}) {
   } catch (e) {
     if (!antes && fs.existsSync(mfRuta(dir))) await restaurar(dir, m).catch(() => {});
     throw claro(e);
-  } finally { await fsp.rm(tmp, { recursive: true, force: true }).catch(() => {}); if (!leerMf(dir)) await fsp.rm(path.join(dir, CARPETA), { recursive: true, force: true }).catch(() => {}); ocupado = false; }
+  } finally { await fsp.rm(tmp, { recursive: true, force: true }).catch(() => {}); if (!leerMf(dir)) await limpiar(dir).catch(() => {}); ocupado = false; }
 }
 async function restaurar(dir, m) {
   while (m.archivos.length) {
@@ -95,7 +98,7 @@ async function restaurar(dir, m) {
 }
 async function deshacer(p, dir) {
   if (ocupado) throw err('Ya hay un parche en marcha.', 'OCUPADO'); const m = leerMf(dir); if (!m) throw err('No hay nada que deshacer.', 'NADA'); ocupado = true;
-  try { await restaurar(dir, m); await fsp.rm(path.join(dir, CARPETA), { recursive: true, force: true }); return { estado: estado(p, dir) }; } catch (e) { throw claro(e); } finally { ocupado = false; }
+  try { await restaurar(dir, m); await limpiar(dir); return { estado: estado(p, dir) }; } catch (e) { throw claro(e); } finally { ocupado = false; }
 }
 /** Tras actualizar el catalogo: vuelve a aplicar si hace falta, o solo anota la version nueva. */
 async function ponerAlDia(p, dir, op = {}) {

@@ -26,6 +26,16 @@ El instalador no está firmado, así que Windows puede avisar la primera vez. Ca
 | Alan Wake | Parámetro de inicio | Método de la comunidad |
 | Rise y Shadow of the Tomb Raider | Se elige en el propio juego | Método de la comunidad |
 
+## DLSS 5
+
+Cada vez que abres Latinízalo revisa todos tus juegos de Steam y dice cuáles tienen DLSS 5 puesto, cuáles guardan restos y cuáles lo traen de fábrica.
+
+- **Quitar y volver a poner** con un clic. Usa el registro que deja DLSS 5 Swapper, así que solo mueve lo que añadió el mod.
+- **Rendimiento:** Calidad, Equilibrado (75 %) y Rendimiento (60 %) cambian la resolución a la que trabaja DLSS 5 y apagan efectos de ReShade que no necesita. En juegos de 32 bits la resolución no se puede cambiar. **Como estaba** devuelve tus ajustes.
+- No lo vuelve a poner en juegos con antitrampas: podrían bloquearte la cuenta.
+
+Para juegos sin DLSS 5 oficial es un mod no oficial. Latinízalo no lo incluye ni lo descarga.
+
 ## Qué no hace
 
 - **No incluye ni descarga voces.** Son de cada editora.

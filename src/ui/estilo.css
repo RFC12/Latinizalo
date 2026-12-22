@@ -1,5 +1,5 @@
 @font-face{font-family:Bricolage;src:url(bricolage.woff2) format('woff2');font-weight:200 800;font-stretch:75% 100%}
-:root{--fondo:#102a43;--panel:#173a5a;--alto:#214d74;--texto:#f2f7fb;--suave:#a9c1d6;--sol:#ffb81c;--mal:#ff8a75;--bien:#6fe0a5;--c:var(--sol)}
+:root{color-scheme:dark;--fondo:#102a43;--panel:#173a5a;--alto:#214d74;--texto:#f2f7fb;--suave:#a9c1d6;--sol:#ffb81c;--mal:#ff8a75;--bien:#6fe0a5;--c:var(--sol)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{display:grid;grid-template-columns:300px 1fr;font:15px/1.5 Bricolage,system-ui;background:var(--fondo);color:var(--texto);overflow:hidden}
 nav{display:flex;flex-direction:column;background:#0b2036;padding:22px 12px 14px;overflow:auto}h1{font-size:30px;font-weight:800;font-stretch:78%;letter-spacing:-.02em;margin:0 10px 16px;color:var(--sol)}
 #lista{display:grid;gap:3px}#lista h2{font-size:13px;font-weight:500;color:var(--suave);margin:16px 10px 4px}
@@ -10,6 +10,7 @@ main{overflow:auto}.cab{display:flex;align-items:center;gap:26px;padding:34px 40
 .acc{display:flex;flex-wrap:wrap;gap:10px}button{font:600 15px Bricolage,system-ui}.b{border:0;border-radius:9px;padding:11px 18px;background:var(--alto);color:var(--texto);cursor:pointer}.b:hover{background:#2b608f}.b.p{background:var(--sol);color:#0b2036}.b.p:hover{background:#ffc94d}.b:disabled{opacity:.5;cursor:default}.b.t{background:none;color:var(--suave);padding:11px 6px;text-decoration:underline;text-underline-offset:3px}.b.t:hover{color:var(--texto)}
 :focus-visible{outline:3px solid var(--sol);outline-offset:2px}.cab~* :focus-visible{outline-color:#fff}
 .caja{background:var(--panel);border-radius:13px;padding:18px 20px}.caja h3{margin:0 0 5px;font-size:18px;font-weight:700}.caja p{margin:0 0 12px;color:#d6e4f0}.caja p:last-child{margin:0}.caja.suelta{outline:2px dashed #3f77a6;outline-offset:-2px}.caja.sobre{background:var(--alto)}
+.niveles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}.niveles span{margin-right:6px;font-weight:600}.niveles .b{padding:8px 14px;background:#0b2036}.niveles .b[aria-pressed=true]{background:var(--sol);color:#0b2036}
 .avisos{display:grid;gap:14px;margin:0;padding:0;list-style:none}.avisos b{display:block}.avisos .mal b{color:var(--mal)}.avisos .aviso b{color:var(--sol)}
 .barra{height:12px;border-radius:6px;background:#0b2036;overflow:hidden;margin:10px 0}.barra i{display:block;height:100%;width:0;background:var(--sol);transition:width .15s}.error{color:var(--mal);font-weight:600}
 dialog{border:0;border-radius:16px;background:var(--panel);color:var(--texto);padding:26px;width:min(480px,90vw)}dialog::backdrop{background:#06121fcc}dialog h3{margin:0 0 8px;font-size:22px}dialog input{width:100%;font:16px Bricolage;padding:11px;border-radius:9px;border:2px solid var(--alto);background:#0b2036;color:inherit;margin:6px 0 16px}

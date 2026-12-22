@@ -29,8 +29,9 @@ function steam(raiz) {
   const awd = m(B, 209650, 'Call of Duty Advanced Warfare', 'spanish'); aw(awd);
   const bat = m(A, 209000, 'Batman Arkham Origins', 'spanish'); fs.mkdirSync(path.join(bat, 'SinglePlayer/BMGame/Config'), { recursive: true }); fs.writeFileSync(path.join(bat, 'SinglePlayer/BMGame/Config/BmEngine.ini'), '[Engine]\r\nLanguage=ESN\r\nOtro=1\r\n');
   m(A, 391220, 'Rise of the Tomb Raider', 'english');
+  const gt = m(A, 1184050, 'Gears Tactics', 'spanish'); const mod = { 'dxgi.dll': 'r', 'dlss5-feed.addon64': 'a', 'nvngx_dlssnr.dll': 'n', 'dlss5-feed.cfg': 'work_resolution=100\r\n' }; for (const [n, t] of Object.entries(mod)) fs.writeFileSync(path.join(gt, n), t); fs.mkdirSync(path.join(gt, '_DLSS5_Backup')); fs.writeFileSync(path.join(gt, '_DLSS5_Backup', 'manifest.json'), JSON.stringify({ game: { bitness: 64 }, replaced: [], added: Object.keys(mod) }));
   fs.writeFileSync(path.join(A, 'logs', 'content_log.txt'), '[x] AppID 202970 failed to update ownership ticket (Access Denied)\n'); fs.writeFileSync(path.join(A, 'logs', 'gameprocess_log.txt'), '[x] AppID 202970 no longer tracking PID 1, exit code 53\n'); fs.writeFileSync(path.join(A, 'logs', 'console_log.txt'), '[x] GameAction [AppID 202970, ActionID 9] : LaunchApp waiting for user response to SynchronizingCloud "syncfailed"\n');
-  return { raiz: A, bo, otra, awd, bat };
+  return { raiz: A, bo, otra, awd, bat, gt };
 }
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'lat-'));
 module.exports = { steam, aw, tono, wav, tmp, MAG };
