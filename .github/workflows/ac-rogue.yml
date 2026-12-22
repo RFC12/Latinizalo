@@ -15,13 +15,13 @@ jobs:
         with: { path: l }
       - shell: bash
         run: |
-          git config --global core.autocrlf false
           git clone -q https://github.com/playday3008/PatchFix p
-          cd p && git checkout -q 215fef2 && git apply --ignore-whitespace ../l/ajustes/ac-rogue/menus-panoramicos.patch && cp -r .github/actions ../acciones && git diff --stat
+          cd p && git checkout -q 215fef2 && git apply --ignore-whitespace --whitespace=nowarn ../l/ajustes/ac-rogue/menus-panoramicos.patch && cp -r .github/actions ../acciones && git diff --stat
       - uses: ./acciones/vs-devenv
         with: { arch: x64 }
       - working-directory: p
         run: |
+          $ErrorActionPreference = "Stop"; $PSNativeCommandUseErrorActionPreference = $true
           cmake --preset windows-x64
           cmake --build --preset windows-x64-release
           ctest --preset windows-x64-release
