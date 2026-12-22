@@ -23,7 +23,7 @@ async function bibliotecas(r) {
 }
 /** [{ appid, name, dir, idioma, activa }]: activa = la que abre Steam (tiene appmanifest). */
 async function juegos(r) {
-  r = r || await raiz(); if (!r) return { raiz: null, juegos: [] };
+  r = r || await raiz(); if (!r) return { raiz: null, juegos: [], sueltas: [] };
   const libs = await bibliotecas(r); const out = [];
   for (const l of libs) {
     const d = path.join(l, 'steamapps'); let n = []; try { n = await fsp.readdir(d); } catch (_) { continue; }
@@ -36,7 +36,10 @@ async function juegos(r) {
   }
   // copias sueltas con el mismo nombre de carpeta en otro disco
   for (const j of out) j.otras = libs.map((l) => path.join(l, 'steamapps', 'common', j.carpeta)).filter((p) => p.toLowerCase() !== j.dir.toLowerCase() && fs.existsSync(p) && !out.some((x) => x.dir.toLowerCase() === p.toLowerCase()));
-  return { raiz: r, juegos: out };
+  // carpetas que Steam ya no registra pero que tienen DLSS 5 (o sus restos)
+  const sueltas = [];
+  for (const l of libs) { const c = path.join(l, 'steamapps', 'common'); let n = []; try { n = await fsp.readdir(c); } catch (_) { continue; } for (const x of n) { const d = path.join(c, x); if (!out.some((j) => j.dir.toLowerCase() === d.toLowerCase()) && (fs.existsSync(path.join(d, '_DLSS5_Backup')) || fs.existsSync(path.join(d, '_latinizalo', 'dlss5')))) sueltas.push({ appid: 0, name: x, dir: d, idioma: '', otras: [] }); } }
+  return { raiz: r, juegos: out, sueltas };
 }
 async function cola(f, n = 400000) {
   try { const h = await fsp.open(f, 'r'); try { const s = (await h.stat()).size; const b = Buffer.alloc(Math.min(n, s)); await h.read(b, 0, b.length, s - b.length); return b.toString('utf8').split(/\r?\n/); } finally { await h.close(); } } catch (_) { return []; }

@@ -9,7 +9,7 @@ const manda = (n, d) => { if (win && !win.isDestroyed()) win.webContents.send(n,
 let updater = null; try { if (app.isPackaged) { updater = require('electron-updater').autoUpdater; updater.autoDownload = false; updater.autoInstallOnAppQuit = false; } } catch (_) { /* sin actualizador */ }
 
 async function lista() {
-  const { raiz, juegos } = await steam.juegos(); const man = await leer(); const out = [];
+  const { raiz, juegos, sueltas } = await steam.juegos(); const man = await leer(); const out = [];
   for (const p of cat.lista()) {
     let j = juegos.find((x) => p.appids.includes(x.appid)) || null;
     if (man[p.id]) { try { await fsp.access(man[p.id]); j = { appid: j ? j.appid : p.appids[0], dir: man[p.id], idioma: j && j.dir === man[p.id] ? j.idioma : '', otras: [], manual: true }; } catch (_) { /* ya no esta */ } }
@@ -18,6 +18,7 @@ async function lista() {
   // el resto de juegos de Steam: aqui solo se gestiona DLSS 5 (y el parche de DmC, que tiene su propio instalador)
   const ya = new Set(out.filter((x) => x.juego).map((x) => x.juego.dir.toLowerCase()));
   for (const j of juegos.sort((a, b) => a.name.localeCompare(b.name))) if (!ya.has(j.dir.toLowerCase()) && !/^(Steamworks Common|Proton|Steam Linux)/i.test(j.name)) out.push({ id: `steam-${j.appid}`, nombre: j.name, motor: 'ninguno', color: '#8fb3cf', svg: OTRO, juego: { ...j, estado: {}, sugeridas: [] }, externo: j.appid === 220440 ? { nombre: 'Español de España, 21:9 y botones de DualSense', puesto: fs.existsSync(path.join(j.dir, '_parche-dmc', 'originales')), enlace: 'https://github.com/RFC12/Blue360-Companion/releases/tag/parche-dmc-v1.0' } : null });
+  sueltas.forEach((j) => out.push({ id: `suelta-${j.dir}`, nombre: j.name, motor: 'ninguno', color: '#8fb3cf', svg: OTRO, texto: 'Steam no tiene registrada esta carpeta. Puede ser una copia antigua.', juego: { ...j, estado: {}, sugeridas: [] }, externo: null }));
   return { juegos: out, steam: !!raiz, version: app.getVersion(), herramientaDlss: !!dlss5.herramienta() };
 }
 async function buscar(id) { const j = (await lista()).juegos.find((x) => x.id === id); if (!j) throw new Error('Ese parche no existe.'); if (!j.juego) throw new Error('Primero indica dónde está el juego.'); return j; }
@@ -40,7 +41,7 @@ const H = {
   async deshacer(id) { const j = await buscar(id); return enHilo({ que: 'deshacer', p: limpio(j), dir: j.juego.dir }); },
   async alDia(id, op = {}) { const j = await buscar(id); return enHilo({ que: 'alDia', p: limpio(j), dir: j.juego.dir, op }); },
   async abrir(id) { const j = await buscar(id); await taller.abrir(j, j.juego.appid); },
-  async diagnostico(id) { const j = await buscar(id); return steam.diagnostico(null, j.juego.appid); },
+  async diagnostico(id) { const j = await buscar(id); return j.juego.appid ? steam.diagnostico(null, j.juego.appid) : []; },
   async propiedades(id) { const j = await buscar(id); await shell.openExternal(`steam://gameproperties/${Number(j.juego.appid)}`); },
   async carpeta(id, quitar) {
     const m = await leer(); if (quitar) delete m[id]; else { const r = await dialog.showOpenDialog(win, { title: 'Carpeta del juego', properties: ['openDirectory'] }); if (r.canceled) return false; const p = cat.lista().find((x) => x.id === id); const d = r.filePaths[0]; const sirve = !(p.reglas || p.codaw) || (await Promise.all((p.codaw ? [p.codaw.idioma] : p.reglas.map((x) => x.a)).map((a) => fsp.access(path.join(d, a)).then(() => true, () => false)))).some(Boolean); if (!sirve) throw new Error(`Esa no parece la carpeta de ${p.nombre}. Elige la que contiene «${p.codaw ? p.codaw.idioma : p.reglas[0].a}».`); m[id] = d; }
