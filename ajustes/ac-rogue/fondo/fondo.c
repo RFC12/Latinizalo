@@ -22,7 +22,7 @@ typedef HRESULT (WINAPI *Comp)(LPCVOID, SIZE_T, LPCSTR, const void *, void *, LP
 static struct { void **v; FSET set; FDI di; FD d; FDII dii; FDN dn; } T[2]; static FPS creaPS; static wchar_t base[MAX_PATH], ini[MAX_PATH]; static CRITICAL_SECTION cs;
 static u32 cambia[8], quita[16]; static int nC, nQ, activo = 1, volcado, estado; static LONG quedan, total; static float P[8] = {.62f, 1, 1, 1, 1, .18f, 0, 0}; static DWORD leido; static LARGE_INTEGER f0, fq;
 static __thread struct { C *c; u32 h; ID3D11PixelShader *p; } act;
-enum { COMPONE = 0x5d4e56a2, FONDO = 0x25c38352, NUBES = 0x5a5c8e8a, EMBLEMA = 0xcb4db5b4, MALLA = 0xbe3a929f, PIEZA = 0xddbfae4e, TEXTO = 0xcaba7d5c, FACETA = 0x8aa43978, COMPONE2 = 0x8ffd59e5, REJILLA = 0x1893bccb };
+enum { COMPONE = 0x5d4e56a2, FONDO = 0x25c38352, NUBES = 0x5a5c8e8a, EMBLEMA = 0xcb4db5b4, MALLA = 0xbe3a929f, PIEZA = 0xddbfae4e, TEXTO = 0xcaba7d5c, FACETA = 0x8aa43978, COMPONE2 = 0x8ffd59e5, REJILLA = 0x1893bccb, LUZ = 0x3e56ae1b, HALO = 0xf69d99a1 };
 static struct { LONG n, ui, tarjeta; int vio, menu, escena; } M; static float O[5] = {1, 1, 1, 1, 1}, rojo; static int minUI, pausa; static float Bot = 1, Pun = 1;
 static void di(const char *f, ...) { static FILE *h; EnterCriticalSection(&cs); /* abierto */ if (!h) { wchar_t p[MAX_PATH]; swprintf(p, MAX_PATH, L"%ls.log", base); h = _wfsopen(p, L"a", _SH_DENYNO); } if (h) { va_list a; va_start(a, f); vfprintf(h, f, a); va_end(a); fputc('\n', h); static DWORD u; DWORD t = GetTickCount(); if (quedan <= 0 || t != u) fflush(h); u = t; } LeaveCriticalSection(&cs); }
 static float num2(const wchar_t *z, const wchar_t *k, float d) { wchar_t t[32]; GetPrivateProfileStringW(z, k, L"", t, 32, ini); return *t ? (float)_wtof(t) : d; }
@@ -118,9 +118,9 @@ static int antes(C *c, char k, UINT n) {
     if (m && estado > 0) recarga(c);
 #endif
     return 0; }
-  if (h == FONDO && n == 1584) M.vio |= 1; else if (h == EMBLEMA && n == 12096) M.vio |= 2; else if (h == MALLA) M.escena = 1; if (estado < 0 || (!estado && !M.menu)) return 0; int k3 = h == PIEZA && !(M.menu && M.escena) ? clase(c) : 1; if (k3 == 2 && Bot > 0) { M.ui++; return botones(c); } if (k3 == 3 && Pun > 0) { M.ui++; return pon(c, uK); } if (!M.menu) return 0;
+  if (h == FONDO && n == 1584) M.vio |= 1; else if (h == EMBLEMA && n == 12096) M.vio |= 2; else if (h == MALLA || h == LUZ) M.escena = 1; if (estado < 0 || (!estado && !M.menu)) return 0; int k3 = h == PIEZA && !(M.menu && M.escena) ? clase(c) : 1; if (k3 == 2 && Bot > 0) { M.ui++; return botones(c); } if (k3 == 3 && Pun > 0) { M.ui++; return pon(c, uK); } if (!M.menu) return 0;
   if (M.escena && M.menu == 2) { if (h == FONDO && n == 1584) { pausa = 1; pinta(c); pausa = 0; return 1; } return h == NUBES || h == PIEZA || h == REJILLA || (h == EMBLEMA && n == 12096); }
-  if (M.escena) return h == FONDO ? pon(c, uN) : h == NUBES || h == PIEZA;
+  if (M.escena) return h == FONDO ? pon(c, uN) : h == NUBES || h == PIEZA || h == HALO;
   if (h == TEXTO) { M.ui++; return O[1] > 0 ? pon(c, uX) : 0; } if (h == FACETA) return pon(c, uY); if (h != PIEZA) return 0; M.ui++;
 #ifdef LAB
   saca(c, n);

@@ -13,10 +13,10 @@ float4 tn(Texture2D x,float2 u){float2 z;x.GetDimensions(z.x,z.y);float2 g=float
 /* small pieces: outlines, glows, icons */
 float4 P(S i):SV_Target{float4 r=tn(t,i.u)*i.c;return bl(r*G[128]+G[129]);}
 /* tiles: the ones not chosen are see-through in the game; here they are solid and darker, so the picture behind does not get in the way */
-float so(float a){return 1-pow(saturate(1-a),1+5*Solido);}
-float4 arte(S i){float4 x=tn(t,i.u);float4 c=bl(float4(i.c.rgb*G[128].rgb,1));float al=saturate(i.c.a*G[128].a);float3 k=x.rgb*c.rgb+G[129].rgb;return float4(k*lerp(1,lerp(.6,1,smoothstep(.45,1,al)),saturate(Solido)*step(.9,Solido)),saturate(x.a*(al>.004?so(al):al)+G[129].a));}
+float so(float a){return 1-pow(saturate(1-a),Solido>.9?1+5*Solido:1+.9*Solido);} /* gentler in the pause menu: some facets go over the text */
+float4 arte(S i){float4 x=tn(t,i.u);{float m=dot(x.rgb,float3(.35,.5,.15)),k=saturate((x.b-x.r)/max(x.b,.03)*2.4-.12)*.92*Blanco;x.rgb=lerp(x.rgb,m*float3(1,.985,.97)*1.05,k);x.rgb=saturate(lerp(x.rgb,x.rgb*x.rgb*(3-2*x.rgb),.35)*1.12);}float4 c=bl(float4(i.c.rgb*G[128].rgb,1));float al=saturate(i.c.a*G[128].a);float3 k=x.rgb*c.rgb+G[129].rgb;return float4(k*lerp(1,lerp(.6,1,smoothstep(.45,1,al)),saturate(Solido)*step(.9,Solido)),saturate(x.a*(al>.004?so(al):al)+G[129].a));}
 float4 A(S i):SV_Target{return arte(i);}
-float4 pieza(S i){float4 x=tn(t,i.u);float os=1-smoothstep(.06,.2,max(x.r,max(x.g,x.b)));x.a=lerp(x.a,1-pow(saturate(1-x.a),1+1.6*Solido),os);float al=saturate(i.c.a*G[128].a);float3 k=x.rgb*i.c.rgb*G[128].rgb+G[129].rgb;float a=x.a*(al>.004?so(al):al);
+float4 pieza(S i){float4 x=tn(t,i.u);float os=1-smoothstep(.06,.2,max(x.r,max(x.g,x.b)));x.a=lerp(x.a,1-pow(saturate(1-x.a),Solido>.9?1+1.6*Solido:1),os);float al=saturate(i.c.a*G[128].a);float3 k=x.rgb*i.c.rgb*G[128].rgb+G[129].rgb;float a=x.a*(al>.004?so(al):al);
  return float4(bl(float4(k,1)).rgb*lerp(1,lerp(.5,1,smoothstep(.45,1,al)),saturate(Solido)),saturate(a+G[129].a));}
 float4 Q(S i):SV_Target{return pieza(i);}
 /* story tile with its own picture: recognised by its 4:3 shape and size on screen */
@@ -37,7 +37,7 @@ float4 X(Z i):SV_Target{
  if(b.x!=-1){float f=any(b.zw!=0)?d(i.u+b.zw):e;if(f>=b.x)k=lerp(G[128].rgb,G[135].rgb,f<b.y?sm(b.x,b.y,f):1);}
  float al=a.x!=a.y?sm(a.y,a.x,e):(a.y>=e?1:0);float4 r=float4(k,al);
  if(c.x!=-1){if(any(c.zw!=0))e=d(i.u+c.zw);if(c.y>=e){float4 h=float4(G[136].rgb,c.x<e?sm(c.y,c.x,e):1);r=h+al*(r-h);}}
- return bl(r*G[131]+G[129]);}
+ r=bl(r*G[131]+G[129]);float ma=G[131].a;r.a=saturate(r.a*lerp(1,1.45,smoothstep(.12,.3,ma)*(1-smoothstep(.7,1,ma))));r.rgb*=1.06;return r;}
 float4 N(Z i):SV_Target{return float4(0,0,0,1);}
 
 /* glass facets: same shader of the game without vertex colour */
@@ -49,7 +49,7 @@ static const float4 rc[8]={float4(262,14,277,34),float4(349,14,361,34),float4(30
  float2 un=min(v[0].u,min(v[1].u,v[2].u)),ux=max(v[0].u,max(v[1].u,v[2].u)),pn=min(v[0].p.xy,min(v[1].p.xy,v[2].p.xy)),px=max(v[0].p.xy,max(v[1].p.xy,v[2].p.xy));
  float n=0;float2 z=float2(.5*(un.x+ux.x)*512,(1-.5*(un.y+ux.y))*1024),w=(ux-un)*float2(512,1024);
  if(max(w.x,w.y)<34)for(int k=0;k<8;k++)if(z.x>rc[k].x&&z.x<rc[k].z&&z.y>rc[k].y&&z.y<rc[k].w)n=k+1;
- float2 c=.5*(pn+px),h=.5*(px-pn);if(n>.5){float q=max(h.y,h.x*An);h=n<4.5?float2(q/An,q)*1.18:float2(q*1.32/An,q*1.0);}
+ float2 c=.5*(pn+px),h=.5*(px-pn);if(n>.5){float q=max(h.y,h.x*An);h=n<4.5?float2(q/An,q)*1.18:float2(q*1.12/An,q*.86);}
  for(int i=0;i<3;i++){B b;float2 l=(v[i].p.xy-pn)/max(px-pn,1e-6)*2-1;b.p=v[i].p;if(n>.5)b.p.xy=c+l*h;b.u=v[i].u;b.c=v[i].c;b.n=n;b.l=float2(l.x,-l.y);o.Append(b);}}
 float sg(float2 p,float2 a,float2 b){float2 q=p-a,d=b-a;return length(q-d*saturate(dot(q,d)/dot(d,d)));}
 float arc(float2 p,float2 c,float2 r){float2 q=p-c;return q.x>=0?abs(length(q)-r.x):length(float2(q.x,abs(q.y)-r.x));}
