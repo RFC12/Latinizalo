@@ -53,7 +53,8 @@ function plan(t, tabla, p, objetivo) {
 const ficha = (d, id) => path.join(d, `${String(id).replace(/[^\w-]/g, '_')}.json`); const leeFicha = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return null; } };
 async function estado(dir, appid, tabla, base, p, id, guarda) {
   const a = await archivo(dir, appid, tabla, base); if (!a.unreal) return { soporte: 'no' }; if (!a.f) return { soporte: 'abrir' };
-  const g = leeFicha(ficha(guarda, id)); return { soporte: 'si', nivel: g && g.archivo === a.f ? g.objetivo : null, cambios: plan((await lee(a.f)).t, tabla, p, 'equilibrado').length };
+  const { t } = await lee(a.f); if (!/^(sg\.\w+|ResolutionSizeX|FrameRateLimit)=/m.test(t)) return { soporte: 'no' }; // el juego guarda sus graficos en otro sitio
+  const g = leeFicha(ficha(guarda, id)); return { soporte: 'si', nivel: g && g.archivo === a.f ? g.objetivo : null, cambios: plan(t, tabla, p, 'equilibrado').length };
 }
 async function aplicar(dir, appid, tabla, base, p, id, guarda, objetivo) {
   const a = await archivo(dir, appid, tabla, base); if (!a.f) throw err('Abre el juego una vez para que cree sus ajustes.', 'SIN_AJUSTES'); const fi = ficha(guarda, id); const x = await lee(a.f); let g = leeFicha(fi); if (!g || g.archivo !== a.f) g = { archivo: a.f, antes: {} };
