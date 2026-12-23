@@ -1,0 +1,24 @@
+# Edicion solo para Assassin's Creed Rogue (Nexus Mods). Con una etiqueta rogue-vX.Y.Z compila, prueba y publica sin marcarla como «latest».
+name: Rogue Overhaul
+on:
+  push:
+    tags: ['rogue-v*']
+permissions: { contents: write }
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: node tools/partes.js
+      - run: npm install --no-save playwright-core@1 && node test/rogue.js build/e2e
+      - shell: bash
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false', GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V="${GITHUB_REF_NAME#rogue-v}"
+          npx electron-builder --win nsis --publish never --config build/rogue.json -c.extraMetadata.version="$V"
+          cd dist-rogue && sha256sum Rogue-Overhaul-Setup-*.exe > SHA256SUMS.txt
+          printf 'HUD, menus, ultrawide and graphics for Assassin'"'"'s Creed Rogue, in one small app made only for that game. Works without internet.\n\nPage: https://www.nexusmods.com/assassinscreedrogue/mods/502\n' > notas.md
+          gh release create "$GITHUB_REF_NAME" Rogue-Overhaul-Setup-*.exe SHA256SUMS.txt --latest=false --title "Rogue Overhaul $V" --notes-file notas.md

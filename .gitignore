@@ -1,3 +1,5 @@
 node_modules/
 dist/
 build/e2e/
+partes/
+dist-rogue/
