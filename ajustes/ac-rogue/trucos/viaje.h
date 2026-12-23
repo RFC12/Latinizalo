@@ -56,14 +56,37 @@ static Q cap(Q c) { Q a, h; if (!leeq(c + 0x130, &a) || !a || !leeq(a + 0x40, &h
 static int peleando(Q c) { Q b, k; if (!leeq(c + 0x70, &b) || !b || !leeq(b + 0xe80, &k) || !k) return 0; return ((B (*)(Q))0x141431340)(k); }
 static int estados(Q c, unsigned *v) { Q b, k, m, d; SIZE_T r = 0; if (!leeq(c + 0x70, &b) || !b || !leeq(b + 0xe80, &k) || !k || !leeq(k + 0x30, &m) || !m || !leeq(m + 0x78, &d) || !d) return 0; ReadProcessMemory(GetCurrentProcess(), (void *)d, v, 64, &r); return r == 64; }
 static int puesta(Q h) { return ((int (*)(Q))(*(Q **)h)[0x6f8 / 8])(h) != 1; } /* the game says 1 when it's down */
-static int ponCap(Q h, int si, int ya) { return ((B (*)(Q, B, B, B))(*(Q **)h)[(si ? 0x710 : 0x708) / 8])(h, ya, 1, 0); }
+/* 0x155: whether this outfit is allowed to use its hood. Some have one and the game keeps it locked */
+/* The game's own gesture, with the hands. It only starts it when he stands still or walks: here it's started right away, and the hood changes when the hands get there instead of waiting for the end */
+static struct { ULONGLONG t; int si, f; } gesto; static int CUANDO = 1300; /* only if something cut the gesture short */
+static int empieza(Q h, int si); /* starts the gesture; 0 if he can't this instant */
+static int ponCap(Q h, int si, int ya) { Q g = 0, y = h - 0x1f0, v; if (!*(volatile B *)(h + 0x155)) { *(volatile B *)(h + 0x155) = 1; nota("Hood unlocked for this outfit"); }
+  (void)g; (void)y; (void)v; if (!ya) { int f = empieza(h, si); if (f < 0) return 0; gesto.t = GetTickCount64(); gesto.si = si; gesto.f = f; return 1; }
+  gesto.t = 0; return ((B (*)(Q, B, B, B))(*(Q **)h)[(si ? 0x710 : 0x708) / 8])(h, 1, 1, 0); }
+static int empieza(Q h, int si) { Q g = 0, y = h - 0x1f0, v, o = 0, l = 0; int fue; if (leeq(y, &v) && v) g = ((Q (*)(Q, int))(*(Q **)y)[0x90 / 8])(y, 0x4b); if (!g) return -1; /* in the air: later */
+  ((B (*)(Q))(*(Q **)g)[(si ? 0x10 : 0) / 8])(g); fue = ((B (*)(Q))(*(Q **)g)[(si ? 0x18 : 8) / 8])(g);
+  if (!fue && leeq(g - 0x80, &o) && o && leeq(o + 0x1028, &l) && l && leeq(l + 0x20, &l) && l) { ((void (*)(Q, int))0x140295c90)(l + 0x48, 0x1d); fue = 2 * ((B (*)(Q))(*(Q **)g)[(si ? 0x18 : 8) / 8])(g); } /* running, it doesn't ask by itself: asked for him */
+#ifdef LAB
+  nota("gesture %d: %d", si, fue);
+#endif
+  return fue; }
+static void sigueGesto(Q c) { Q h; static ULONGLONG tr; if (gesto.t && !gesto.f && GetTickCount64() - tr > 60 && (h = cap(c))) { tr = GetTickCount64(); gesto.f = empieza(h, gesto.si); if (gesto.f < 0) gesto.f = 0; if (gesto.f) gesto.t = tr; } if (!gesto.t || (int)(GetTickCount64() - gesto.t) < CUANDO) return; gesto.t = 0; if ((h = cap(c)) && puesta(h) != gesto.si) ((B (*)(Q, B, B, B))(*(Q **)h)[(gesto.si ? 0x710 : 0x708) / 8])(h, 1, 1, 0); }
 static int cine(int);
-static volatile ULONGLONG tManda; /* put on or taken off by hand: respected until the situation changes */
+static volatile int mano; /* by hand. 1: put on, stays on until it's taken off by hand. 2: taken off, stays off until there's a new reason to put it on */
 static int escondido(Q c);
-static void cuidaCap(Q c) { static ULONGLONG tl, tq, tp, tc, te, ts; static V4 u; static float vel_; static int antesQ = -1; ULONGLONG t = GetTickCount64(); int q, esc; Q h; V4 p; if (!capucha || t - tl < 200) return; p = donde(c); if (t > tq && t - tq < 1500) { float v = lejos(p, u) * 1000 / (t - tq); vel_ += ((v > 14 ? vel_ : v) - vel_) * .5f; } u = p; tq = t; tl = t; if (!(h = cap(c))) return;
-  if (peleando(c)) tp = t; if (vel_ > 4.2f) { if (!tc) tc = t; if (t - tc > 500) ts = t; } else tc = 0; if (escondido(c)) te = t; esc = cine(0) > 0;
-  q = capucha != 1 ? capucha == 2 : esc ? quiero[T_CCIN] : ((Q (*)(Q))0x141e57b80)(objeto) ? quiero[T_CTIM] : (quiero[T_CPEL] && tp && t - tp < 6000) || (quiero[T_CCOR] && ts && t - ts < 3500) || (quiero[T_CESC] && te && t - te < 2500); q = q != 0;
-  if (q != antesQ) { antesQ = q; tManda = 0; } if (tManda) return; if (puesta(h) != q) { ponCap(h, q, esc); tl = t + (esc ? 200 : 900); } }
+#ifdef LAB
+static int labAuto;
+#endif
+static void cuidaCap(Q c) { static ULONGLONG tl, tq, tp, tc, te, ts; static V4 u; static float vel_; static int antesQ = -1; static ULONGLONG tOn, tMueve; int trig; ULONGLONG t = GetTickCount64(); int q, esc; Q h; V4 p; if ((!capucha && mano != 1) || t - tl < 45) return;
+#ifdef LAB
+  if (!labAuto) return; /* the lab moves it by hand */
+#endif
+  p = donde(c); if (t > tq && t - tq < 1500) { float v = lejos(p, u) * 1000 / (t - tq); vel_ += ((v > 14 ? vel_ : v) - vel_) * .35f; } u = p; tq = t; tl = t; if (!(h = cap(c))) return;
+  if (peleando(c)) tp = t; if (vel_ > 4.2f) { if (!tc) tc = t; if (t - tc > 120) ts = t; } else tc = 0; if (escondido(c)) te = t; esc = cine(0) > 0;
+  trig = (quiero[T_CPEL] && tp && t - tp < 1000) || (quiero[T_CCOR] && ts && t - ts < 1000) || (quiero[T_CESC] && te && t - te < 1000); if (trig) tOn = t; if (trig || vel_ > .35f) tMueve = t;
+  /* once it's on it stays on while he runs, climbs or walks: it only comes down after standing calm for a while */
+  q = capucha != 1 ? capucha == 2 : esc ? quiero[T_CCIN] : ((Q (*)(Q))0x141e57b80)(objeto) ? quiero[T_CTIM] : trig || (tOn && puesta(h) && t - tMueve < 9000); q = q != 0; if (!q) tOn = 0;
+  if (mano == 2 && q && !antesQ) mano = 0; antesQ = q; if (mano) q = mano == 1; if (!gesto.t && puesta(h) != q) ponCap(h, q, esc); }
 
 static int escondido(Q c) { unsigned v[16]; return estados(c, v) && v[0] >> 7 & 1; } /* in a bush, a haystack...: seen in game, on when going in and off when coming out */
 #ifdef LAB
