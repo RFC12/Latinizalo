@@ -80,8 +80,12 @@ typedef struct{ unsigned w,h,total,n,ult,rate,div; } Video; static void (WINAPI*
 static int esVideo(Video*v){ return v->w>=640&&v->total>60&&v->rate&&(double)v->total*v->div/v->rate>3&&v->n+15<v->total; }
 static void WINAPI hNext(Video*v){ if(esVideo(v)){ vVid=v; vT=GetTickCount64(); if(vSalta||(quiero[T_CINE]&&v!=vHecho)){ vSalta=0; vHecho=v; nota("video skipped (%u of %u)",v->n,v->total); oIr(v,v->total,0); return; } } else if(v==vHecho&&v->n<10) vHecho=0; oNext(v); }
 static int cine(int salta){ int vi=vT&&GetTickCount64()-vT<400; if(vi&&salta) vSalta=1; Q m,l,s; int n,i,c=vi; if(!leeq(CINE,&m)||!m||!leeq(m+0x10,&l)||!l) return c; n=leei(m+0x18)>>16&0xffff; for(i=0;i<n&&i<512;i++) if(leeq(l+i*8,&s)&&s&&esCine(s)){ c++; if(salta){ *(volatile B*)(s+0x338)=1; nota("cutscene skipped (%.1f of %.1f s)",leef(s+0x234),leef(s+0x16c)); } } return c; }
+static Q eU,cU,vU,vC; /* the player as last seen while playing */
+/* With the pause screen open the game doesn't hand out the player, but he is still there: only money, materials and equipment are handled */
+static void enPausa(void){ Q v,e; ULONGLONG t=GetTickCount64(); static ULONGLONG tm; if(dentro||!eU||persona()) return; if((ci==cf&&t-tm<600)||!leeq(cU,&v)||v!=vC||!vC||ente(cU)!=eU||!leeq(eU,&v)||v!=vU) return;
+ if(__builtin_setjmp(salta)){ nota("fallo en pausa %llx",dondeF); if(cf<ci)cf++; return; } dentro=1; tm=t; if(fallos<8){ while(cf<ci){ Orden o=cola[cf%32]; if(strncmp(o.q,"obj",3)&&strcmp(o.q,"equipo")) break; cf++; hazlo(&o,cU,eU); } for(int i=0;i<6;i++){ int n=0; e=eU; F_CUENTA(&e,MAT[i],&n); hayMat[i]=n; } tViva=t; } dentro=0; }
 static void trabaja(void){
- if(dentro) return; ULONGLONG t=GetTickCount64(); static ULONGLONG t0,tc; if(quiero[T_CINE]&&t-tc>250){ tc=t; cine(1); } if(t-t0<(vj.fase?15:100)&&ci==cf) return; t0=t; Q c=persona(); if(!c) return; Q e=ente(c); if(!e) return; ticks++; tViva=t;
+ if(dentro) return; ULONGLONG t=GetTickCount64(); static ULONGLONG t0,tc; if(quiero[T_CINE]&&t-tc>250){ tc=t; cine(1); } if(t-t0<(vj.fase?15:100)&&ci==cf) return; t0=t; Q c=persona(); if(!c) return; Q e=ente(c); if(!e) return; ticks++; tViva=t; if(raiz&&t-tRaiz>3000) raiz=0; eU=e; cU=c; vU=vC=0; leeq(e,&vU); leeq(c,&vC);
  if(__builtin_setjmp(salta)){ nota("fallo en %llx",dondeF); if(cf<ci)cf++; return; } dentro=1; Q ee=e;
  if(fallos<8){
   static B tuvo[NT]; for(int i=0;i<NT;i++){ int q=quiero[i]!=0||((i==T_VIDA||i==T_INVIS||i==T_BVIDA)&&t<tSalvo); if(!q&&!tuvo[i]) continue; ee=e; // solo se deshace lo que pusimos nosotros
@@ -138,7 +142,7 @@ static DWORD WINAPI tubo(void*z){ for(;;){ HANDLE p=CreateNamedPipeA(TUBO,PIPE_A
 static DWORD WINAPI hilo(void*z){
  for(int i=0;i<(int)(sizeof FIRMA/sizeof*FIRMA);i++) if(memcmp((void*)FIRMA[i].a,FIRMA[i].b,8)&&!(SALTA&&*(B*)FIRMA[i].a==0xe9)){ nota("esta version del juego no es compatible (%llx): no se toca nada",FIRMA[i].a); return 0; }
  InitializeCriticalSection(&cs); AddVectoredExceptionHandler(1,veh);
- rP=pon(0x142351888,mP); rA=pon(VT+8*15,mA); oPausa=pon(VT_PAUSA+56,hPausa); CreateThread(0,0,hiloMapa,0,0,0);
+ rP=pon(0x142351888,mP); rA=pon(VT+8*15,mA); oPausa=pon(VT_PAUSA+56,hPausa); oRaiz=pon(VT_RAIZ,hRaiz); CreateThread(0,0,hiloMapa,0,0,0);
  oIr=*(void**)0x142351b50ull; oNext=pon(0x142351b28ull,hNext); menuPrepara(); nota("listo"); CreateThread(0,0,tubo,0,0,0); CreateThread(0,0,teclas,0,0,0); CreateThread(0,0,menuHilo,0,0,0);
  for(;;){ if(!persona()) busca(); Sleep(persona()?2000:4000); } }
 BOOL WINAPI DllMain(HINSTANCE h,DWORD r,void*z){ if(r==DLL_PROCESS_ATTACH){ yo=h; GetModuleFileNameA(h,dir,sizeof dir); char*b=strrchr(dir,'\\'); if(b)b[1]=0; char e[MAX_PATH]; GetModuleFileNameA(0,e,sizeof e); b=strrchr(e,'\\'); if(b&&!_stricmp(b+1,"ACC.exe")&&GetModuleHandleA(0)==(HMODULE)0x140000000ull) CreateThread(0,0,hilo,0,0,0); DisableThreadLibraryCalls(h); } return TRUE; }

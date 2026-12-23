@@ -65,13 +65,18 @@ static void cuidaCap(Q c) { static ULONGLONG tl, tq, tp, tc, te, ts; static V4 u
   q = capucha != 1 ? capucha == 2 : esc ? quiero[T_CCIN] : ((Q (*)(Q))0x141e57b80)(objeto) ? quiero[T_CTIM] : (quiero[T_CPEL] && tp && t - tp < 6000) || (quiero[T_CCOR] && ts && t - ts < 3500) || (quiero[T_CESC] && te && t - te < 2500); q = q != 0;
   if (q != antesQ) { antesQ = q; tManda = 0; } if (tManda) return; if (puesta(h) != q) { ponCap(h, q, esc); tl = t + (esc ? 200 : 900); } }
 
-static int escondido(Q c) { (void)c; return 0; }
+static int escondido(Q c) { unsigned v[16]; return estados(c, v) && v[0] >> 7 & 1; } /* in a bush, a haystack...: seen in game, on when going in and off when coming out */
 #ifdef LAB
 static void verEstados(Q c) { static unsigned u[16]; unsigned v[16]; char z[600] = ""; int i, l = 0; static ULONGLONG t; if (GetTickCount64() - t < 150) return; t = GetTickCount64(); if (!estados(c, v)) return; for (i = 0; i < 512; i++) if ((v[i / 32] ^ u[i / 32]) >> (i % 32) & 1 && l < 560) l += snprintf(z + l, 600 - l, "%c%d ", v[i / 32] >> (i % 32) & 1 ? '+' : '-', i); if (l) nota("st %s", z); memcpy(u, v, 64); }
 #else
 #define verEstados(c) (void)0
 #endif
 /* The pause screen reads money and materials once, when it opens: this asks it to read them again */
-static void trabaja(void); static void (*oPausa)(Q, Q, Q, Q); static volatile LONG nPausa;
-static void hPausa(Q s, Q a, Q b, Q c) { static LONG hecho; static Q de; Q g, u; int e; oPausa(s, a, b, c); nPausa++; trabaja(); /* the main loop doesn't get here while the game is paused */ if (de != s) { de = s; hecho = nMat; } if (hecho == nMat || !leeq(s + 8, &g) || !g) return; e = *(int *)(g + 0x10); if (e == 2 || e == 3) return; hecho = nMat; if (dentro) return; if (__builtin_setjmp(salta)) { nota("Pause screen: fault at %llx", dondeF); return; } dentro = 1;
-  ((void (*)(Q))0x140f8bf10)(s); u = ((Q (*)(Q))0x14053ca40)(g); { int oro = ((int (*)(Q))0x1410ea5d0)(u), renta; Q r = 0, q; if (leeq(0x140fbcfe4ull + 7 + 0x22da38dull, &q) && q) r = ((Q (*)(Q, Q))0x1401335c0)(q, ((Q (*)(void))0x141798db0)()); renta = r ? ((int (*)(Q))0x1417d9940)(r) : 0; ((void (*)(Q, Q, int, int))0x140eccbd0)(g, 0x140fbd011ull + 7 + 0x19f52c8ull, oro, renta); } dentro = 0; }
+static void trabaja(void); static void enPausa(void); static void (*oPausa)(Q, Q, Q, Q); static volatile LONG nPausa;
+/* the first page of the pause menu fills in its own bar when it opens (0x140f975c0): we keep that page to fill it in again */
+#define VT_RAIZ 0x1429af808ull
+static Q (*oRaiz)(Q, Q, Q, Q); static volatile Q raiz, vRaiz; static volatile ULONGLONG tRaiz; static LONG nRaiz;
+static Q hRaiz(Q u, Q a, Q b, Q c) { Q r = oRaiz(u, a, b, c), v = 0; leeq(u, &v); vRaiz = v; raiz = u; tRaiz = GetTickCount64(); nRaiz = nMat; return r; }
+static void barraRaiz(void) { Q v, u = raiz; if (!u || nRaiz == nMat || dentro) return; nRaiz = nMat; if (!leeq(u, &v) || v != vRaiz || !v) return; if (__builtin_setjmp(salta)) { nota("Pause menu: fault at %llx", dondeF); raiz = 0; return; } dentro = 1; ((void (*)(Q))0x140f975c0)(u); dentro = 0; nota("Pause menu brought up to date"); }
+static void hPausa(Q s, Q a, Q b, Q c) { static struct { Q s; LONG n; } P[32]; static int nPag; int i; Q g, u; int e; oPausa(s, a, b, c); if (!nPausa++) nota("Pause screen seen"); trabaja(); enPausa(); barraRaiz(); /* the main loop doesn't get here while the game is paused */ for (i = 0; i < nPag && i < 32 && P[i].s != s; i++); if (i == nPag || i == 32) { i = nPag++ % 32; if (nPag > 32) nPag = 32; P[i].s = s; P[i].n = nMat; /* several pages take turns here */ } if (P[i].n == nMat || !leeq(s + 8, &g) || !g) return; e = *(int *)(g + 0x10); if (e == 2 || e == 3) return; P[i].n = nMat; if (dentro) return; if (__builtin_setjmp(salta)) { nota("Pause screen: fault at %llx", dondeF); return; } dentro = 1;
+  ((void (*)(Q))0x140f8bf10)(s); u = ((Q (*)(Q))0x14053ca40)(g); { int oro = ((int (*)(Q))0x1410ea5d0)(u), renta; Q r = 0, q; if (leeq(0x140fbcfe4ull + 7 + 0x22da38dull, &q) && q) r = ((Q (*)(Q, Q))0x1401335c0)(q, ((Q (*)(void))0x141798db0)()); renta = r ? ((int (*)(Q))0x1417d9940)(r) : 0; ((void (*)(Q, Q, int, int))0x140eccbd0)(g, 0x140fbd011ull + 7 + 0x19f52c8ull, oro, renta); { Q z = 0; leeq(g + 0x38, &z); nota("Pause screen %d of %d: %d shown (%llx, %d, %llx)", i, nPag, oro, s, e, z); } } dentro = 0; }
