@@ -68,4 +68,4 @@ while struct.unpack_from('<I',out,o+12)[0]:
         x+=8
     o+=20
 open(sys.argv[2],'wb').write(out); print(len(cortes),'pieces,',n,'references fixed')
-import json; todo=json.load(open('obra/cosas.json')); json.dump([sitio(a-B) for a in todo],open(sys.argv[2]+'.json','w'))
+import json; todo=json.load(open('/home/claude/rdm/obra/cosas.json')); json.dump([sitio(a-B) for a in todo],open(sys.argv[2]+'.json','w'))
