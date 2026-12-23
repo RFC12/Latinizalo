@@ -1,4 +1,4 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const api = {}; for (const n of ['estado', 'poner', 'quitar', 'todo', 'nada', 'graficos', 'botones', 'jugar', 'elegir', 'idioma', 'enlace']) api[n] = (...a) => ipcRenderer.invoke(n, ...a);
+const api = {}; for (const n of ['estado', 'poner', 'quitar', 'todo', 'nada', 'graficos', 'botones', 'trainer', 'jugar', 'elegir', 'idioma', 'enlace']) api[n] = (...a) => ipcRenderer.invoke(n, ...a);
 api.foco = (f) => ipcRenderer.on('foco', () => f()); contextBridge.exposeInMainWorld('rogue', api);
