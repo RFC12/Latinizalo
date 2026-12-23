@@ -6,6 +6,7 @@ La forma fácil de instalarlo es [Latinízalo](https://github.com/RFC12/Latiniza
 | --- | --- | --- |
 | HUD y menús | `AC-Rogue-Menu-Background.asi`, `.ini` | Minimapa y mapa como carta náutica, iconos a color, vida roja, menús en rojo y negro, botones de DualSense, Xbox o PlayStation |
 | Ratón | `AC-Rogue-Menu-Pointer.asi`, `.ini` | Elige justo lo que señalas, también en 21:9 |
+| Trucos (aparte) | `AC-Rogue-Cheats.asi` | Invulnerable, munición, dinero y más, solo para un jugador. Se manejan desde Rogue Overhaul o con el teclado numérico |
 | Pantalla ancha | `AC.Rogue.PatchFix.asi`, `.ini` | 21:9 y 32:9, menús incluidos, y sin límite de FPS |
 | Texturas | `AC-Rogue-Sharp-Textures.asi`, `.ini` | Filtrado 16x y más detalle a distancia |
 

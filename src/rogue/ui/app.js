@@ -1,5 +1,5 @@
 'use strict';
-const $ = (s) => document.querySelector(s); let E = null; let ocupado = false; let idi = 'en'; let hoja = 'inicio'; let ver = 'acr-menu'; let antes = false; let vivo = false;
+const $ = (s) => document.querySelector(s); let E = null; let ocupado = false; let idi = 'en'; let hoja = 'inicio'; let ver = 'acr-menu'; let antes = false; let vivo = false; let tru = null;
 const t = (k, r = {}) => Object.entries(r).reduce((x, [a, b]) => x.replace(`{${a}}`, b), (T[k] || [k])[Math.max(0, IDIOMAS.findIndex(([x]) => x === idi))]);
 const mete = (e, a, hijos) => { for (const [k, v] of Object.entries(a)) if (k.startsWith('on')) e[k] = v; else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v); e.append(...hijos.flat().filter((x) => x != null && x !== false)); return e; };
 const h = (n, a = {}, ...hijos) => mete(document.createElement(n), a, hijos); const s = (n, a = {}, ...hijos) => mete(document.createElementNS('http://www.w3.org/2000/svg', n), a, hijos);
@@ -9,7 +9,7 @@ async function haz(f, bien) { if (ocupado) return; ocupado = true; $('#msg').tex
 const ORDEN = ['acr-menu', 'acr-pantalla', 'acr-texturas', 'acr-puntero', 'acr-intro']; const FOTO = { 'acr-menu': 'hud', 'acr-pantalla': 'ancha', 'acr-texturas': 'textura', 'acr-puntero': 'raton', 'acr-intro': 'intro' };
 const partes = () => ORDEN.map((id) => E.mods.find((x) => x.id === id)).filter(Boolean); const puesta = (x) => !['falta', 'choca'].includes(x.estado); const listo = () => partes().length > 0 && partes().every((x) => ['puesto', 'choca'].includes(x.estado));
 const bot = (k, f, c = 'bot', d) => h('button', { class: c, 'data-k': k, disabled: ocupado || !!d, onclick: f }, t(k)); const llave = (id, si, f, d) => h('button', { class: 'llave', role: 'switch', 'data-k': id, 'aria-checked': String(si), 'aria-labelledby': `n-${id}`, disabled: ocupado || !!d, onclick: f });
-const DIBUJO = { inicio: 'M3 10.5 10 4l7 6.5M5 9v8h10V9', mejoras: 'M10 3l7 4-7 4-7-4zM3 11l7 4 7-4', graficos: 'M3 4h14v9H3zM7 17h6M10 13v4', mando: 'M6 6h8a4 4 0 0 1 4 5l-.7 3a2 2 0 0 1-3.6.6L12.500 13h-5l-1.200 1.600A2 2 0 0 1 2.700 14L2 11a4 4 0 0 1 4-5zM6 8.500v2.500M4.800 9.800h2.500M13.500 9.800h.01', trainer: 'M11 2 4 11h5l-1 7 8-10h-5z', ajustes: 'M3 6h8M15 6h2M13 4v4M3 14h2M9 14h8M7 12v4' };
+const DIBUJO = { inicio: 'M3 10.5 10 4l7 6.5M5 9v8h10V9', mejoras: 'M10 3l7 4-7 4-7-4zM3 11l7 4 7-4', graficos: 'M3 4h14v9H3zM7 17h6M10 13v4', mando: 'M6 6h8a4 4 0 0 1 4 5l-.7 3a2 2 0 0 1-3.6.6L12.500 13h-5l-1.200 1.600A2 2 0 0 1 2.700 14L2 11a4 4 0 0 1 4-5zM6 8.500v2.500M4.800 9.800h2.500M13.500 9.800h.01', trucos: 'M11 2 4 11h5l-1 7 8-10h-5z', ajustes: 'M3 6h8M15 6h2M13 4v4M3 14h2M9 14h8M7 12v4' };
 
 /* Hojas */
 const HOJA = {
@@ -23,8 +23,8 @@ const HOJA = {
       dato('partes', t('d.n', { a: n, b: m.length }), listo(), !listo() && bot(roto ? 'actualizar' : 'd.poner', () => haz(() => pide('todo'), 'hecho'), 'bot', vivo)),
       dato('pantalla', `${p.ancho} × ${p.alto}, ${p.hz} Hz`, !ancha || puesta(ancha)),
       dato('grafica', p.vram ? `${p.nombre}, ${p.vram} GB` : p.nombre || '—', true),
-      g && g.soporte !== 'no' && dato('n.graficos', g.soporte !== 'si' ? t('graficos.no') : g.nivel ? t(g.nivel) : `${t('recomendado')}: ${t(E.recomendado)}`, !!g.nivel, g.soporte === 'si' && !g.nivel && bot('aplicar', () => haz(() => pide('graficos', E.recomendado), 'guardado'), 'bot', vivo)),
-      E.trainer.nombre && dato('trainer', t(E.trainer.solo ? 'trainer.si' : 'trainer.no'), true))];
+      g && g.soporte !== 'no' && dato('n.graficos', g.soporte !== 'si' ? t('graficos.no') : g.nivel ? t(g.nivel) : `${t('recomendado')}: ${t(E.recomendado)}`, !!g.nivel, g.soporte === 'si' && !g.nivel && bot('aplicar', () => haz(() => pide('graficos', E.recomendado), 'guardado'), 'bot', vivo))
+    )];
   },
   mejoras() {
     return [h('h2', {}, t('partes')), h('p', { class: 'suave' }, t(vivo ? 'cerrar' : 'partes.t')), h('ul', { class: 'filas' }, partes().map((x) => { const si = puesta(x); const mira = () => { if (ver !== x.id) { ver = x.id; antes = false; pinta(); } }; return h('li', {}, h('div', { class: `parte${ver === x.id ? ' ver' : ''}`, onmouseenter: mira, onfocusin: mira }, h('div', {}, h('b', { id: `n-${x.id}` }, t(x.id)), h('p', {}, t(`${x.id}.t`))), llave(x.id, si, () => { ver = x.id; haz(() => pide(si ? 'quitar' : 'poner', x.id), si ? 'quitado' : 'hecho'); }, x.estado === 'choca' || vivo),
@@ -40,11 +40,14 @@ const HOJA = {
     if (E.botones === null) return [h('h2', {}, t('botones')), h('p', { class: 'suave' }, t('botones.no'))];
     return [h('h2', {}, t('botones')), h('p', { class: 'suave' }, t('botones.t')), h('ul', { class: 'filas' }, [1, 2, 0].map((k) => h('li', {}, h('button', { class: 'nivel', 'data-k': `b${k}`, 'aria-pressed': String(E.botones === k), disabled: ocupado, onclick: () => haz(() => pide('botones', k), 'guardado') }, h('b', {}, t(`b${k}`))))))];
   },
-  trainer() {
-    const x = E.trainer; const ir = () => pide('enlace', 'https://www.nexusmods.com/assassinscreedrogue/mods/324').catch(() => {}); const elegir = () => haz(() => pide('trainer', 'elegir'), 'guardado');
-    if (!x.nombre) return [h('h2', {}, t('trainer')), h('p', { class: 'suave' }, t('trainer.que')), h('ol', { class: 'pasos' }, h('li', {}, h('span', {}, t('trainer.p1')), bot('trainer.pag', ir)), h('li', {}, h('span', {}, t('trainer.p2')), bot('trainer.elegir', elegir, 'bot oro')), h('li', {}, h('span', {}, t('trainer.p3'))))];
-    return [h('h2', {}, t('trainer')), h('p', { class: 'suave' }, t('trainer.que')), h('ul', { class: 'filas' }, h('li', { class: 'campo' }, h('span', {}, t('trainer.usas')), h('b', {}, x.nombre)), h('li', { class: 'parte' }, h('div', {}, h('b', { id: 'n-solo' }, t('trainer.solo')), h('p', {}, t('trainer.solo.t'))), llave('solo', x.solo, () => haz(() => pide('trainer', 'solo', !x.solo), 'guardado')))),
-      h('div', { class: 'grupo' }, bot('trainer.abrir', () => haz(() => pide('trainer', 'abrir'), 'trainer.va'), 'bot oro'), bot('trainer.quitar', () => haz(() => pide('trainer', 'quitar'), 'guardado')))];
+  trucos() {
+    const TECLA = { vida: 1, municion: 2, invisible: 3, aire: 4, barcoinvisible: 5, viento: 6, obj1: 7, curar: 8, equipo: 9 };
+    const m = E.mods.find((x) => x.id === 'acr-trucos'); const cab = (x) => [h('h2', {}, t('n.trucos')), h('p', { class: 'suave' }, x)]; if (!m) return cab(t('danado'));
+    if (!puesta(m) || m.estado !== 'puesto') return [...cab(t(vivo ? 'tr.cierra' : 'tr.t')), h('ul', { class: 'filas' }, ['vida', 'municion', 'invisible', 'obj1'].map((k) => h('li', { class: 'parte' }, h('b', {}, t(`tr.${k}`))))), h('div', { class: 'grupo' }, bot('tr.poner', () => haz(() => pide('poner', 'acr-trucos'), 'hecho'), 'bot oro', vivo || m.estado === 'choca'))];
+    const si = !!(tru && tru.partida); const manda = async (...a) => { try { tru = await pide('trucos', ...a); di(t('tr.ok')); } catch (e) { di(T[e.message] ? t(e.message) : t('ERROR', { x: e.message }), true); } pinta(); };
+    const uno = (k) => h('li', { class: 'parte' }, h('b', { id: `n-${k}` }, t(`tr.${k}`)), h('kbd', {}, TECLA[k]), llave(k, si && tru[k] === 1, () => manda('pon', k, tru[k] === 1 ? 0 : 1), !si)); const ya = (k, n) => h('button', { class: 'bot', 'data-k': `tr-${k}`, disabled: !si, onclick: () => manda('haz', k, n) }, k.startsWith('obj') ? `${t(`tr.${k}`)} +${n.toLocaleString(idi)}` : t(`tr.${k}`), TECLA[k] && h('kbd', {}, TECLA[k]));
+    return [...cab(si ? '' : t('tr.abre')).filter((x) => x.textContent), si && h('p', { class: 'enlazado' }, t('tr.vivo')), h('p', { class: 'suave' }, t('tr.teclas')), h('ul', { class: 'filas junto' }, ['vida', 'municion', 'invisible', 'aire', 'barcoinvisible', 'viento'].map(uno)), h('h3', {}, t('tr.dar')), si && h('p', { class: 'tengo' }, ['obj1', 'obj50', 'obj51', 'obj52', 'obj53', 'obj54'].filter((k) => Number.isInteger(tru[`n${k.slice(3)}`])).map((k) => h('span', {}, `${t(`tr.${k}`)} `, h('b', {}, tru[`n${k.slice(3)}`].toLocaleString(idi))))), h('div', { class: 'grupo' }, ya('obj1', 10000), ['obj50', 'obj51', 'obj52', 'obj53', 'obj54'].map((k) => ya(k, 500))), h('h3', {}, t('tr.haz')), h('div', { class: 'grupo' }, ['curar', 'equipo', 'calma', 'busca'].map((k) => ya(k, 1))),
+      !vivo && bot('tr.quitar', () => haz(() => pide('quitar', 'acr-trucos'), 'quitado'), 'lisa')];
   },
   ajustes() {
     const p = E.pc; const c = (k, v, b) => h('li', { class: 'campo' }, h('span', {}, t(k)), v && h('b', {}, v), b);
@@ -63,10 +66,10 @@ let cara = null; function escena() {
 }
 function pinta() {
   const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null; document.documentElement.lang = idi; document.body.classList.toggle('ocupado', ocupado); const sube = $('#hoja').scrollTop;
-  const pend = E.juego && !listo(); $('#menu').replaceChildren(...['inicio', 'mejoras', 'graficos', 'mando', 'trainer', 'ajustes'].filter((k) => E.juego || ['inicio', 'ajustes'].includes(k)).map((k) => h('button', { 'data-k': `h-${k}`, 'aria-current': hoja === k ? 'page' : null, onclick: () => { hoja = k; antes = false; $('#hoja').scrollTop = 0; pinta(); } }, s('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }, s('path', { d: DIBUJO[k] })), h('span', {}, t(`n.${k}`)), k === 'mejoras' && pend && h('i'))));
+  const pend = E.juego && !listo(); $('#menu').replaceChildren(...['inicio', 'mejoras', 'graficos', 'mando', 'trucos', 'ajustes'].filter((k) => E.juego || ['inicio', 'ajustes'].includes(k)).map((k) => h('button', { 'data-k': `h-${k}`, 'aria-current': hoja === k ? 'page' : null, onclick: () => { hoja = k; antes = false; $('#hoja').scrollTop = 0; pinta(); } }, s('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }, s('path', { d: DIBUJO[k] })), h('span', {}, t(`n.${k}`)), k === 'mejoras' && pend && h('i'))));
   $('#jugar').replaceChildren(...(!E.juego ? [] : vivo ? [h('button', { class: 'gran', disabled: true }, t('jugando')), h('p', {}, t('jugando.t'))] : pend ? [bot('instalar', () => haz(() => pide('todo'), 'hecho'), 'gran'), h('p', {}, t('instalar.t')), partes().some(puesta) ? bot('jugar', () => haz(() => pide('jugar'), 'abriendo')) : ''] : [bot('jugar', () => haz(() => pide('jugar'), 'abriendo'), 'gran')]));
   $('#hoja').replaceChildren(...HOJA[hoja]().filter(Boolean)); $('#hoja').scrollTop = sube; escena(); if (foco) { const b = [...document.querySelectorAll('[data-k]')].find((x) => x.dataset.k === foco); if (b) b.focus({ preventScroll: true }); }
 }
-const mira = async () => { if (document.hidden || ocupado) return; try { const v = await pide('vivo'); if (v !== vivo) { vivo = v; E = await pide('estado'); pinta(); } } catch (_) { /* luego */ } }; setInterval(mira, 4000);
+const mira = async () => { if (document.hidden || ocupado) return; try { const v = await pide('vivo'); const x = v ? await pide('trucos') : null; const cam = JSON.stringify(x) !== JSON.stringify(tru); tru = x; if (v === vivo && cam && hoja === 'trucos') pinta(); if (v !== vivo) { vivo = v; E = await pide('estado'); pinta(); } } catch (_) { /* luego */ } }; setInterval(mira, 2500);
 let ult = Date.now(); rogue.foco(async () => { if (ocupado || Date.now() - ult < 5000) return; ult = Date.now(); try { E = await pide('estado'); pinta(); } catch (_) { /* luego */ } });
 (async () => { [E, vivo] = await Promise.all([pide('estado'), pide('vivo')]); idi = IDIOMAS.some(([k]) => k === E.idioma) ? E.idioma : 'en'; pinta(); })().catch((e) => { document.body.textContent = e.message; });
