@@ -30,6 +30,14 @@ async function estado() {
 /** Trainer de otro autor (hex, Nexus 324): no se incluye ni se toca. Solo se recuerda donde lo guardaste y se abre cuando el juego ya esta en marcha. */
 const enMarcha = () => new Promise((ok) => { if (process.platform !== 'win32') { ok(!!process.env.ROGUE_EN_MARCHA); return; } execFile('tasklist', ['/FI', 'IMAGENAME eq ACC.exe', '/NH', '/FO', 'CSV'], { windowsHide: true }, (e, o) => ok(!e && /ACC\.exe/i.test(o))); });
 const trainer = () => (O.trainer && fs.existsSync(O.trainer) ? O.trainer : null); const abreTrainer = async () => { const e = process.env.ROGUE_ABRIR ? fs.writeFileSync(process.env.ROGUE_ABRIR, trainer()) : await shell.openPath(trainer()); if (e) throw err('ABRIR'); };
+/** El .zip tal como se baja de Nexus: se saca a la carpeta de datos, sin tocar nada de dentro. */
+async function sacaTrainer(zip) {
+  const d = datos('trainer'); const n = `${d}.nuevo`; fs.rmSync(n, { recursive: true, force: true }); fs.mkdirSync(n, { recursive: true });
+  const [c, a] = process.platform === 'win32' ? [path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', zip, '-C', n]] : ['unzip', ['-qo', zip, '-d', n]];
+  const bien = await new Promise((ok) => execFile(c, a, { windowsHide: true }, (e) => ok(!e))); const e = bien ? fs.readdirSync(n, { recursive: true }).map(String).filter((x) => /\.exe$/i.test(x)) : [];
+  if (e.length !== 1 || /^ACC\.exe$/i.test(path.basename(e[0]))) { fs.rmSync(n, { recursive: true, force: true }); throw err('NO_TRAINER'); }
+  try { fs.rmSync(d, { recursive: true, force: true }); fs.renameSync(n, d); } catch (_) { throw err('ABIERTO'); } return path.join(d, e[0]);
+}
 let espera = null; function acompana() { clearInterval(espera); if (!trainer() || !O.trainerSolo) return; const fin = Date.now() + 5 * 60000; espera = setInterval(async () => { if (Date.now() > fin) { clearInterval(espera); return; } if (await enMarcha()) { clearInterval(espera); setTimeout(() => abreTrainer().catch(() => {}), process.env.ROGUE_ABRIR ? 0 : 8000); } }, 2500); }
 const H = {
   estado,
@@ -46,9 +54,9 @@ const H = {
     const j = await hay(); acompana(); if (j.tienda === 'Steam') { const r = await steam.raiz(); const c = spawn(path.join(r, 'steam.exe'), ['-applaunch', String(APPID)], { detached: true, stdio: 'ignore' }); c.on('error', () => {}); c.unref(); return true; }
     if (j.url && /^(com\.epicgames\.launcher|uplay):\/\//.test(j.url)) { await shell.openExternal(j.url); return true; } const e = await shell.openPath(j.exe); if (e) throw err('ABRIR'); return true;
   },
-  async elegir() { const r = await dialog.showOpenDialog(win, { title: 'ACC.exe', properties: ['openFile'], filters: [{ name: 'ACC.exe', extensions: process.platform === 'win32' ? ['exe'] : ['*'] }] }); if (r.canceled) return estado(); const d = path.dirname(r.filePaths[0]); if (!bueno(d)) throw err('OTRA_CARPETA'); O.carpeta = d; guarda(); return estado(); },
+  async elegir() { const r = await dialog.showOpenDialog(win, { title: 'ACC.exe', properties: ['openFile'], filters: [{ name: 'ACC.exe', extensions: process.platform === 'win32' ? ['zip', 'exe'] : ['*'] }] }); if (r.canceled) return estado(); const d = path.dirname(r.filePaths[0]); if (!bueno(d)) throw err('OTRA_CARPETA'); O.carpeta = d; guarda(); return estado(); },
   async trainer(que, v) {
-    if (que === 'elegir') { const x = await dialog.showOpenDialog(win, { title: 'Trainer (.exe)', properties: ['openFile'], filters: [{ name: 'Trainer', extensions: process.platform === 'win32' ? ['exe'] : ['*'] }] }); if (x.canceled) return estado(); const f = x.filePaths[0]; if (/^ACC\.exe$/i.test(path.basename(f))) throw err('NO_TRAINER'); O.trainer = f; } else if (que === 'quitar') O.trainer = null; else if (que === 'solo') O.trainerSolo = v === true; else if (que === 'abrir') { if (!trainer()) throw err('NO_TRAINER'); await abreTrainer(); } else throw err('?');
+    if (que === 'elegir') { const x = await dialog.showOpenDialog(win, { title: 'Trainer (.zip, .exe)', properties: ['openFile'], filters: [{ name: 'Trainer', extensions: process.platform === 'win32' ? ['exe'] : ['*'] }] }); if (x.canceled) return estado(); let f = x.filePaths[0]; if (/\.zip$/i.test(f)) f = await sacaTrainer(f); if (/^ACC\.exe$/i.test(path.basename(f))) throw err('NO_TRAINER'); O.trainer = f; } else if (que === 'quitar') O.trainer = null; else if (que === 'solo') O.trainerSolo = v === true; else if (que === 'abrir') { if (!trainer()) throw err('NO_TRAINER'); await abreTrainer(); } else throw err('?');
     guarda(); return estado();
   },
   async idioma(k) { if (k !== 'auto' && !TENGO.includes(k)) throw err('?'); O.idioma = k === 'auto' ? null : k; guarda(); return estado(); },
