@@ -10,6 +10,8 @@ let win; const datos = (...x) => path.join(app.getPath('userData'), ...x); const
 const cat = (() => { const c = mods.validar(lee(path.join(P, 'parches', 'mods.json'))); return { ...c, mods: c.mods.filter((m) => m.id.startsWith('acr-')) }; })(); const tabla = optimo.validar(lee(path.join(P, 'parches', 'ajustes.json')));
 let O = { idioma: null, carpeta: null }; const abre = () => { try { O = { ...O, ...lee(datos('opciones.json')) }; } catch (_) { /* primera vez */ } }; const guarda = () => { fs.mkdirSync(datos(), { recursive: true }); fs.writeFileSync(datos('opciones.json'), JSON.stringify(O)); };
 
+/** El primer idioma de Windows que tengamos; si no hay ninguno, ingles. */
+const TENGO = ['en', 'es', 'pt', 'fr', 'it', 'de', 'pl', 'ru', 'zh']; const deWindows = () => (process.env.ROGUE_IDIOMAS ? process.env.ROGUE_IDIOMAS.split(',') : app.getPreferredSystemLanguages()).map((x) => x.slice(0, 2).toLowerCase()).find((x) => TENGO.includes(x)) || 'en';
 const bueno = (d) => !!d && fs.existsSync(path.join(d, 'ACC.exe')) && fs.existsSync(path.join(d, 'DataPC_NorthAtlantic.forge'));
 async function juego() {
   if (bueno(O.carpeta)) return { dir: O.carpeta, exe: path.join(O.carpeta, 'ACC.exe'), tienda: null }; const { juegos } = await steam.juegos(); const s = juegos.find((j) => j.appid === APPID && bueno(j.dir)); if (s) return { dir: s.dir, tienda: 'Steam' };
@@ -21,7 +23,7 @@ const docs = () => process.env.LATINIZALO_LOCAL || app.getPath('documents'); con
 /** Botones en pantalla: se cambian en el ini del HUD, que el juego relee en marcha. */
 const ini = (j) => path.join(j.dir, 'plugins', 'AC-Rogue-Menu-Background.ini'); const RE = /^(Buttons[ \t]*=[ \t]*)(\d)/m;
 async function estado() {
-  const j = await juego(); const r = { idioma: O.idioma || app.getLocale().slice(0, 2), version: app.getVersion(), pc: await elPc(), juego: j && { dir: j.dir, tienda: j.tienda, elegida: !!O.carpeta }, mods: [], graficos: null, botones: null }; if (!j) return r;
+  const j = await juego(); const r = { idioma: O.idioma || deWindows(), auto: !O.idioma, version: app.getVersion(), pc: await elPc(), juego: j && { dir: j.dir, tienda: j.tienda, elegida: !!O.carpeta }, mods: [], graficos: null, botones: null }; if (!j) return r;
   r.mods = (await mods.estado(cat, j.dir, docs(), r.pc)).map(({ id, estado: e, otro, sinAjustes }) => ({ id, estado: e, otro, sinAjustes })); const g = await optimo.estado(...await opt(j)).catch(() => null); if (g) r.graficos = { soporte: g.soporte, nivel: g.nivel, libre: g.libre };
   try { r.botones = Number(RE.exec(fs.readFileSync(ini(j), 'latin1'))[2]); } catch (_) { /* sin el HUD */ } return r;
 }
@@ -41,7 +43,7 @@ const H = {
     if (j.url && /^(com\.epicgames\.launcher|uplay):\/\//.test(j.url)) { await shell.openExternal(j.url); return true; } const e = await shell.openPath(j.exe); if (e) throw err('ABRIR'); return true;
   },
   async elegir() { const r = await dialog.showOpenDialog(win, { title: 'ACC.exe', properties: ['openFile'], filters: [{ name: 'ACC.exe', extensions: process.platform === 'win32' ? ['exe'] : ['*'] }] }); if (r.canceled) return estado(); const d = path.dirname(r.filePaths[0]); if (!bueno(d)) throw err('OTRA_CARPETA'); O.carpeta = d; guarda(); return estado(); },
-  async idioma(k) { if (!/^(en|es|pt|fr|it)$/.test(k)) throw err('?'); O.idioma = k; guarda(); return true; },
+  async idioma(k) { if (k !== 'auto' && !TENGO.includes(k)) throw err('?'); O.idioma = k === 'auto' ? null : k; guarda(); return estado(); },
   async enlace(u) { if (/^https:\/\/(github\.com\/RFC12\/Latinizalo|www\.nexusmods\.com\/assassinscreedrogue\/mods\/502)/.test(u)) await shell.openExternal(u); },
 };
 app.whenReady().then(() => {

@@ -30,7 +30,11 @@
     "es-419",
     "pt-BR",
     "fr",
-    "it"
+    "it",
+    "de",
+    "pl",
+    "ru",
+    "zh-CN"
   ],
   "directories": {
     "output": "dist-rogue",
@@ -47,7 +51,19 @@
     "allowToChangeInstallationDirectory": true,
     "artifactName": "Rogue-Overhaul-Setup-${version}.${ext}",
     "shortcutName": "Rogue Overhaul",
-    "differentialPackage": false
+    "differentialPackage": false,
+    "multiLanguageInstaller": true,
+    "installerLanguages": [
+      "en_US",
+      "es_ES",
+      "pt_BR",
+      "fr_FR",
+      "it_IT",
+      "de_DE",
+      "pl_PL",
+      "ru_RU",
+      "zh_CN"
+    ]
   },
   "publish": null
 }
