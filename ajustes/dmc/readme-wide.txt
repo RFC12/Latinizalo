@@ -1,20 +1,24 @@
-DmC Ultrawide Movies and Menus 1.0
+DmC Ultrawide Fix 1.1
 
-On 21:9 and 32:9 monitors DmC keeps its movies and menus in 16:9 with black bars.
-This plugin makes them fill the screen. Subtitles are not cropped and the HUD is
-left alone. On 16:9 nothing changes.
+The game, its movies and its menus fill your screen. It reads the resolution of your
+main monitor by itself and runs in a borderless window, which looks like fullscreen.
+No game file is included or modified.
 
-It only patches memory. No game file is included or modified.
+INSTALL
+1. Close the game.
+2. Copy the Binaries folder into the "DmC Devil May Cry" folder.
+   Steam: right click DmC > Manage > Browse local files.
+3. Play. If the game doesn't start, set Options > Video > Windowed and try again.
 
-REQUIREMENTS
-- Ultimate ASI Loader, 32-bit, as dinput8.dll in Binaries\Win32.
-- Any Aspect Ratio by TLin-Y for the gameplay itself.
+COMING FROM 1.0? Delete DMC-DevilMayCry_ARFix.asi and .ini from Binaries\Win32.
+They are no longer needed.
 
-INSTALL: copy the .asi and .ini to Binaries\Win32.
-UNINSTALL: delete both files.
+UNINSTALL: delete dinput8.dll and DmC-Ultrawide-Movies-Menus.asi / .ini
+from Binaries\Win32.
 
 NOTES
 - Movies are 16:9: filling 21:9 crops 12.5% at the top and at the bottom.
-- Menus are stretched horizontally.
-- Both can be turned off in the .ini.
-MIT License.
+- Menus are stretched sideways. The HUD keeps its shape.
+- Resolution, movies and menus have their own options in the .ini.
+- If something fails, share DmC-Ultrawide-Movies-Menus.log.
+MIT License. Credits in licenses.

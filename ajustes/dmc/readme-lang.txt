@@ -1,8 +1,8 @@
 DmC Steam Language Fix 1.0
 
-The current Steam version of DmC only understands English: pick Spanish, French,
-German or Italian in Steam and the game starts in Japanese. This plugin makes the
-game use the language you chose: text, voices and movie audio.
+On some copies of DmC, choosing Spanish, French, German or Italian in Steam starts
+the game in Japanese. This plugin makes the game use the language you chose: text,
+voices and movie audio.
 
 It uses the files the game already has. No game file is included or modified.
 

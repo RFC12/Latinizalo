@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <wchar.h>
 #include <string.h>
+#include <stdlib.h>
 
 static wchar_t dir[MAX_PATH];
 static FILE *logf_;
@@ -89,12 +90,87 @@ static void menus(void) {
 }
 
 
+/* ---- Resolución panorámica (sin ventana visible) ----
+   Puntos del juego descubiertos por TLin-Y (SteamAnyAspectRatioMods, MIT). Código escrito de nuevo en C.
+   Width/Height = 0 usan la resolución del monitor. */
+static int W, H; static volatile LONG curW, curH, full;
+typedef struct { DWORD edi, esi, ebp, esp, ebx, edx, ecx, eax, flags; } Regs; /* pushfd + pushad */
+static void __cdecl onStart(Regs *r) {
+  say("Display: start %dx%d fullscreen %d -> %dx%d windowed", (int)r->edi, (int)r->esi, (int)r->ebp, W, H);
+  r->edi = W; r->esi = H; curW = W; curH = H;
+}
+static void __cdecl onResize(Regs *r) {
+  int *a = (int *)((BYTE *)(r + 1) + 0x34);
+  if (a[0] != W || a[1] != H || (a[3] & 1)) say("Display: %dx%d fullscreen %d -> %dx%d windowed", a[0], a[1], a[3] & 1, W, H);
+  a[0] = W; a[1] = H; a[3] &= ~1; curW = W; curH = H;
+}
+static BYTE *find(const char *what, const char *pat) {
+  BYTE *base = (BYTE *)GetModuleHandleW(NULL), *hit = NULL; short b[64]; int n = 0, c = 0, i;
+  IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
+  IMAGE_SECTION_HEADER *s = IMAGE_FIRST_SECTION(nt);
+  for (; *pat; ) { if (*pat == ' ') { pat++; continue; } if (*pat == '?') { b[n++] = -1; pat += 2; } else { b[n++] = (short)strtol(pat, (char **)&pat, 16); } }
+  for (i = 0; i < nt->FileHeader.NumberOfSections; i++, s++) {
+    BYTE *p = base + s->VirtualAddress, *e = p + s->Misc.VirtualSize - n;
+    if (!(s->Characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
+    for (; p < e; p++) { int k = 0; if (*p != b[0]) continue; while (k < n && (b[k] < 0 || p[k] == b[k])) k++; if (k == n) { hit = p; c++; } }
+  }
+  if (c != 1) { say("Display: %s found %d times", what, c); return NULL; }
+  return hit;
+}
+/* Desvía 8 bytes enteros de instrucciones que no dependen de su posición. */
+static int detour(BYTE *p, void (__cdecl *fn)(Regs *), int zeroEbp, BYTE *m) {
+  DWORD o; int n = 0;
+  m[n++] = 0x9C; m[n++] = 0x60; m[n++] = 0x54;                       /* pushfd, pushad, push esp */
+  m[n++] = 0xE8; *(DWORD *)(m + n) = (DWORD)fn - (DWORD)(m + n + 4); n += 4;
+  m[n++] = 0x83; m[n++] = 0xC4; m[n++] = 4; m[n++] = 0x61; m[n++] = 0x9D; /* add esp,4, popad, popfd */
+  if (zeroEbp) { m[n++] = 0xBD; *(DWORD *)(m + n) = 0; n += 4; }     /* mov ebp,0: modo ventana */
+  memcpy(m + n, p, 8); n += 8;
+  m[n++] = 0xE9; *(DWORD *)(m + n) = (DWORD)(p + 8) - (DWORD)(m + n + 4);
+  if (!VirtualProtect(p, 8, PAGE_EXECUTE_READWRITE, &o)) return 0;
+  p[0] = 0xE9; *(DWORD *)(p + 1) = (DWORD)m - (DWORD)(p + 5); p[5] = p[6] = p[7] = 0x90;
+  VirtualProtect(p, 8, o, &o); FlushInstructionCache(GetCurrentProcess(), p, 8); return 1;
+}
+static BOOL CALLBACK pick(HWND w, LPARAM out) {
+  DWORD pid = 0; RECT c; GetWindowThreadProcessId(w, &pid);
+  if (pid == GetCurrentProcessId() && IsWindowVisible(w) && !GetWindow(w, GW_OWNER) && !IsIconic(w) && GetClientRect(w, &c) && c.right >= 320 && c.bottom >= 200) { *(HWND *)out = w; return FALSE; }
+  return TRUE;
+}
+static DWORD WINAPI frame(LPVOID u) {
+  (void)u;
+  for (;; Sleep(250)) {
+    HWND w = NULL; LONG st, want; MONITORINFO m; RECT r; int x, y;
+    if (!curW) continue;
+    EnumWindows(pick, (LPARAM)&w); if (!w) continue;
+    m.cbSize = sizeof m; if (!GetMonitorInfoW(MonitorFromWindow(w, MONITOR_DEFAULTTONEAREST), &m)) continue;
+    st = GetWindowLongW(w, GWL_STYLE); want = (st & ~(WS_OVERLAPPEDWINDOW | WS_MAXIMIZE)) | WS_POPUP;
+    x = m.rcMonitor.left + (m.rcMonitor.right - m.rcMonitor.left - W) / 2; y = m.rcMonitor.top + (m.rcMonitor.bottom - m.rcMonitor.top - H) / 2;
+    GetWindowRect(w, &r);
+    if (st == want && r.left == x && r.top == y && r.right - x == W && r.bottom - y == H) continue;
+    SetWindowLongW(w, GWL_STYLE, want); SetWindowPos(w, NULL, x, y, W, H, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    say("Display: borderless %dx%d", W, H);
+  }
+  return 0;
+}
+static void display(int w, int h) {
+  BYTE *a, *b, *m; HANDLE t;
+  SetProcessDPIAware();
+  W = w >= 640 && h >= 480 ? w : GetSystemMetrics(SM_CXSCREEN); H = w >= 640 && h >= 480 ? h : GetSystemMetrics(SM_CYSCREEN);
+  a = find("start", "8B 8A D8 04 00 00 8B 11 8B 92 40 01 00 00 55 8B AC 24 ?? ?? ?? ?? 55 56 57 50");
+  b = find("resize", "8B 44 24 34 8B 4C 24 38 8B 54 24 3C 89 46 50 8B 46 60 33 44 24 40 33 DB 83 E0 01");
+  if (!a || !b) { say("Display: unknown game version or another widescreen fix is active, nothing changed"); return; }
+  m = VirtualAlloc(NULL, 128, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE); if (!m) return;
+  detour(a + 14, onStart, 1, m); detour(b, onResize, 0, m + 64); { DWORD o; VirtualProtect(m, 128, PAGE_EXECUTE_READ, &o); }
+  say("Display: %dx%d", W, H);
+  t = CreateThread(NULL, 0, frame, NULL, 0, NULL); if (t) CloseHandle(t);
+}
+
 BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID r) {
   (void)r;
   if (why == DLL_PROCESS_ATTACH) {
     wchar_t ini[MAX_PATH], lg[MAX_PATH], x[512], *s; DisableThreadLibraryCalls(h);
     GetModuleFileNameW(h, dir, MAX_PATH); s = wcsrchr(dir, L'.'); if (s) *s = 0;
-    _snwprintf(ini, MAX_PATH, L"%ls.ini", dir); _snwprintf(lg, MAX_PATH, L"%ls.log", dir); logf_ = _wfopen(lg, L"w"); say("DmC Ultrawide Movies and Menus 1.0");
+    _snwprintf(ini, MAX_PATH, L"%ls.ini", dir); _snwprintf(lg, MAX_PATH, L"%ls.log", dir); logf_ = _wfopen(lg, L"w"); say("DmC Ultrawide Movies and Menus 1.1");
+    if (GetPrivateProfileIntW(L"Display", L"Enabled", 1, ini)) display(GetPrivateProfileIntW(L"Display", L"Width", 0, ini), GetPrivateProfileIntW(L"Display", L"Height", 0, ini));
     if (GetPrivateProfileIntW(L"Movies", L"FullWidth", 1, ini)) movies();
     GetPrivateProfileStringW(L"Menus", L"Exclude", L"hud", x, 512, ini); WideCharToMultiByte(CP_ACP, 0, x, -1, skip_, sizeof skip_, NULL, NULL); CharLowerA(skip_);
     if (GetPrivateProfileIntW(L"Menus", L"FullWidth", 1, ini)) menus();
