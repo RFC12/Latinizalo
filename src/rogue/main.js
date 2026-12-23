@@ -28,7 +28,7 @@ async function estado() {
   try { r.botones = Number(RE.exec(fs.readFileSync(ini(j), 'latin1'))[2]); } catch (_) { /* sin el HUD */ } return r;
 }
 /** Trainer de otro autor (hex, Nexus 324): no se incluye ni se toca. Solo se recuerda donde lo guardaste y se abre cuando el juego ya esta en marcha. */
-const enMarcha = () => new Promise((ok) => { if (process.platform !== 'win32') { ok(!!process.env.ROGUE_EN_MARCHA); return; } execFile('tasklist', ['/FI', 'IMAGENAME eq ACC.exe', '/NH', '/FO', 'CSV'], { windowsHide: true }, (e, o) => ok(!e && /ACC\.exe/i.test(o))); });
+const enMarcha = () => new Promise((ok) => { if (process.env.ROGUE_EN_MARCHA || process.platform !== 'win32') { ok(!!process.env.ROGUE_EN_MARCHA); return; } execFile('tasklist', ['/FI', 'IMAGENAME eq ACC.exe', '/NH', '/FO', 'CSV'], { windowsHide: true }, (e, o) => ok(!e && /ACC\.exe/i.test(o))); });
 const trainer = () => (O.trainer && fs.existsSync(O.trainer) ? O.trainer : null); const abreTrainer = async () => { const e = process.env.ROGUE_ABRIR ? fs.writeFileSync(process.env.ROGUE_ABRIR, trainer()) : await shell.openPath(trainer()); if (e) throw err('ABRIR'); };
 /** El .zip tal como se baja de Nexus: se saca a la carpeta de datos, sin tocar nada de dentro. */
 async function sacaTrainer(zip) {
