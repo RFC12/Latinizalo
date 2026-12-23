@@ -1,4 +1,4 @@
-DmC Steam Language Fix 1.0
+DmC Steam Language Fix 1.1
 
 The current Steam version of DmC only understands English: pick Spanish, French,
 German or Italian in Steam and the game starts in Japanese. This plugin makes the
@@ -14,6 +14,8 @@ INSTALL
 UNINSTALL: delete both files.
 
 NOTES
+- Keyboard and mouse keys that showed as empty boxes are fixed since 1.1. Set
+  FixPrompts = 0 in the .ini to turn it off.
 - A few lines were never translated by the developers and stay in English.
 - To force a language, set Use = ESN, FRA, DEU, ITA, JPN or INT in the .ini.
 - If something fails, share DmC-Steam-Language-Fix.log.
