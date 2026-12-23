@@ -50,7 +50,7 @@ static void movies(void) {
    Los que están en la lista de excepciones (HUD, marcadores) se quedan como estaban. */
 typedef void (__attribute__((thiscall)) *SetViewport)(BYTE *root, int *vp);
 static SetViewport origVp;
-static char skip_[512];
+static char skip_[512]; static int hud_ = 1;
 static int ok(const void *p, SIZE_T n) {
   MEMORY_BASIC_INFORMATION m;
   if ((DWORD)p < 0x10000 || !VirtualQuery(p, &m, sizeof m) || m.State != MEM_COMMIT || (m.Protect & (PAGE_NOACCESS | PAGE_GUARD))) return 0;
@@ -88,6 +88,11 @@ static void __attribute__((thiscall)) hookVp(BYTE *root, int *vp) {
   }
   /* GViewport: BufferWidth, BufferHeight, Left, Top, Width, Height */
   if (*mode == 1 && seen[i].wide && vp[5] > 0 && vp[4] * 9 > vp[5] * 16 + 90) *mode = 2;
+  /* El HUD sigue en 16:9 en el centro, y el juego aparca sus avisos justo fuera de ese cuadro: en ultrawide se quedaban
+     asomando por el borde derecho. Dibujandolo dentro de su propio cuadro, lo que queda fuera se recorta. */
+  else if (*mode == 1 && hud_ && !seen[i].wide && vp[5] > 0 && vp[4] * 9 > vp[5] * 16 + 90) {
+    int v[13]; memcpy(v, vp, sizeof v); v[4] = v[5] * 16 / 9; v[2] += (vp[4] - v[4]) / 2; origVp(root, v); return;
+  }
   origVp(root, vp);
 }
 static void menus(void) {
@@ -168,10 +173,11 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID r) {
   if (why == DLL_PROCESS_ATTACH) {
     wchar_t ini[MAX_PATH], lg[MAX_PATH], x[512], *s; DisableThreadLibraryCalls(h);
     GetModuleFileNameW(h, dir, MAX_PATH); s = wcsrchr(dir, L'.'); if (s) *s = 0;
-    _snwprintf(ini, MAX_PATH, L"%ls.ini", dir); _snwprintf(lg, MAX_PATH, L"%ls.log", dir); logf_ = _wfopen(lg, L"w"); say("DmC Ultrawide Movies and Menus 1.2");
+    _snwprintf(ini, MAX_PATH, L"%ls.ini", dir); _snwprintf(lg, MAX_PATH, L"%ls.log", dir); logf_ = _wfopen(lg, L"w"); say("DmC Ultrawide Movies and Menus 1.3");
     if (GetPrivateProfileIntW(L"Display", L"Enabled", 1, ini)) display(GetPrivateProfileIntW(L"Display", L"Width", 0, ini), GetPrivateProfileIntW(L"Display", L"Height", 0, ini));
     if (GetPrivateProfileIntW(L"Movies", L"FullWidth", 1, ini)) movies();
     GetPrivateProfileStringW(L"Menus", L"Exclude", L"hud", x, 512, ini); WideCharToMultiByte(CP_ACP, 0, x, -1, skip_, sizeof skip_, NULL, NULL); CharLowerA(skip_);
+    hud_ = GetPrivateProfileIntW(L"HUD", L"HideParkedNotices", 1, ini);
     if (GetPrivateProfileIntW(L"Menus", L"FullWidth", 1, ini)) menus();
   }
   return TRUE;
