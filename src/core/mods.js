@@ -55,6 +55,7 @@ async function poner(cat, dir, docs, p, id) {
   const bajar = [];
   for (const a of m.archivos || []) {
     const b = await lee(path.join(dir, a.r)); if (b && (a.cargador || /\.(ini|jpg)$/i.test(a.r) || sha(b) === a.h)) continue;
+    const suyo = process.env.LATINIZALO_PARTES ? await lee(path.join(process.env.LATINIZALO_PARTES, a.a)) : null; if (suyo && sha(suyo) === a.h) { bajar.push([a, suyo]); continue; } // la edicion de un solo juego trae los archivos dentro
     const r = await fetch(`${raiz()}${m.publicacion}/${a.a}`, { signal: AbortSignal.timeout(180000) }).catch(() => null); if (!r || !r.ok) throw err('No pude descargar el parche. Revisa tu conexión.', 'RED');
     const d = Buffer.from(await r.arrayBuffer()); if (sha(d) !== a.h) throw err('La descarga no coincide con la publicación. No cambié nada.', 'DAÑADO'); bajar.push([a, d]);
   }

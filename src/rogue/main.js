@@ -1,0 +1,52 @@
+'use strict';
+/* Rogue Overhaul: el mismo motor de Latinízalo en una ventana hecha solo para Assassin's Creed Rogue. Trae los archivos dentro, asi que no necesita internet. */
+const { app, BrowserWindow, ipcMain, dialog, shell, screen } = require('electron'); const path = require('node:path'); const fs = require('node:fs'); const { spawn } = require('node:child_process');
+const steam = require('../core/steam'); const tiendas = require('../core/tiendas'); const mods = require('../core/mods'); const optimo = require('../core/optimo');
+const APPID = 311560; const P = path.join(__dirname, '..', '..'); const NIVELES = ['fluidez', 'equilibrado', 'calidad', 'original'];
+if (process.env.LATINIZALO_DATOS) app.setPath('userData', process.env.LATINIZALO_DATOS);
+if (!process.env.LATINIZALO_PARTES) process.env.LATINIZALO_PARTES = app.isPackaged ? path.join(process.resourcesPath, 'partes') : path.join(P, 'partes');
+if (!app.requestSingleInstanceLock()) app.quit();
+let win; const datos = (...x) => path.join(app.getPath('userData'), ...x); const lee = (f) => JSON.parse(fs.readFileSync(f, 'utf8')); const err = (m) => Object.assign(new Error(m), { code: m });
+const cat = (() => { const c = mods.validar(lee(path.join(P, 'parches', 'mods.json'))); return { ...c, mods: c.mods.filter((m) => m.id.startsWith('acr-')) }; })(); const tabla = optimo.validar(lee(path.join(P, 'parches', 'ajustes.json')));
+let O = { idioma: null, carpeta: null }; const abre = () => { try { O = { ...O, ...lee(datos('opciones.json')) }; } catch (_) { /* primera vez */ } }; const guarda = () => { fs.mkdirSync(datos(), { recursive: true }); fs.writeFileSync(datos('opciones.json'), JSON.stringify(O)); };
+
+const bueno = (d) => !!d && fs.existsSync(path.join(d, 'ACC.exe')) && fs.existsSync(path.join(d, 'DataPC_NorthAtlantic.forge'));
+async function juego() {
+  if (bueno(O.carpeta)) return { dir: O.carpeta, exe: path.join(O.carpeta, 'ACC.exe'), tienda: null }; const { juegos } = await steam.juegos(); const s = juegos.find((j) => j.appid === APPID && bueno(j.dir)); if (s) return { dir: s.dir, tienda: 'Steam' };
+  const f = (await tiendas.todas().catch(() => [])).find((j) => bueno(j.dir)); return f ? { dir: f.dir, exe: f.exe || path.join(f.dir, 'ACC.exe'), url: f.url, tienda: f.tienda } : null;
+}
+const hay = async () => { const j = await juego(); if (!j) throw err('SIN_JUEGO'); return j; };
+let pc = null; async function elPc() { if (!pc) { const d = screen.getPrimaryDisplay(); pc = await optimo.pc({ ancho: Math.round(d.size.width * d.scaleFactor), alto: Math.round(d.size.height * d.scaleFactor), hz: Math.round(d.displayFrequency) || 60 }); } return pc; }
+const docs = () => process.env.LATINIZALO_LOCAL || app.getPath('documents'); const opt = async (j) => [j.dir, APPID, tabla, { local: process.env.LATINIZALO_LOCAL || process.env.LOCALAPPDATA || app.getPath('appData'), documentos: docs() }, await elPc(), 'rogue', datos('ajustes')];
+/** Botones en pantalla: se cambian en el ini del HUD, que el juego relee en marcha. */
+const ini = (j) => path.join(j.dir, 'plugins', 'AC-Rogue-Menu-Background.ini'); const RE = /^(Buttons[ \t]*=[ \t]*)(\d)/m;
+async function estado() {
+  const j = await juego(); const r = { idioma: O.idioma || app.getLocale().slice(0, 2), version: app.getVersion(), pc: await elPc(), juego: j && { dir: j.dir, tienda: j.tienda, elegida: !!O.carpeta }, mods: [], graficos: null, botones: null }; if (!j) return r;
+  r.mods = (await mods.estado(cat, j.dir, docs(), r.pc)).map(({ id, estado: e, otro, sinAjustes }) => ({ id, estado: e, otro, sinAjustes })); const g = await optimo.estado(...await opt(j)).catch(() => null); if (g) r.graficos = { soporte: g.soporte, nivel: g.nivel, libre: g.libre };
+  try { r.botones = Number(RE.exec(fs.readFileSync(ini(j), 'latin1'))[2]); } catch (_) { /* sin el HUD */ } return r;
+}
+const H = {
+  estado,
+  async poner(id) { const j = await hay(); await mods.poner(cat, j.dir, docs(), await elPc(), id); return estado(); },
+  async quitar(id) { const j = await hay(); await mods.quitar(cat, j.dir, docs(), id); return estado(); },
+  async todo() {
+    const j = await hay(); const p = await elPc(); for (const m of await mods.estado(cat, j.dir, docs(), p)) if (['falta', 'reparar', 'actualizar'].includes(m.estado)) await mods.poner(cat, j.dir, docs(), p, m.id);
+    const a = await opt(j); const g = await optimo.estado(...a).catch(() => null); if (g && g.propio && g.nivel === null) await optimo.aplicar(...a, 'equilibrado'); return estado();
+  },
+  async nada() { const j = await hay(); const a = await opt(j); const g = await optimo.estado(...a).catch(() => null); for (const m of await mods.estado(cat, j.dir, docs(), await elPc())) if (!['falta', 'choca'].includes(m.estado)) await mods.quitar(cat, j.dir, docs(), m.id); if (g && g.nivel) await optimo.aplicar(...a, 'original'); return estado(); },
+  async graficos(n, libre) { if (!NIVELES.includes(n)) throw err('?'); await optimo.aplicar(...await opt(await hay()), n, typeof libre === 'boolean' ? libre : undefined); return estado(); },
+  async botones(n) { if (![0, 1, 2].includes(n)) throw err('?'); const f = ini(await hay()); const t = fs.readFileSync(f, 'latin1'); fs.writeFileSync(f, t.replace(RE, `$1${n}`), 'latin1'); return estado(); },
+  async jugar() {
+    const j = await hay(); if (j.tienda === 'Steam') { const r = await steam.raiz(); spawn(path.join(r, 'steam.exe'), ['-applaunch', String(APPID)], { detached: true, stdio: 'ignore' }).unref(); return true; }
+    if (j.url && /^(com\.epicgames\.launcher|uplay):\/\//.test(j.url)) { await shell.openExternal(j.url); return true; } const e = await shell.openPath(j.exe); if (e) throw err('ABRIR'); return true;
+  },
+  async elegir() { const r = await dialog.showOpenDialog(win, { title: 'ACC.exe', properties: ['openFile'], filters: [{ name: 'ACC.exe', extensions: process.platform === 'win32' ? ['exe'] : ['*'] }] }); if (r.canceled) return estado(); const d = path.dirname(r.filePaths[0]); if (!bueno(d)) throw err('OTRA_CARPETA'); O.carpeta = d; guarda(); return estado(); },
+  async idioma(k) { if (!/^(en|es|pt|fr|it)$/.test(k)) throw err('?'); O.idioma = k; guarda(); return true; },
+  async enlace(u) { if (/^https:\/\/(github\.com\/RFC12\/Latinizalo|www\.nexusmods\.com\/assassinscreedrogue\/mods\/502)/.test(u)) await shell.openExternal(u); },
+};
+app.whenReady().then(() => {
+  abre(); for (const [n, f] of Object.entries(H)) ipcMain.handle(n, async (_e, ...a) => { try { return { ok: await f(...a) }; } catch (e) { return { error: e.code || e.message }; } });
+  win = new BrowserWindow({ width: 1080, height: 860, minWidth: 760, minHeight: 600, backgroundColor: '#140a06', autoHideMenuBar: true, title: 'Rogue Overhaul', webPreferences: { preload: path.join(__dirname, 'preload.js') } });
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', (e) => e.preventDefault()); win.loadFile(path.join(__dirname, 'ui', 'index.html')); win.on('focus', () => win.webContents.send('foco'));
+});
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } }); app.on('window-all-closed', () => app.quit());

@@ -9,6 +9,7 @@
 - **Rogue, ratón preciso:** la flecha sigue tu ratón al píxel. En 21:9 el juego detectaba los recuadros más anchos de lo que se veían; corregido.
 - **Gráficos según tu PC, ahora también en Rogue:** mira tu tarjeta gráfica, procesador, memoria y pantalla, y ajusta cada opción del juego. En automático lo hace solo y lo repasa si cambias de gráfica o de monitor. Opción «FPS sin límite» y **Como estaba** para deshacerlo.
 - **DmC Devil May Cry:** idioma de Steam sin pasar al japonés, y pantalla ancha en el juego, los vídeos y los menús.
+- **Rogue Overhaul:** una edición aparte del programa, solo para Assassin's Creed Rogue y con los archivos dentro. Es la que está en Nexus Mods.
 - La pantalla ancha se pone sola si tu monitor no es 16:9. Los parches nuevos llegan desde GitHub sin reinstalar el programa.
 
 ## 1.3.0

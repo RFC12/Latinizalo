@@ -1,0 +1,53 @@
+{
+  "extends": null,
+  "appId": "io.github.rfc12.rogue-overhaul",
+  "productName": "Rogue Overhaul",
+  "extraMetadata": {
+    "name": "rogue-overhaul",
+    "productName": "Rogue Overhaul",
+    "version": "1.1.0",
+    "main": "src/rogue/main.js",
+    "description": "HUD, menus, ultrawide and graphics for Assassin's Creed Rogue."
+  },
+  "files": [
+    "src/rogue/**/*",
+    "src/core/{mods,optimo,steam,tiendas}.js",
+    "parches/mods.json",
+    "parches/ajustes.json",
+    "package.json",
+    "LICENSE",
+    "!node_modules/**/*"
+  ],
+  "extraResources": [
+    {
+      "from": "partes",
+      "to": "partes"
+    }
+  ],
+  "electronLanguages": [
+    "en-US",
+    "es",
+    "es-419",
+    "pt-BR",
+    "fr",
+    "it"
+  ],
+  "directories": {
+    "output": "dist-rogue",
+    "buildResources": "build"
+  },
+  "win": {
+    "target": [
+      "nsis"
+    ],
+    "icon": "build/rogue.ico"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "artifactName": "Rogue-Overhaul-Setup-${version}.${ext}",
+    "shortcutName": "Rogue Overhaul",
+    "differentialPackage": false
+  },
+  "publish": null
+}
