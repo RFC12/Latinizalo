@@ -30,7 +30,7 @@ typedef int(*Mete)(Q*,int,int,B,B,B); typedef int(*Eq)(Q*,int,int); typedef int(
 #define F_METE ((Mete)0x1412fb4c0)
 #define F_CUENTA ((Cu)0x1412fbc70)
 #define F_TOPE ((Cu)0x1412fbce0)
-static const struct{Q a; B b[8]; } FIRMA[]={{0x1412f2d80,{0x40,0x57,0x48,0x83,0xec,0x20,0x48,0x8b}},{0x1412f2ea0,{0x40,0x57,0x48,0x83,0xec,0x20,0x48,0x8b}},{0x1412f3020,{0x40,0x57,0x48,0x83,0xec,0x20,0x48,0x8b}},{0x14132a000,{0x48,0x83,0xec,0x28,0xc6,0x44,0x24,0x30}},{0x14132a140,{0x48,0x83,0xec,0x28,0xc6,0x44,0x24,0x30}},{0x1412fb4c0,{0x48,0x89,0x5c,0x24,0x18,0x55,0x41,0x54}},{0x1412fbc70,{0x48,0x89,0x74,0x24,0x10,0x57,0x48,0x83}},{0x1412fbce0,{0x48,0x89,0x74,0x24,0x10,0x57,0x48,0x83}},{0x141ea75a0,{0x48,0x85,0xd2,0x74,0x55,0x53,0x48,0x83}},{0x141e57b80,{0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b}},{0x140f78760,{0x48,0x89,0x6c,0x24,0x18,0x57,0x48,0x83}},{0x140f23980,{0x48,0x89,0x6c,0x24,0x18,0x57,0x48,0x83}},{0x141501c90,{0x48,0x8b,0x81,0x28,0x1d,0x00,0x00,0x48}},{0x1400be260,{0x40,0x53,0x48,0x83,0xec,0x20,0x4c,0x8d}},{0x141002040,{0x48,0x8b,0x05,0xf9,0xe3,0xed,0x01,0xc3}},{0x141e7ee40,{0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b}},{0x141e4e760,{0x48,0x83,0xec,0x28,0x48,0x85,0xd2,0x74}},{0x141e4e7f0,{0x48,0x83,0xec,0x28,0x48,0x85,0xd2,0x74}},{0x141e4e850,{0x48,0x83,0xec,0x28,0x48,0x85,0xd2,0x74}},{0x141e9c460,{0x48,0x83,0xec,0x38,0x48,0x8b,0xc2,0x48}}};
+static const struct{Q a; B b[8]; } FIRMA[]={{0x1412f2d80,{0x40,0x57,0x48,0x83,0xec,0x20,0x48,0x8b}},{0x1412f2ea0,{0x40,0x57,0x48,0x83,0xec,0x20,0x48,0x8b}},{0x1412f3020,{0x40,0x57,0x48,0x83,0xec,0x20,0x48,0x8b}},{0x14132a000,{0x48,0x83,0xec,0x28,0xc6,0x44,0x24,0x30}},{0x14132a140,{0x48,0x83,0xec,0x28,0xc6,0x44,0x24,0x30}},{0x1412fb4c0,{0x48,0x89,0x5c,0x24,0x18,0x55,0x41,0x54}},{0x1412fbc70,{0x48,0x89,0x74,0x24,0x10,0x57,0x48,0x83}},{0x1412fbce0,{0x48,0x89,0x74,0x24,0x10,0x57,0x48,0x83}},{0x141ea75a0,{0x48,0x85,0xd2,0x74,0x55,0x53,0x48,0x83}},{0x141e57b80,{0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b}},{0x140f78760,{0x48,0x89,0x6c,0x24,0x18,0x57,0x48,0x83}},{0x140f23980,{0x48,0x89,0x6c,0x24,0x18,0x57,0x48,0x83}},{0x141501c90,{0x48,0x8b,0x81,0x28,0x1d,0x00,0x00,0x48}},{0x1400be260,{0x40,0x53,0x48,0x83,0xec,0x20,0x4c,0x8d}},{0x141002040,{0x48,0x8b,0x05,0xf9,0xe3,0xed,0x01,0xc3}},{0x141e7ee40,{0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b}},{0x141e4e760,{0x48,0x83,0xec,0x28,0x48,0x85,0xd2,0x74}},{0x141e4e7f0,{0x48,0x83,0xec,0x28,0x48,0x85,0xd2,0x74}},{0x141e4e850,{0x48,0x83,0xec,0x28,0x48,0x85,0xd2,0x74}},{0x141e9c460,{0x48,0x83,0xec,0x38,0x48,0x8b,0xc2,0x48}},{0x1403dfb50,{0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x74}},{0x1403a2dc0,{0x48,0x89,0x5c,0x24,0x08,0x57,0x48,0x83}},{0x1403b7fc0,{0x48,0x83,0xec,0x48,0x0f,0xb6,0x84,0x24}},{0x14003a9d0,{0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x74}},{0x14002e1c0,{0x0f,0x28,0x01,0x48,0x8b,0xc2,0x66,0x0f}},{0x140067750,{0x40,0x57,0x48,0x83,0xec,0x20,0x8b,0x41}},{0x140057930,{0x40,0x53,0x48,0x83,0xec,0x20,0x8b,0x41}},{0x140581380,{0x48,0x8b,0x09,0x48,0xff,0x25,0xe6,0x00}},{0x140295460,{0x40,0x53,0x48,0x83,0xec,0x60,0x48,0x8b}},{0x1400a2440,{0x48,0x8b,0x41,0x18,0x41,0xb0,0x01,0x48}},{0x141431340,{0x48,0x8b,0x05,0xf1,0xe0,0xba,0x01,0x0f}},{0x140f8bf10,{0x48,0x89,0x4c,0x24,0x08,0x53,0x55,0x56}},{0x14053ca40,{0x48,0x83,0xec,0x28,0x48,0x8b,0x05,0x3d}},{0x1410ea5d0,{0x48,0x83,0xec,0x28,0xc7,0x44,0x24,0x30}},{0x1401335c0,{0x48,0x89,0x54,0x24,0x10,0x48,0x83,0xec}},{0x141798db0,{0x48,0x8b,0x05,0xd9,0x76,0x8f,0x01,0xc3}},{0x1417d9940,{0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x6c}},{0x140eccbd0,{0x48,0x8b,0xc4,0x44,0x89,0x48,0x20,0x44}},{0x140fbd1b0,{0x48,0x89,0x5c,0x24,0x10,0x55,0x56,0x57}}};
 static volatile ULONGLONG tViva; static volatile Q objeto; static volatile LONG ticks; static DWORD tidP; static volatile LONG nP;
 
 /* proteccion: si una llamada nuestra falla, se anota y el juego sigue */
@@ -42,7 +42,7 @@ static Q persona(void){ // personaje del jugador, o 0 si no hay partida
 static Q ente(Q c){ Q a,b; return leeq(c+0x130,&a)&&a&&leeq(a+0x30,&b)?b:0; }
 
 /* ---- ordenes ---- */
-enum{ T_VIDA,T_AIRE,T_INVIS,T_BINV,T_MUNI,T_VIENTO,T_BVIDA,T_CINE,NT }; static const char*NOM[NT]={"vida","aire","invisible","barcoinvisible","municion","viento","barcovida","cinematicas"}; static volatile LONG quiero[NT];
+enum{ T_VIDA,T_AIRE,T_INVIS,T_BINV,T_MUNI,T_VIENTO,T_BVIDA,T_CINE,T_CPEL,T_CCOR,T_CESC,T_CCIN,T_CTIM,NT }; static const char*NOM[NT]={"vida","aire","invisible","barcoinvisible","municion","viento","barcovida","cinematicas","capcombate","capcorrer","capescondido","capcinematica","captimon"}; static volatile LONG quiero[NT];
 typedef struct{char q[24];int n;}Orden; static Orden cola[32]; static volatile LONG ci,cf; static CRITICAL_SECTION cs; static char ult[128]="";
 static void pide(const char*q,int n){ EnterCriticalSection(&cs); if(ci-cf<32){ Orden*o=&cola[ci%32]; snprintf(o->q,24,"%s",q); o->n=n; ci++; } LeaveCriticalSection(&cs); }
 static char tx[64]; static void man(Q f,int m){ ((Man)f)(m,objeto,0); }
@@ -58,15 +58,18 @@ static char labo[1500];
 static const B MUN[]={5,8,10,11,12,13,14,15,16,17,18,19,40,42,43,44,55,56,57,59,66,75}; // bombas, cuchillos, balas, dardos y municion y tripulacion del barco
 static const B MAT[]={1,50,51,52,53,54}; static volatile LONG hayMat[6],topeMat[6];
 static int rellena(Q e){ int t=0; for(unsigned i=0;i<sizeof MUN;i++){ int n=0,m=0; Q a=e; if(F_CUENTA(&a,MUN[i],&n)==3) continue; a=e; if(F_TOPE(&a,MUN[i],&m)==3) continue; if(m>0&&m<5000&&n<m){ a=e; F_METE(&a,m-n,MUN[i],0,0,1); t+=m-n; } } return t; }
+static ULONGLONG tM; 
+#include "viaje.h"
 static void hazlo(Orden*o,Q c,Q e){
  int r=-1; Q ee=e; if(!strcmp(o->q,"curar")){ man(0x141ea75a0,1); r=1; }
- else if(!strncmp(o->q,"obj",3)){ r=F_METE(&ee,o->n,atoi(o->q+3),1,0,1); }
+ else if(!strncmp(o->q,"obj",3)){ r=F_METE(&ee,o->n,atoi(o->q+3),1,0,1); nMat++; }
+ else if(!strcmp(o->q,"meta")){ if(hayObj){ viaja(c,pObj,0); r=1; } } else if(!strcmp(o->q,"marca")){ buscaMarca(); if(hayMarca){ viaja(c,pMarca,1); r=1; } } else if(!strcmp(o->q,"alabarco")){ if(hayBarco&&!((Q(*)(Q))0x141e57b80)(objeto)){ viaja(c,pBarco,2); r=1; } } else if(!strcmp(o->q,"vuelve")){ if(hayVuelta){ V4 z=pVuelta; viaja(c,z,0); r=1; } }
+ else if(!strcmp(o->q,"capucha")){ Q h=cap(c); if(h) { r=ponCap(h,!puesta(h),0); tManda=GetTickCount64(); } }
  else if(!strcmp(o->q,"equipo"))r=rellena(e);
  else if(!strcmp(o->q,"calma")){ man(0x141e4e760,1); r=1; }
  else if(!strcmp(o->q,"busca")){ man(0x141e4e850,1); man(0x141e4e7f0,1); r=1; }
  snprintf(ult,sizeof ult,"%s %d -> %d",o->q,o->n,r); nota("%s",ult);
 }
-static ULONGLONG tM; 
 /* ---- cutscenes: the game itself has a way of jumping to the end of a scene, with everything that happens in it ---- */
 #define CINE 0x143298ac0ull
 static int leei(Q a){ int v=0; SIZE_T r=0; ReadProcessMemory(GetCurrentProcess(),(void*)a,&v,4,&r); return v; }
@@ -78,10 +81,10 @@ static int esVideo(Video*v){ return v->w>=640&&v->total>60&&v->rate&&(double)v->
 static void WINAPI hNext(Video*v){ if(esVideo(v)){ vVid=v; vT=GetTickCount64(); if(vSalta||(quiero[T_CINE]&&v!=vHecho)){ vSalta=0; vHecho=v; nota("video skipped (%u of %u)",v->n,v->total); oIr(v,v->total,0); return; } } else if(v==vHecho&&v->n<10) vHecho=0; oNext(v); }
 static int cine(int salta){ int vi=vT&&GetTickCount64()-vT<400; if(vi&&salta) vSalta=1; Q m,l,s; int n,i,c=vi; if(!leeq(CINE,&m)||!m||!leeq(m+0x10,&l)||!l) return c; n=leei(m+0x18)>>16&0xffff; for(i=0;i<n&&i<512;i++) if(leeq(l+i*8,&s)&&s&&esCine(s)){ c++; if(salta){ *(volatile B*)(s+0x338)=1; nota("cutscene skipped (%.1f of %.1f s)",leef(s+0x234),leef(s+0x16c)); } } return c; }
 static void trabaja(void){
- if(dentro) return; ULONGLONG t=GetTickCount64(); static ULONGLONG t0,tc; if(quiero[T_CINE]&&t-tc>250){ tc=t; cine(1); } if(t-t0<100&&ci==cf) return; t0=t; Q c=persona(); if(!c) return; Q e=ente(c); if(!e) return; ticks++; tViva=t;
+ if(dentro) return; ULONGLONG t=GetTickCount64(); static ULONGLONG t0,tc; if(quiero[T_CINE]&&t-tc>250){ tc=t; cine(1); } if(t-t0<(vj.fase?15:100)&&ci==cf) return; t0=t; Q c=persona(); if(!c) return; Q e=ente(c); if(!e) return; ticks++; tViva=t;
  if(__builtin_setjmp(salta)){ nota("fallo en %llx",dondeF); if(cf<ci)cf++; return; } dentro=1; Q ee=e;
  if(fallos<8){
-  static B tuvo[NT]; for(int i=0;i<NT;i++){ int q=quiero[i]!=0; if(!q&&!tuvo[i]) continue; ee=e; // solo se deshace lo que pusimos nosotros
+  static B tuvo[NT]; for(int i=0;i<NT;i++){ int q=quiero[i]!=0||((i==T_VIDA||i==T_INVIS||i==T_BVIDA)&&t<tSalvo); if(!q&&!tuvo[i]) continue; ee=e; // solo se deshace lo que pusimos nosotros
    if(i==T_VIDA){ if((E_INV(e)!=0)!=q) F_INV(&ee,q); } else if(i==T_BVIDA) barcoVida(c,q);
    else if(i==T_AIRE){ if((E_AIRE(e)!=0)!=q) F_AIRE(&ee,q); }
    else if(i==T_INVIS) invisible(q); else if(i==T_BINV) barcoInvis(c,q); else if(i==T_VIENTO) sinViento(c,q);
@@ -89,6 +92,7 @@ static void trabaja(void){
 #ifdef LAB
   { static ULONGLONG tl; if(t-tl>700){ tl=t; int l=snprintf(labo,sizeof labo,"inv=%d aire=%d barco=%llx pos=%.1f %.1f %.1f ",E_INV(e),E_AIRE(e),barco(c),*(float*)(c+0x50),*(float*)(c+0x54),*(float*)(c+0x58)); Q z=((Q(*)(Q))0x141e7ee40)(objeto); l+=snprintf(labo+l,sizeof labo-l,"invis=%d ",z?*(B*)(z+0x48):-1); { Q a=barco(c); if(a){ Q s=((Q(*)(Q,int))0x140f23980)(a,0); l+=snprintf(labo+l,sizeof labo-l,"bvisible=%d ",s?*(B*)(s+0x7e4):-1); s=((Q(*)(Q,Q))0x1400be260)(a,((Q(*)(void))0x141002040)()); if(s) l+=snprintf(labo+l,sizeof labo-l,"viento=%d ",(*(B(***)(Q))s)[0x3b0/8](s)); } { Q t2=((Q(*)(Q))0x141e57b80)(objeto); l+=snprintf(labo+l,sizeof labo-l,"timon=%llx ",t2); if(t2)a=t2; } if(a){ Q s=((Q(*)(Q,int))0x140f78760)(a,0); if(s) l+=snprintf(labo+l,sizeof labo-l,"binv=%d ",(*(B(***)(Q))s)[0x338/8](s)); } } for(int k=1;k<81;k++){ int n=0,m=0; ee=e; if(F_CUENTA(&ee,k,&n)==3) continue; ee=e; F_TOPE(&ee,k,&m); if(n||m) l+=snprintf(labo+l,sizeof labo-l,"%d=%d/%d ",k,n,m); } } }
 #endif
+  sigue(c); cuidaCap(c); verEstados(c); if(t-tPide<1500){ static ULONGLONG tb; if(t-tb>250){ tb=t; buscaBarco(c,barco(c)); } }
   static ULONGLONG tm; while(cf<ci){ Orden o=cola[cf%32]; cf++; hazlo(&o,c,e); tm=0; }
   if(quiero[T_MUNI]&&t-tM>500){ tM=t; rellena(e); }
   if(t-tm>600){ tm=t; for(int i=0;i<6;i++){ int n=0; ee=e; F_CUENTA(&ee,MAT[i],&n); hayMat[i]=n; n=0; ee=e; if(F_TOPE(&ee,MAT[i],&n)==3) n=0; topeMat[i]=n; } }
@@ -134,7 +138,7 @@ static DWORD WINAPI tubo(void*z){ for(;;){ HANDLE p=CreateNamedPipeA(TUBO,PIPE_A
 static DWORD WINAPI hilo(void*z){
  for(int i=0;i<(int)(sizeof FIRMA/sizeof*FIRMA);i++) if(memcmp((void*)FIRMA[i].a,FIRMA[i].b,8)&&!(SALTA&&*(B*)FIRMA[i].a==0xe9)){ nota("esta version del juego no es compatible (%llx): no se toca nada",FIRMA[i].a); return 0; }
  InitializeCriticalSection(&cs); AddVectoredExceptionHandler(1,veh);
- rP=pon(0x142351888,mP); rA=pon(VT+8*15,mA);
+ rP=pon(0x142351888,mP); rA=pon(VT+8*15,mA); oPausa=pon(VT_PAUSA+56,hPausa); CreateThread(0,0,hiloMapa,0,0,0);
  oIr=*(void**)0x142351b50ull; oNext=pon(0x142351b28ull,hNext); menuPrepara(); nota("listo"); CreateThread(0,0,tubo,0,0,0); CreateThread(0,0,teclas,0,0,0); CreateThread(0,0,menuHilo,0,0,0);
  for(;;){ if(!persona()) busca(); Sleep(persona()?2000:4000); } }
 BOOL WINAPI DllMain(HINSTANCE h,DWORD r,void*z){ if(r==DLL_PROCESS_ATTACH){ yo=h; GetModuleFileNameA(h,dir,sizeof dir); char*b=strrchr(dir,'\\'); if(b)b[1]=0; char e[MAX_PATH]; GetModuleFileNameA(0,e,sizeof e); b=strrchr(e,'\\'); if(b&&!_stricmp(b+1,"ACC.exe")&&GetModuleHandleA(0)==(HMODULE)0x140000000ull) CreateThread(0,0,hilo,0,0,0); DisableThreadLibraryCalls(h); } return TRUE; }
