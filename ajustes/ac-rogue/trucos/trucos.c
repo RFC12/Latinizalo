@@ -102,14 +102,14 @@ static const struct{int t;signed char k;const char*o;int n;B x;}TEC[]={{VK_NUMPA
 static DWORD WINAPI teclas(void*z){ (void)z; static const WORD LG[]={LANG_ENGLISH,LANG_SPANISH,LANG_PORTUGUESE,LANG_FRENCH,LANG_ITALIAN,LANG_GERMAN,LANG_POLISH,LANG_RUSSIAN,LANG_CHINESE}; for(int i=0;i<9;i++) if(PRIMARYLANGID(GetUserDefaultUILanguage())==LG[i]) idi=i;
  WNDCLASSW c={0}; c.lpfnWndProc=pinta; c.hInstance=yo; c.lpszClassName=L"RogueOverhaulAviso"; RegisterClassW(&c); av=CreateWindowExW(WS_EX_TOPMOST|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW|WS_EX_TRANSPARENT|WS_EX_LAYERED,c.lpszClassName,L"",WS_POPUP,0,0,10,10,0,0,yo,0); SetLayeredWindowAttributes(av,0,235,LWA_ALPHA); B antes[16]={0};
  for(;;){ MSG m; while(PeekMessageW(&m,0,0,0,PM_REMOVE)) DispatchMessageW(&m); if(hasta&&GetTickCount64()>hasta){ hasta=0; ShowWindow(av,SW_HIDE); }
-  if(!juego||!IsWindow(juego)){ juego=0; EnumWindows(mia,0); } if(juego&&GetForegroundWindow()==juego) for(unsigned i=0;i<sizeof TEC/sizeof*TEC;i++){ B y=(GetAsyncKeyState(TEC[i].t)&0x8000)!=0; if(y&&!antes[i]){ wchar_t x[128]; if(!persona()) avisa(SN[2][idi]); else if(TEC[i].k>=0){ int n=!quiero[(int)TEC[i].k]; quiero[(int)TEC[i].k]=n; _snwprintf(x,127,L"%ls: %ls",TXT[TEC[i].x][idi],SN[!n][idi]); avisa(x); } else { pide(TEC[i].o,TEC[i].n); if(TEC[i].x==6) _snwprintf(x,127,L"%ls +%d",TXT[6][idi],TEC[i].n); else _snwprintf(x,127,L"%ls",TXT[TEC[i].x][idi]); avisa(x); } } antes[i]=y; }
+  if(!juego||!IsWindow(juego)){ juego=0; EnumWindows(mia,0); } if(juego&&GetForegroundWindow()==juego) for(unsigned i=0;i<sizeof TEC/sizeof*TEC;i++){ B y=(GetAsyncKeyState(TEC[i].t)&0x8000)!=0; if(y&&!antes[i]){ wchar_t x[128]; if(TEC[i].k>=0){ int n=!quiero[(int)TEC[i].k]; quiero[(int)TEC[i].k]=n; _snwprintf(x,127,L"%ls: %ls",TXT[TEC[i].x][idi],SN[!n][idi]); avisa(x); } else { pide(TEC[i].o,TEC[i].n); if(TEC[i].x==6) _snwprintf(x,127,L"%ls +%d",TXT[6][idi],TEC[i].n); else _snwprintf(x,127,L"%ls",TXT[TEC[i].x][idi]); avisa(x); } } antes[i]=y; }
   Sleep(25); } return 0; }
 
 /* ---- conversacion con el launcher ---- */
 static int di(char*s,int z,char*o){ char q[24]="",v[24]=""; int n=0; int k=sscanf(o,"%23s %23s %d",q,v,&n);
  if(k>=3&&!strcmp(q,"pon")){ for(int i=0;i<NT;i++) if(!strcmp(v,NOM[i])){ quiero[i]=n; } }
  else if(k>=2&&!strcmp(q,"haz")) pide(v,n);
- Q c=persona(); int l=snprintf(s,z,"{\"v\":1,\"partida\":%s,\"ultimo\":\"%s\",\"fallos\":%ld,\"ticks\":%ld",c?"true":"false",ult,fallos,ticks); for(int i=0;i<NT;i++) l+=snprintf(s+l,z-l,",\"%s\":%ld",NOM[i],quiero[i]); for(int i=0;i<6;i++) l+=snprintf(s+l,z-l,",\"n%d\":%ld",MAT[i],hayMat[i]);
+ Q c=persona(); int l=snprintf(s,z,"{\"v\":2,\"partida\":%s,\"cola\":%ld,\"ultimo\":\"%s\",\"fallos\":%ld,\"ticks\":%ld",c?"true":"false",ci-cf,ult,fallos,ticks); for(int i=0;i<NT;i++) l+=snprintf(s+l,z-l,",\"%s\":%ld",NOM[i],quiero[i]); for(int i=0;i<6;i++) l+=snprintf(s+l,z-l,",\"n%d\":%ld",MAT[i],hayMat[i]);
 #ifdef LAB
  l+=snprintf(s+l,z-l,",\"obj\":\"%llx\",\"nP\":%ld",objeto,nP);
  l+=snprintf(s+l,z-l,",\"lab\":\"%s\"",labo);
