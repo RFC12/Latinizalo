@@ -177,6 +177,6 @@ static const char UI[] =
 "float4 L(S i):SV_Target{float w;t.GetDimensions(w,w);float a=saturate(tn(t,i.u).a);float3 v=saturate(i.c.rgb*G[128].rgb+G[129].rgb);float2 px=i.u*512;int k=(int)round(cI.Load(int3(int2(i.u*256),0))*255);float mx=max(v.r,max(v.g,v.b)),mn=min(v.r,min(v.g,v.b));float3 c;\n"
 " if(px.y>480&&px.x<240&&px.y<512){c=barra(v,i.p.xy);c=lerp(calido(v),c,any(c!=v));}\n"
 " else if(k>0&&k<14&&(mx-mn)/max(mx,.02)<.45&&mx>.4)c=PA[k]*mx*lerp(.86,1.1,saturate(a*a));\n"
-" else c=calido(v);\n"
+" else{c=barra(v,i.p.xy);c=lerp(calido(v),c,any(c!=v));}\n"
 " return float4(c,a*i.c.a*G[128].a+G[129].a);}\n"
-"float4 I(S i):SV_Target{if(length(mini_(i.p.xy))<1.25&&Jue>.5)return 0;float a=t.Sample(s,i.u).g;return float4(calido(i.c.rgb*G[128].rgb)+G[129].rgb,a*i.c.a*G[128].a+G[129].a);}\n";
+"float4 I(S i):SV_Target{if(length(mini_(i.p.xy))<1.25&&Jue>.5)return 0;float a=t.Sample(s,i.u).g;return float4(barra(calido(saturate(i.c.rgb*G[128].rgb+G[129].rgb)),i.p.xy),a*i.c.a*G[128].a+G[129].a);}\n";
