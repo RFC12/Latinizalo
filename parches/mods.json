@@ -154,25 +154,25 @@
   },
   {
    "id": "acr-menu",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "juego": {
     "exe": "ACC.exe",
     "marca": "DataPC_NorthAtlantic.forge"
    },
    "publicacion": "parches-v1",
    "nombre": [
-    "Menús nuevos y botones de PlayStation",
-    "New menus and PlayStation buttons",
-    "Menus novos e botões de PlayStation",
-    "Nouveaux menus et boutons PlayStation",
-    "Nuovi menu e pulsanti PlayStation"
+    "HUD, menús y botones nuevos",
+    "New HUD, menus and buttons",
+    "HUD, menus e botões novos",
+    "Nouveau HUD, menus et boutons",
+    "Nuovi HUD, menu e pulsanti"
    ],
    "texto": [
-    "Fondo animado en rojo y negro, símbolo rojo al inicio, textos y paneles más legibles, imágenes más nítidas y botones de DualSense. Puedes poner tu propia imagen de fondo.",
-    "Animated red and black background, red emblem at the start, clearer text and panels, sharper pictures and DualSense buttons. You can use your own background picture.",
-    "Fundo animado em vermelho e preto, símbolo vermelho no início, textos e painéis mais legíveis, imagens mais nítidas e botões do DualSense. Você pode usar sua própria imagem de fundo.",
-    "Fond animé rouge et noir, emblème rouge au démarrage, textes et panneaux plus lisibles, images plus nettes et boutons DualSense. Vous pouvez mettre votre propre image de fond.",
-    "Sfondo animato rosso e nero, emblema rosso all’avvio, testi e pannelli più leggibili, immagini più nitide e pulsanti DualSense. Puoi usare la tua immagine di sfondo."
+    "Minimapa como carta náutica con brújula, iconos a color, barra de vida roja, menús en rojo y negro y botones de DualSense, Xbox o PlayStation. Puedes poner tu propia imagen de fondo.",
+    "Minimap as a nautical chart with a compass, coloured icons, red health bar, red and black menus and DualSense, Xbox or PlayStation buttons. You can use your own background picture.",
+    "Minimapa como carta náutica com bússola, ícones coloridos, barra de vida vermelha, menus em vermelho e preto e botões de DualSense, Xbox ou PlayStation. Você pode usar sua própria imagem de fundo.",
+    "Mini-carte façon carte marine avec boussole, icônes en couleur, barre de vie rouge, menus rouge et noir et boutons DualSense, Xbox ou PlayStation. Vous pouvez mettre votre propre image de fond.",
+    "Minimappa come carta nautica con bussola, icone a colori, barra della vita rossa, menu rossi e neri e pulsanti DualSense, Xbox o PlayStation. Puoi usare la tua immagine di sfondo."
    ],
    "archivos": [
     {
@@ -184,12 +184,12 @@
     {
      "r": "plugins/AC-Rogue-Menu-Background.asi",
      "a": "AC-Rogue-Menu-Background.asi",
-     "h": "f5d17749f8823e95722dc064fd10dff551a651bac6c94f47ef50bac6238f5f1f"
+     "h": "7d6a84f042f5a1d2d0e9e752eb90e85ad5b9b25136142a004409846ccedfd755"
     },
     {
      "r": "plugins/AC-Rogue-Menu-Background.ini",
      "a": "AC-Rogue-Menu-Background.ini",
-     "h": "405f4800afa322ee7f444b1f14f70151734080bedd6e4d9d736a99479de02cf1"
+     "h": "56f030481e2bba13816c4d79a860656e0ba984d0ca8aaab647afacf78fc5d10d"
     },
     {
      "r": "plugins/AC-Rogue-Menu-Background-Story.jpg",
