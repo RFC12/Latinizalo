@@ -1,27 +1,37 @@
-# Assassin's Creed Rogue (PC): pantalla ancha y sin límite de FPS
+# Assassin's Creed Rogue (PC): HUD, menús, pantalla ancha y ajustes automáticos
 
-> En pruebas. La descarga todavía no está publicada.
+La forma fácil de instalarlo es [Latinízalo](https://github.com/RFC12/Latinizalo/releases/latest): encuentra el juego, mira tu PC y tu monitor, y pone cada parte. Todo se puede quitar y el juego queda como estaba. No modifica `ACC.exe` ni incluye archivos del juego.
 
-- Imagen completa en 21:9, 32:9 y otras proporciones, sin barras ni deformación. También en los menús.
-- Quita el límite de unos 64 FPS y activa VSync, así que va a la frecuencia de tu monitor.
-- No modifica `ACC.exe`. Guarda lo que cambia y se puede quitar.
+| Parte | Archivos | Qué hace |
+| --- | --- | --- |
+| HUD y menús | `AC-Rogue-Menu-Background.asi`, `.ini` | Minimapa y mapa como carta náutica, iconos a color, vida roja, menús en rojo y negro, botones de DualSense, Xbox o PlayStation |
+| Ratón | `AC-Rogue-Menu-Pointer.asi`, `.ini` | Elige justo lo que señalas, también en 21:9 |
+| Pantalla ancha | `AC.Rogue.PatchFix.asi`, `.ini` | 21:9 y 32:9, menús incluidos, y sin límite de FPS |
+| Texturas | `AC-Rogue-Sharp-Textures.asi`, `.ini` | Filtrado 16x y más detalle a distancia |
 
-## Instalar
+## Instalar a mano
 
 1. Cierra el juego.
-2. Descarga `AC-Rogue-Panoramico.zip` de [la publicación](https://github.com/RFC12/Latinizalo/releases/tag/ac-rogue-v1.0) y descomprímelo.
-3. Abre `Instalar.bat` y elige 1. Para dejarlo como estaba, elige 2.
+2. Copia `dinput8.dll` junto a `ACC.exe` y la carpeta `plugins` en la misma carpeta.
+3. Para quitarlo, borra esos archivos.
 
-Busca el juego en todas tus bibliotecas de Steam. Si no lo encuentra, te pide la carpeta. Necesita Windows 10 u 11 e internet durante la instalación. Los archivos no están firmados, así que Windows puede avisar.
+## Cambiar cosas
+
+En `plugins\AC-Rogue-Menu-Background.ini`; los cambios entran con el juego abierto.
+
+- `ChartMinimap = 0`: minimapa y mapa originales.
+- `Colours = 0`: iconos y barras originales.
+- `Buttons`: 0 Xbox, 1 DualSense, 2 PlayStation a color.
+- Tu propia imagen de fondo: `plugins\AC-Rogue-Menu-Background.jpg` o `.png`.
 
 ## Si algo falla
 
-- **Un menú se ve mal o el ratón no acierta:** en `plugins\AC.Rogue.PatchFix.ini` pon `WidescreenMenus=false`. El cambio se aplica con el juego abierto.
-- **El juego se cierra:** quítalo con la opción 2 y abre un issue con `plugins\AC.Rogue.PatchFix.log`.
-- **Ya tienes un `dinput8.dll` de otro mod:** el instalador se detiene para no pisarlo.
+- **Un menú se ve mal en 21:9:** en `plugins\AC.Rogue.PatchFix.ini` pon `WidescreenMenus=false`.
+- **Ya tienes un `dinput8.dll` de otro mod:** consérvalo si también carga archivos `.asi`; si no, no instales los dos.
+- **Otra cosa:** abre un issue con los `.log` de la carpeta `plugins`.
 
-## De dónde sale
+## Créditos
 
-El trabajo es de [PatchFix](https://github.com/playday3008/PatchFix), de PlayDay (MIT). Aquí se compila su commit `215fef2` con [un cambio pequeño](menus-panoramicos.patch) que añade la opción `WidescreenMenus`; el autor los deja en 16:9 a propósito. La compilación es pública: [Actions](https://github.com/RFC12/Latinizalo/actions/workflows/ac-rogue.yml). Lo carga [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader), de ThirteenAG (MIT), que se descarga de su propia publicación.
-
-No incluye archivos del juego ni cambia nada de su protección.
+- Pantalla ancha: [PatchFix](https://github.com/playday3008/PatchFix), de PlayDay (MIT), con [un cambio pequeño](menus-panoramicos.patch) que añade `WidescreenMenus`.
+- Carga de plugins: [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader), de ThirteenAG (MIT).
+- La imagen del recuadro «Modo historia» está hecha con IA.

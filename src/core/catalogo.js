@@ -36,6 +36,7 @@ class Catalogo {
     return i.parches.map((x) => { try { const p = validar(JSON.parse(fs.readFileSync(path.join(d, `${x.id}.json`), 'utf8'))); return p; } catch (_) { return null; } }).filter(Boolean);
   }
   ajustes() { const { d } = this.indice(); for (const x of [d, this.base]) try { return require('./optimo').validar(JSON.parse(fs.readFileSync(path.join(x, 'ajustes.json'), 'utf8'))); } catch (_) { /* la que trae la app */ } return null; }
+  mods() { const { d } = this.indice(); for (const x of [d, this.base]) try { return require('./mods').validar(JSON.parse(fs.readFileSync(path.join(x, 'mods.json'), 'utf8'))); } catch (_) { /* la que trae la app */ } return null; }
   emblema(p) { const { d } = this.indice(); try { return fs.readFileSync(path.join(d, p.emblema), 'utf8'); } catch (_) { return ''; } }
   async get(rel, max = 262144) {
     const r = await this.traer(this.url + rel, { cache: 'no-store', signal: AbortSignal.timeout(15000) }); if (!r.ok) throw mal(`GitHub respondió ${r.status}`);
@@ -64,6 +65,7 @@ class Catalogo {
       try { validar(p); } catch (e) { if (e.code !== 'APP_VIEJA') throw e; }
     }
     if (nov.indice.ajustes) { const ya = this.leer('ajustes.json'); const b = ya && sha(ya.b) === nov.indice.ajustes ? ya.b : await this.get('ajustes.json'); if (sha(b) !== nov.indice.ajustes) throw mal('ajustes.json no coincide con su huella; se descarta la actualización'); require('./optimo').validar(JSON.parse(b)); await fsp.writeFile(path.join(t, 'ajustes.json'), b); }
+    if (nov.indice.mods) { const ya = this.leer('mods.json'); const b = ya && sha(ya.b) === nov.indice.mods ? ya.b : await this.get('mods.json'); if (sha(b) !== nov.indice.mods) throw mal('mods.json no coincide con su huella; se descarta la actualización'); JSON.parse(b); await fsp.writeFile(path.join(t, 'mods.json'), b); }
     await fsp.writeFile(path.join(t, 'indice.json'), JSON.stringify(nov.indice)); await fsp.rm(this.dir, { recursive: true, force: true }); await fsp.rename(t, this.dir);
     return nov.cambios;
   }

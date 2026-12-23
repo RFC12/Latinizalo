@@ -81,5 +81,114 @@
  "carpetas": {
   "2909400": "DOCUMENTOS/My Games/FINAL FANTASY VII REBIRTH/Saved/Config",
   "1547000": "LOCAL/Rockstar Games/GTA San Andreas Definitive Edition/Saved/Config"
- }
+ },
+ "juegos": [
+  {
+   "exe": "ACC.exe",
+   "marca": "DataPC_NorthAtlantic.forge",
+   "en": "DOCUMENTOS",
+   "r": "Assassin's Creed Rogue/AssassinRogue.ini",
+   "pantalla": {
+    "DisplayWidth": "{ancho}",
+    "DisplayHeight": "{alto}",
+    "RefreshRate": "{hz}"
+   },
+   "vsync": "VSync",
+   "pixeles": 700,
+   "nucleos": 4,
+   "ram": 6,
+   "niveles": [
+    {
+     "vram": 6,
+     "claves": {
+      "AntiAliasingMode": 1,
+      "AnisotropicFiltering": 3,
+      "OceanQuality": 2,
+      "PostEffectsQuality": 1,
+      "EnvironmentQuality": 2,
+      "TextureQuality": 1,
+      "ShadowQuality": 3,
+      "ReflectionQuality": 2,
+      "CharacterQuality": 2,
+      "PostFX": 1,
+      "UseGodRays": 1,
+      "SSAO": 3,
+      "UseVolumetricFog": 1
+     }
+    },
+    {
+     "vram": 4,
+     "claves": {
+      "AntiAliasingMode": 1,
+      "AnisotropicFiltering": 3,
+      "OceanQuality": 2,
+      "PostEffectsQuality": 1,
+      "EnvironmentQuality": 2,
+      "TextureQuality": 1,
+      "ShadowQuality": 2,
+      "ReflectionQuality": 2,
+      "CharacterQuality": 2,
+      "PostFX": 1,
+      "UseGodRays": 1,
+      "SSAO": 2,
+      "UseVolumetricFog": 1
+     }
+    },
+    {
+     "vram": 3,
+     "claves": {
+      "AntiAliasingMode": 1,
+      "AnisotropicFiltering": 3,
+      "OceanQuality": 1,
+      "PostEffectsQuality": 1,
+      "EnvironmentQuality": 1,
+      "TextureQuality": 1,
+      "ShadowQuality": 2,
+      "ReflectionQuality": 2,
+      "CharacterQuality": 2,
+      "PostFX": 1,
+      "UseGodRays": 1,
+      "SSAO": 1,
+      "UseVolumetricFog": 1
+     }
+    },
+    {
+     "vram": 2,
+     "claves": {
+      "AntiAliasingMode": 1,
+      "AnisotropicFiltering": 2,
+      "OceanQuality": 1,
+      "PostEffectsQuality": 1,
+      "EnvironmentQuality": 1,
+      "TextureQuality": 1,
+      "ShadowQuality": 1,
+      "ReflectionQuality": 1,
+      "CharacterQuality": 1,
+      "PostFX": 1,
+      "UseGodRays": 1,
+      "SSAO": 1,
+      "UseVolumetricFog": 0
+     }
+    },
+    {
+     "vram": 0,
+     "claves": {
+      "AntiAliasingMode": 1,
+      "AnisotropicFiltering": 1,
+      "OceanQuality": 0,
+      "PostEffectsQuality": 0,
+      "EnvironmentQuality": 0,
+      "TextureQuality": 0,
+      "ShadowQuality": 1,
+      "ReflectionQuality": 0,
+      "CharacterQuality": 0,
+      "PostFX": 1,
+      "UseGodRays": 0,
+      "SSAO": 0,
+      "UseVolumetricFog": 0
+     }
+    }
+   ]
+  }
+ ]
 }
