@@ -1,6 +1,6 @@
 'use strict';
 /* Mods de otros autores. El launcher no los trae ni los reparte: enlaza a su pagina, encuentra en Descargas el archivo que bajaste de alli y lo pone en el juego sin cambiarlo. Todo se puede quitar. */
-const fs = require('node:fs'); const fsp = require('node:fs/promises'); const path = require('node:path'); const { execFile } = require('node:child_process'); const forja = require('./forja');
+const fs = require('node:fs'); const fsp = require('node:fs/promises'); const path = require('node:path'); const { execFile } = require('node:child_process'); const forja = require('./forja'); const traje = require('./traje');
 const err = (m) => Object.assign(new Error(m), { code: m }); const EN = { forge: 'DataPC.forge', entrada: 49, paquete: 'Game Bootstrap Settings' };
 const LISTA = [
   { id: 58, nombre: 'Improved Fencing', autor: 'Miwton', grupo: 'pelea' }, { id: 290, nombre: 'Single Swords', autor: 'JinACModder', grupo: 'pelea' }, { id: 365, nombre: 'No slow motion', autor: 'ForkNuke', grupo: 'pelea' },
@@ -28,7 +28,7 @@ function monta(dir, s) {
   for (const f of new Set(Object.values(junto).map((c) => c.forge))) { const a = path.join(dir, f); if (!fs.existsSync(a)) throw err('OTRA_VERSION'); const b = forja.aplica(a, Object.values(junto).filter((c) => c.forge === f)); s.base[f] = { ...b, final: fs.statSync(a).size }; }
 }
 const libre = (dir) => { try { fs.closeSync(fs.openSync(path.join(dir, 'ACC.exe'), 'r+')); } catch (e) { if (['EBUSY', 'EPERM', 'EACCES'].includes(e.code)) throw err('OCUPADO'); throw e; } };
-async function estado(dir, desc) { const s = lee(dir); return LISTA.map((m) => { const p = s.puestos.find((x) => x.id === m.id); return { ...m, puesto: !!p, bajado: !!p || !!bajado(desc, m.id), pisa: p ? s.puestos.filter((q) => q.id !== p.id && q.toca.some((t) => p.toca.includes(t))).map((q) => LISTA.find((x) => x.id === q.id).nombre) : [] }; }); }
+async function estado(dir, desc) { const s = lee(dir); return LISTA.map((m) => { const p = s.puestos.find((x) => x.id === m.id); return { ...m, puesto: !!p, bajado: !!p || !!bajado(desc, m.id), pisa: p ? s.puestos.filter((q) => q.id !== p.id && q.toca.some((t) => p.toca.includes(t))).map((q) => (LISTA.find((x) => x.id === q.id) || { nombre: 'Rogue Overhaul' }).nombre) : [] }; }); }
 async function quitar(dir, id) {
   libre(dir); const s = lee(dir); const p = s.puestos.find((x) => x.id === id); if (!p) return; s.puestos = s.puestos.filter((x) => x !== p); if (p.forge) monta(dir, s); for (const f of p.copias) await fsp.rm(path.join(dir, f), { force: true }); for (const f of p.cambios) { const a = path.join(dir, f); if (fs.existsSync(`${a}.original`)) { await fsp.rm(a, { force: true }); await fsp.rename(`${a}.original`, a); } }
   const asi = ['', 'plugins', 'scripts'].some((c) => { try { return fs.readdirSync(path.join(dir, c)).some((n) => /\.asi$/i.test(n)); } catch (_) { return false; } }); if (p.cargador && !asi) await fsp.rm(path.join(dir, 'dinput8.dll'), { force: true }); else if (p.cargador) { const q = s.puestos.find((x) => x.copias.length); if (q) q.cargador = true; }
@@ -45,4 +45,11 @@ async function poner(dir, desc, id, cargador) {
     for (const [f, r] of q.cambios) { const a = path.join(dir, r); if (!fs.existsSync(`${a}.original`)) await fsp.rename(a, `${a}.original`); p.cambios.push(r); p.toca.push(r); await guarda(dir, s); await fsp.rename(path.join(t, f), a).catch(() => fsp.copyFile(path.join(t, f), a)); } await guarda(dir, s);
   } finally { await fsp.rm(t, { recursive: true, force: true }); if (!lee(dir).puestos.length) await guarda(dir, { base: {}, puestos: [] }); }
 }
-module.exports = { LISTA, estado, poner, quitar, bajado, mira };
+/** El traje templario: es nuestro, asi que no se descarga; se dibuja con las telas del juego que ya tiene el jugador */
+const TRAJE = 1; const hayTraje = (dir) => lee(dir).puestos.some((p) => p.id === TRAJE); const puedeTraje = (dir) => fs.existsSync(path.join(dir, traje.FORGE));
+async function ponerTraje(dir) {
+  libre(dir); await quitar(dir, TRAJE); const lista = await traje.aparte(path.join(dir, traje.FORGE)); const s = lee(dir); const c = casa(dir, TRAJE); const p = { id: TRAJE, forge: true, copias: [], cambios: [], toca: lista.flatMap((r) => r.recursos.map((x) => `${r.forge}:${x.nombre}`)) };
+  for (const r of lista) { const d = path.join(c, r.forge, `${r.entrada}_-_${r.paquete}.data`); await fsp.mkdir(d, { recursive: true }); for (const x of r.recursos) await fsp.writeFile(path.join(d, `${x.indice}_-_${x.nombre}.r`), x.datos); }
+  s.puestos.push(p); try { monta(dir, s); } catch (e) { s.puestos.pop(); monta(dir, s); await guarda(dir, s); await fsp.rm(c, { recursive: true, force: true }); throw e; } await guarda(dir, s);
+}
+module.exports = { LISTA, TRAJE, estado, poner, quitar, bajado, mira, hayTraje, puedeTraje, ponerTraje };

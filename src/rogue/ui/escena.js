@@ -1,7 +1,7 @@
 'use strict';
 /* El lado derecho: fotos de fondo, nieve y el comparador con grabaciones reales del juego, sin la mejora y con ella. */
 const MEDIOS = {
-  'acr-menu': { modo: 'corte', f: 'hud' }, 'acr-pantalla': { modo: 'pila', f: 'ancha', p: 2.37 }, 'acr-texturas': { modo: 'corte', f: 'textura' }, 'acr-puntero': { modo: 'pila', f: 'raton', p: 2 },
+  'acr-menu': { modo: 'corte', f: 'hud' }, 'acr-trucos': { modo: 'pila', f: 'debug', p: 2.37 }, 'acr-traje': { modo: 'corte', f: 'traje' }, 'acr-pantalla': { modo: 'pila', f: 'ancha', p: 2.37 }, 'acr-texturas': { modo: 'corte', f: 'textura' }, 'acr-puntero': { modo: 'pila', f: 'raton', p: 2 },
   'acr-mando': { modo: 'pila', f: 'mando', p: 2 }, 'acr-intro': { modo: 'pila', f: 'intro', p: 2.37 }, graficos: { modo: 'corte', f: 'graficos' },
 };
 const Escena = (() => {

@@ -3,6 +3,7 @@ name: Rogue Overhaul
 on:
   push:
     tags: ['rogue-v*']
+    branches: ['rogue-prueba']
 permissions: { contents: write }
 jobs:
   windows:
@@ -17,8 +18,12 @@ jobs:
       - shell: bash
         env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false', GH_TOKEN: '${{ github.token }}' }
         run: |
-          V="${GITHUB_REF_NAME#rogue-v}"
+          V="${GITHUB_REF_NAME#rogue-v}"; [ "$GITHUB_REF_TYPE" = tag ] || V=$(node -p "require('./build/rogue.json').extraMetadata.version")
           npx electron-builder --win nsis --publish never --config build/rogue.json -c.extraMetadata.version="$V"
           cd dist-rogue && sha256sum Rogue-Overhaul-Setup-*.exe > SHA256SUMS.txt
-          printf 'HUD, menus, ultrawide and graphics for Assassin'"'"'s Creed Rogue, in one small app made only for that game. Works without internet.\n\nPage: https://www.nexusmods.com/assassinscreedrogue/mods/502\n' > notas.md
+          [ "$GITHUB_REF_TYPE" = tag ] || exit 0
+          printf 'HUD, menus, debug menu, white Templar outfit, ultrawide and graphics for Assassin'"'"'s Creed Rogue, in one small app made only for that game. Works without internet.\n\nPage: https://www.nexusmods.com/assassinscreedrogue/mods/502\n' > notas.md
           gh release create "$GITHUB_REF_NAME" Rogue-Overhaul-Setup-*.exe SHA256SUMS.txt --latest=false --title "Rogue Overhaul $V" --notes-file notas.md
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'branch'
+        with: { name: rogue-instalador, path: dist-rogue/Rogue-Overhaul-Setup-*.exe, retention-days: 3 }

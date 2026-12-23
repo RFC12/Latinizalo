@@ -54,7 +54,17 @@ static const float4 rc[8]={float4(262,14,277,34),float4(349,14,361,34),float4(30
  for(int i=0;i<3;i++){B b;float2 l=(v[i].p.xy-pn)/max(px-pn,1e-6)*2-1;b.p=v[i].p;if(n>.5)b.p.xy=c+l*h;b.u=v[i].u;b.c=v[i].c;b.n=n;b.l=float2(l.x,-l.y);o.Append(b);}}
 float sg(float2 p,float2 a,float2 b){float2 q=p-a,d=b-a;return length(q-d*saturate(dot(q,d)/dot(d,d)));}
 float arc(float2 p,float2 c,float2 r){float2 q=p-c;return q.x>=0?abs(length(q)-r.x):length(float2(q.x,abs(q.y)-r.x));}
-float bo(float2 p,float n){ /* distance to the stroke; p goes from -1 to 1 */
+float nin(float2 p,float n){ /* Nintendo letters: the same places on the controller, with their own names */
+ if(n<1.5)return min(min(sg(p,float2(-.42,-.7),float2(-.42,.7)),min(sg(p,float2(-.42,-.7),float2(.04,-.7)),min(sg(p,float2(-.42,0),float2(.08,0)),sg(p,float2(-.42,.7),float2(.08,.7))))),min(arc(p,float2(.04,-.35),.35),arc(p,float2(.10,.35),.35)));
+ if(n<2.5)return min(min(sg(p,float2(-.52,.72),float2(0,-.74)),sg(p,float2(0,-.74),float2(.52,.72))),sg(p,float2(-.32,.24),float2(.32,.24)));
+ if(n<3.5)return min(min(sg(p,float2(-.52,-.72),float2(0,.02)),sg(p,float2(.52,-.72),float2(0,.02))),sg(p,float2(0,.02),float2(0,.74)));
+ if(n<4.5)return min(sg(p,float2(-.5,-.72),float2(.5,.72)),sg(p,float2(-.5,.72),float2(.5,-.72)));
+ p.x*=1.32;float d;bool iz=n<5.5||(n>6.5&&n<7.5);float2 q=p-float2(n>6.5?.56:0,0);
+ if(iz)d=min(sg(q,float2(-.38,-.72),float2(-.38,.72)),sg(q,float2(-.38,.72),float2(.36,.72)));
+ else d=min(min(sg(q,float2(-.38,-.72),float2(-.38,.72)),sg(q,float2(-.38,-.72),float2(.02,-.72))),min(min(arc(q,float2(.02,-.34),.38),sg(q,float2(-.38,.04),float2(.02,.04))),sg(q,float2(.02,.04),float2(.42,.72))));
+ if(n>6.5){q=p+float2(.62,0);d=min(d,min(sg(q,float2(-.38,-.72),float2(.36,-.72)),min(sg(q,float2(.36,-.72),float2(-.38,.72)),sg(q,float2(-.38,.72),float2(.36,.72)))));}
+ return d;}
+float bo(float2 p,float n){ if(Bot>2.5)return nin(p,n); /* distance to the stroke; p goes from -1 to 1 */
  if(n<1.5)return min(sg(p,float2(-.6,-.6),float2(.6,.6)),sg(p,float2(-.6,.6),float2(.6,-.6)));
  if(n<2.5)return abs(length(p)-.68);
  if(n<3.5){float2 q=abs(p)-.58;return abs(length(max(q,0))+min(max(q.x,q.y),0));}
@@ -79,7 +89,7 @@ float4 E(B i):SV_Target{
  float4 m=i.c*G[128];
  if(i.n<.5){float4 r=tn(t,i.u)*m+G[129];r=bl(r);return r;}
  float d=bo(i.l*(i.n<4.5?1.12:1.1),i.n),e=max(length(fwidth(i.l))*.7,.004),a=1-smoothstep(-e,e,d-(i.n<4.5?.15:.13));float3 k=m.rgb+G[129].rgb;k=bl(float4(k,1)).rgb;
- if(Bot>1.5&&i.n<4.5){float3 q=i.n<1.5?float3(.55,.70,.95):i.n<2.5?float3(.95,.36,.36):i.n<3.5?float3(.90,.55,.80):float3(.28,.80,.66);k=max(k.r,max(k.g,k.b))*q;}
+ if(Bot>1.5&&Bot<2.5&&i.n<4.5){float3 q=i.n<1.5?float3(.55,.70,.95):i.n<2.5?float3(.95,.36,.36):i.n<3.5?float3(.90,.55,.80):float3(.28,.80,.66);k=max(k.r,max(k.g,k.b))*q;}
  return float4(k,saturate(a*m.a+G[129].a));}
 float4 K(S i):SV_Target{return puntero(float2(i.u.x,1-i.u.y)*2-1,saturate(i.c.a*G[128].a));}
 cbuffer cur:register(b12){float4 Cu;}

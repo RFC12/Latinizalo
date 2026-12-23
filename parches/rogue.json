@@ -2,12 +2,12 @@
  "mods": [
   {
    "id": "acr-trucos",
-   "version": "1.1.0",
+   "version": "3.0.0",
    "juego": {
     "exe": "ACC.exe",
     "marca": "DataPC_NorthAtlantic.forge"
    },
-   "publicacion": "parches-v1",
+   "publicacion": "parches-v2",
    "nombre": [
     "Trucos para un jugador",
     "Single-player cheats",
@@ -32,9 +32,10 @@
     {
      "r": "plugins/AC-Rogue-Cheats.asi",
      "a": "AC-Rogue-Cheats.asi",
-     "h": "2b96d7ad369da03b5f97b4073512641f67583b3f4f29a2f97ecde05257e42f7b",
+     "h": "b8b0c96eb3409ac292dcc6efd3435e8aaf8145fc0182d029cfc468ee6533b010",
      "antes": [
-      "ad2aaf4727ef97f64d906688099b89e0fd39163479118732173ece22470965dd"
+      "ad2aaf4727ef97f64d906688099b89e0fd39163479118732173ece22470965dd",
+      "2b96d7ad369da03b5f97b4073512641f67583b3f4f29a2f97ecde05257e42f7b"
      ]
     }
    ],

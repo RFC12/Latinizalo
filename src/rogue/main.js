@@ -30,12 +30,12 @@ const ini = (j) => path.join(j.dir, 'plugins', 'AC-Rogue-Menu-Background.ini'); 
 const iniFps = (j) => path.join(j.dir, 'plugins', 'AC.Rogue.PatchFix.ini'); const REF = /^(Target[ \t]*=[ \t]*)(\d+)/m; const FPS = [0, 60];
 async function estado() {
   const j = await juego(); const r = { idioma: O.idioma || deWindows(), auto: !O.idioma, version: app.getVersion(), pc: await elPc(), recomendado: recomendado(await elPc()), juego: j && { dir: j.dir, tienda: j.tienda, elegida: !!O.carpeta }, mods: [], graficos: null, botones: null, fps: null }; if (!j) return r;
-  r.mods = (await mods.estado(cat, j.dir, docs(), r.pc)).map(({ id, estado: e, otro, sinAjustes }) => ({ id, estado: e, otro, sinAjustes })); const g = await optimo.estado(...await opt(j)).catch(() => null); if (g) r.graficos = { soporte: g.soporte, nivel: g.nivel, libre: g.libre };
+  r.mods = (await mods.estado(cat, j.dir, docs(), r.pc)).map(({ id, estado: e, otro, sinAjustes }) => ({ id, estado: e, otro, sinAjustes })); if (comunidad.puedeTraje(j.dir)) r.mods.push({ id: 'acr-traje', estado: comunidad.hayTraje(j.dir) ? 'puesto' : 'falta' }); const g = await optimo.estado(...await opt(j)).catch(() => null); if (g) r.graficos = { soporte: g.soporte, nivel: g.nivel, libre: g.libre };
   try { r.botones = Number(RE.exec(fs.readFileSync(ini(j), 'latin1'))[2]); } catch (_) { /* sin el HUD */ } try { r.fps = Number(REF.exec(fs.readFileSync(iniFps(j), 'latin1'))[2]); } catch (_) { /* sin la pantalla ancha */ } return r;
 }
 /** Trucos propios (complemento acr-trucos): se le habla por una tuberia local mientras el juego esta abierto. */
 const enMarcha = async () => (await busca.proceso()) > 0;
-const TUBO = process.env.ROGUE_TUBO || '\\\\.\\pipe\\RogueOverhaul'; const PON = ['vida', 'aire', 'invisible', 'municion', 'barcoinvisible', 'viento']; const HAZ = ['curar', 'equipo', 'calma', 'busca', 'obj1', 'obj50', 'obj51', 'obj52', 'obj53', 'obj54'];
+const TUBO = process.env.ROGUE_TUBO || '\\\\.\\pipe\\RogueOverhaul'; const PON = ['vida', 'aire', 'invisible', 'municion', 'barcoinvisible', 'viento', 'barcovida', 'cinematicas']; const HAZ = ['curar', 'equipo', 'calma', 'busca', 'obj1', 'obj50', 'obj51', 'obj52', 'obj53', 'obj54'];
 const habla = (linea) => new Promise((ok) => { let b = ''; const c = net.connect(TUBO); const fin = (x) => { clearTimeout(rel); c.destroy(); ok(x); }; const rel = setTimeout(() => fin(null), 1500); c.on('connect', () => c.write(`${linea}\n`)); c.on('error', () => fin(null)); c.on('close', () => fin(null)); c.on('data', (d) => { b += d; if (b.includes('\n')) { try { fin(JSON.parse(b.split('\n')[0])); } catch (_) { fin(null); } } }); });
 /** Lo que quieres activo se recuerda: con el juego cerrado se guarda, y al abrirlo se manda en cuanto contesta, sin esperar a la partida. */
 let ultimo = null; let mudo = 0;
@@ -50,19 +50,20 @@ async function trucosAhora() {
 const descargas = () => process.env.ROGUE_DESCARGAS || app.getPath('downloads'); const CARGADOR = (cat.mods.flatMap((m) => m.archivos || []).find((a) => a.cargador) || {}).a || '';
 const H = {
   estado, vivo: enMarcha,
-  async poner(id) { const j = await hay(); await mods.poner(cat, j.dir, docs(), await elPc(), id); return estado(); },
-  async quitar(id) { const j = await hay(); await mods.quitar(cat, j.dir, docs(), id); return estado(); },
+  async poner(id) { const j = await hay(); if (id === 'acr-traje') await comunidad.ponerTraje(j.dir); else await mods.poner(cat, j.dir, docs(), await elPc(), id); return estado(); },
+  async quitar(id) { const j = await hay(); if (id === 'acr-traje') await comunidad.quitar(j.dir, comunidad.TRAJE); else await mods.quitar(cat, j.dir, docs(), id); return estado(); },
   async todo() {
-    const j = await hay(); const p = await elPc(); for (const m of await mods.estado(cat, j.dir, docs(), p)) if (m.id !== 'acr-trucos' && ['falta', 'reparar', 'actualizar'].includes(m.estado)) await mods.poner(cat, j.dir, docs(), p, m.id);
+    const j = await hay(); const p = await elPc(); for (const m of await mods.estado(cat, j.dir, docs(), p)) if (['falta', 'reparar', 'actualizar'].includes(m.estado)) await mods.poner(cat, j.dir, docs(), p, m.id);
+    if (comunidad.puedeTraje(j.dir) && !comunidad.hayTraje(j.dir)) await comunidad.ponerTraje(j.dir);
     const a = await opt(j); const g = await optimo.estado(...a).catch(() => null); if (g && g.propio && g.nivel === null) await optimo.aplicar(...a, recomendado(p)); return estado();
   },
   /** Mods de otros autores: se ponen desde el archivo que el jugador bajo de Nexus */
   async comunidad() { const j = await hay(); return comunidad.estado(j.dir, descargas()); },
   async ponerOtro(id) { const j = await hay(); await comunidad.poner(j.dir, descargas(), id, path.join(process.env.LATINIZALO_PARTES, CARGADOR)); return comunidad.estado(j.dir, descargas()); },
   async quitarOtro(id) { const j = await hay(); await comunidad.quitar(j.dir, id); return comunidad.estado(j.dir, descargas()); },
-  async nada() { const j = await hay(); const a = await opt(j); const g = await optimo.estado(...a).catch(() => null); for (const m of await mods.estado(cat, j.dir, docs(), await elPc())) if (!['falta', 'choca'].includes(m.estado)) await mods.quitar(cat, j.dir, docs(), m.id); if (g && g.nivel) await optimo.aplicar(...a, 'original'); return estado(); },
+  async nada() { const j = await hay(); if (comunidad.hayTraje(j.dir)) await comunidad.quitar(j.dir, comunidad.TRAJE); const a = await opt(j); const g = await optimo.estado(...a).catch(() => null); for (const m of await mods.estado(cat, j.dir, docs(), await elPc())) if (!['falta', 'choca'].includes(m.estado)) await mods.quitar(cat, j.dir, docs(), m.id); if (g && g.nivel) await optimo.aplicar(...a, 'original'); return estado(); },
   async graficos(n, libre) { if (!NIVELES.includes(n)) throw err('?'); await optimo.aplicar(...await opt(await hay()), n, typeof libre === 'boolean' ? libre : undefined); return estado(); },
-  async botones(n) { if (![0, 1, 2].includes(n)) throw err('?'); const f = ini(await hay()); const t = fs.readFileSync(f, 'latin1'); fs.writeFileSync(f, t.replace(RE, `$1${n}`), 'latin1'); return estado(); },
+  async botones(n) { if (![0, 1, 2, 3].includes(n)) throw err('?'); const f = ini(await hay()); const t = fs.readFileSync(f, 'latin1'); fs.writeFileSync(f, t.replace(RE, `$1${n}`), 'latin1'); return estado(); },
   /** Limite de FPS: el complemento relee su ini con el juego abierto. */
   async fps(n) { if (!FPS.includes(n)) throw err('?'); const f = iniFps(await hay()); const t = fs.readFileSync(f, 'latin1'); if (!REF.test(t)) throw err('?'); fs.writeFileSync(f, t.replace(REF, `$1${n}`), 'latin1'); return estado(); },
   async jugar() {
