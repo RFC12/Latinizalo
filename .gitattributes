@@ -1,2 +1,8 @@
 * text=auto eol=lf
 *.rar binary
+*.asi binary
+*.ini -text
+*.ttf binary
+*.jpg binary
+*.png binary
+*.mp4 binary

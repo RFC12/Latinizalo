@@ -154,12 +154,12 @@
   },
   {
    "id": "acr-menu",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "juego": {
     "exe": "ACC.exe",
     "marca": "DataPC_NorthAtlantic.forge"
    },
-   "publicacion": "parches-v1",
+   "publicacion": "parches-v2",
    "nombre": [
     "HUD, menús y botones nuevos",
     "New HUD, menus and buttons",
@@ -184,12 +184,18 @@
     {
      "r": "plugins/AC-Rogue-Menu-Background.asi",
      "a": "AC-Rogue-Menu-Background.asi",
-     "h": "411c1b7702da6aa1554d77ad97904276c31ef418578b0402480c8d0c22d25889"
+     "h": "80cb6b97f909952e62f04d618fb81ae98ed8d89e2f4368f0ee6cd5d5e1b42162",
+     "antes": [
+      "411c1b7702da6aa1554d77ad97904276c31ef418578b0402480c8d0c22d25889"
+     ]
     },
     {
      "r": "plugins/AC-Rogue-Menu-Background.ini",
      "a": "AC-Rogue-Menu-Background.ini",
-     "h": "56f030481e2bba13816c4d79a860656e0ba984d0ca8aaab647afacf78fc5d10d"
+     "h": "f11dc812c023c5142dccd124bd33ecc4e2f6fafd5c90609e57d52df1cde04ad2",
+     "antes": [
+      "56f030481e2bba13816c4d79a860656e0ba984d0ca8aaab647afacf78fc5d10d"
+     ]
     },
     {
      "r": "plugins/AC-Rogue-Menu-Background-Story.jpg",

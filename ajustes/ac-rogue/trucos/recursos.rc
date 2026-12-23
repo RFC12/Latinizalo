@@ -1,0 +1,29 @@
+#include <windows.h>
+1 RCDATA "m1.ttf"
+2 RCDATA "m2.ttf"
+3 RCDATA "m3.ttf"
+4 RCDATA "m4.ttf"
+5 RCDATA "m5.ttf"
+6 RCDATA "m6.ttf"
+7 RCDATA "m7.ttf"
+8 RCDATA "m8.ttf"
+9 RCDATA "m9.ttf"
+1 VERSIONINFO
+FILEVERSION 3,0,0,0
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "FileDescription", "Rogue Debug Menu: single-player cheats for Assassin's Creed Rogue"
+   VALUE "ProductName", "Rogue Overhaul"
+   VALUE "CompanyName", "HaDezOG"
+   VALUE "FileVersion", "3.0"
+   VALUE "LegalCopyright", "MIT License"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END
