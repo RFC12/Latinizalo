@@ -1,7 +1,7 @@
 'use strict';
 /* Rogue Overhaul: el mismo motor de Latinízalo en una ventana hecha solo para Assassin's Creed Rogue. Trae los archivos dentro, asi que no necesita internet. */
 const { app, BrowserWindow, ipcMain, dialog, shell, screen } = require('electron'); const path = require('node:path'); const fs = require('node:fs'); const net = require('node:net'); const { spawn, execFile } = require('node:child_process');
-const steam = require('../core/steam'); const tiendas = require('../core/tiendas'); const mods = require('../core/mods'); const optimo = require('../core/optimo'); const busca = require('./busca');
+const steam = require('../core/steam'); const tiendas = require('../core/tiendas'); const mods = require('../core/mods'); const optimo = require('../core/optimo'); const busca = require('./busca'); const comunidad = require('./comunidad');
 const APPID = 311560; const P = path.join(__dirname, '..', '..'); const NIVELES = ['fluidez', 'equilibrado', 'calidad', 'original'];
 if (process.env.LATINIZALO_DATOS) app.setPath('userData', process.env.LATINIZALO_DATOS);
 if (!process.env.LATINIZALO_PARTES) process.env.LATINIZALO_PARTES = app.isPackaged ? path.join(process.resourcesPath, 'partes') : path.join(P, 'partes');
@@ -47,6 +47,7 @@ async function trucosAhora() {
   // en el inventario y los menus el juego no da los materiales: se quedan los ultimos
   ultimo = { ...(ultimo || {}), ...x, abierto: true, espera: false }; return ultimo;
 }
+const descargas = () => process.env.ROGUE_DESCARGAS || app.getPath('downloads'); const CARGADOR = (cat.mods.flatMap((m) => m.archivos || []).find((a) => a.cargador) || {}).a || '';
 const H = {
   estado, vivo: enMarcha,
   async poner(id) { const j = await hay(); await mods.poner(cat, j.dir, docs(), await elPc(), id); return estado(); },
@@ -55,6 +56,10 @@ const H = {
     const j = await hay(); const p = await elPc(); for (const m of await mods.estado(cat, j.dir, docs(), p)) if (m.id !== 'acr-trucos' && ['falta', 'reparar', 'actualizar'].includes(m.estado)) await mods.poner(cat, j.dir, docs(), p, m.id);
     const a = await opt(j); const g = await optimo.estado(...a).catch(() => null); if (g && g.propio && g.nivel === null) await optimo.aplicar(...a, recomendado(p)); return estado();
   },
+  /** Mods de otros autores: se ponen desde el archivo que el jugador bajo de Nexus */
+  async comunidad() { const j = await hay(); return comunidad.estado(j.dir, descargas()); },
+  async ponerOtro(id) { const j = await hay(); await comunidad.poner(j.dir, descargas(), id, path.join(process.env.LATINIZALO_PARTES, CARGADOR)); return comunidad.estado(j.dir, descargas()); },
+  async quitarOtro(id) { const j = await hay(); await comunidad.quitar(j.dir, id); return comunidad.estado(j.dir, descargas()); },
   async nada() { const j = await hay(); const a = await opt(j); const g = await optimo.estado(...a).catch(() => null); for (const m of await mods.estado(cat, j.dir, docs(), await elPc())) if (!['falta', 'choca'].includes(m.estado)) await mods.quitar(cat, j.dir, docs(), m.id); if (g && g.nivel) await optimo.aplicar(...a, 'original'); return estado(); },
   async graficos(n, libre) { if (!NIVELES.includes(n)) throw err('?'); await optimo.aplicar(...await opt(await hay()), n, typeof libre === 'boolean' ? libre : undefined); return estado(); },
   async botones(n) { if (![0, 1, 2].includes(n)) throw err('?'); const f = ini(await hay()); const t = fs.readFileSync(f, 'latin1'); fs.writeFileSync(f, t.replace(RE, `$1${n}`), 'latin1'); return estado(); },
@@ -72,7 +77,7 @@ const H = {
     await trucosAhora(); const x = await habla(`${que} ${cual} ${n}`); if (!x) throw err('SIN_TRUCOS'); desea(x); ultimo = { ...(ultimo || {}), ...x, abierto: true, espera: false }; return ultimo;
   },
   async idioma(k) { if (k !== 'auto' && !TENGO.includes(k)) throw err('?'); O.idioma = k === 'auto' ? null : k; guarda(); return estado(); },
-  async enlace(u) { if (/^https:\/\/(github\.com\/RFC12\/Latinizalo|www\.nexusmods\.com\/assassinscreedrogue\/mods\/502)/.test(u)) await shell.openExternal(u); },
+  async enlace(u) { if (/^https:\/\/(github\.com\/RFC12\/Latinizalo|www\.nexusmods\.com\/assassinscreedrogue\/mods\/(502|365|467|125|177|156|104|92|434|58|290)(\?tab=files)?$)/.test(u)) await shell.openExternal(u); },
 };
 app.whenReady().then(() => {
   abre(); for (const [n, f] of Object.entries(H)) ipcMain.handle(n, async (_e, ...a) => { try { return { ok: await f(...a) }; } catch (e) { return { error: e.code || e.message }; } });
