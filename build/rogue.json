@@ -13,6 +13,7 @@
     "src/rogue/**/*",
     "src/core/{mods,optimo,steam,tiendas}.js",
     "parches/mods.json",
+    "parches/rogue.json",
     "parches/ajustes.json",
     "package.json",
     "LICENSE",
