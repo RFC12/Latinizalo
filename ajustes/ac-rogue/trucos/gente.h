@@ -24,7 +24,7 @@ static Q actor(Q en) { Q x = 0; return leeq(en + 0x130, &x) && x && leeq(x + 0x3
 #define F_EVENTO ((void (*)(Q, int, Q))0x1408288f0)
 #define EV_DESPIERTA (*(int *)0x143295b38ull)
 #define EV_LIBRE (*(int *)0x143295b4cull)   /* does as it sees fit */
-typedef struct { Q h; int bando, paso; ULONGLONG t; Q arma[4]; int sitio[4], nA; Q contra; ULONGLONG tp, tq, tm; V4 u; int sigue; } Mio; static Mio MIO[16];
+typedef struct { Q h; int bando, paso; ULONGLONG t; Q arma[4]; int sitio[4], nA; Q contra; ULONGLONG tp, tq, tm, tg; V4 u; int sigue; } Mio; static Mio MIO[16];
 static Q mioVivo(int i) { return MIO[i].h ? datosDe(MIO[i].h) : 0; }
 /* Walks up to someone, the way the game has its hired men do it */
 static int ve(Q ac, Q quien, int paso, int modo, int cerca) { Q x, nv = 0, h = 0, *v; int r = 9; V4 z __attribute__((aligned(16))) = { 0, 0, 0, 0 }; x = ((Q (*)(Q))0x140101960)(ac); if (!x || !leeq(x + 0xe8, &nv) || !nv || !leeq(quien + 0x108, &h) || !h) return -1; v = *(Q **)nv;
@@ -69,10 +69,29 @@ static void naceSigue(Q c) { int i, k; for (i = k = 0; i < 8; i++) k |= NA[i].fa
 static int cuantos(int bando) { int i, n = 0; for (i = 0; i < 16; i++) if (MIO[i].h && MIO[i].bando == bando && !MIO[i].tm) n++; for (i = 0; i < 8; i++) if (NA[i].fase && NA[i].bando == bando) n++; return n; }
 #define EN_PELEA 0x142d22f90ull /* what a mind is doing: fighting */
 static int combate(Q e) { Q ac = actor(e), l = 0, st, d; int i, n; if (!ac || !leeq(ac + 8, &l) || !l) return 0; n = *(unsigned short *)(ac + 0x12); for (i = 0; i < n && i < 40; i++) if (leeq(l + i * 8, &st) && st && leeq(st + 8, &d) && d == EN_PELEA) return 1; return 0; }
+/* Their health, the same way the game reaches it for its own options. Written straight to the number: from 1 up nobody falls until somebody hits him */
+#define TIPO_SALUD 0x1433058c0ull
+static Q salud(Q ac) { Q h = 0, t = 0, *l, i; if (!leeq(ac + 0x40, &h) || !h || !leeq(TIPO_SALUD, &t) || !t) return 0; l = *(Q **)((Q (*)(Q))(*(Q **)h)[0x60 / 8])(h); return leeq((Q)l + 8 * *(B *)(t + 0x65), &i) ? i : 0; }
+static int vidaDe(Q ac, int *tope) { Q i = salud(ac); int v = -1, m = 0; if (!i) return -1; ((int (*)(Q, int *))(*(Q **)i)[0])(i, &v); ((int (*)(Q, int *))(*(Q **)i)[1])(i, &m); if (tope) *tope = m; return v; }
+static void ponVida(Q ac, int v) { Q i = salud(ac); if (i) *(volatile short *)(i - 0xd0 + 0xb0) = (short)v; }
+#ifdef LAB
+static int paz;
+#endif
 static int gMia(Q e) { int i; for (i = 0; i < 16; i++) if (MIO[i].h && mioVivo(i) == e) return MIO[i].bando; return 0; }
+/* What eagle vision thinks of somebody: 1 enemy (red) */
+#define TIPO_MARCA 0x142ebb918ull
+static Q marcaDe(Q e) { Q t = 0; return leeq(TIPO_MARCA, &t) && t ? ((Q (*)(Q, Q))0x1400be260)(e, t) : 0; }
+static int esRojo(Q e) { Q m = marcaDe(e); int k; if (!m) return 0; k = *(int *)(m + 0x1f8); if (!k) k = *(int *)(m + 0x98); return k == 1; }
 /* people around the player that are against him and still standing */
-static int hostiles(Q c, float r, Q *v, int m) { Q bu[64], w = 0; Ar a; int i, k, n = 0; memset(&a, 0, sizeof a); a.p = (Q)bu; a.cap = 0x8040; if (!leeq(objeto + 0x10, &w) || !w) return 0; k = F_ALREDEDOR(w, r, &a, 32, 1); for (i = 0; i < k && i < 64 && n < m; i++) { Q e = datosDe(bu[i]); if (e && e != c && (*(int *)(e + 0xd0) & 0x1ff) == 0xa && actor(e) && HOSTIL(e) && !CAIDO(e) && (*(int *)(e + 0xd0) & 0x2000000 /* a soldier: the game counts many civilians as against him too */ || combate(e) || gMia(e) == 2)) v[n++] = e; } return n; }
+static int hostiles(Q c, float r, Q *v, int m) { Q bu[64], w = 0; Ar a; int i, k, n = 0; memset(&a, 0, sizeof a); a.p = (Q)bu; a.cap = 0x8040; if (!leeq(objeto + 0x10, &w) || !w) return 0; k = F_ALREDEDOR(w, r, &a, 32, 1); for (i = 0; i < k && i < 64 && n < m; i++) { Q e = datosDe(bu[i]); if (e && e != c && (*(int *)(e + 0xd0) & 0x1ff) == 0xa && actor(e) && HOSTIL(e) && !CAIDO(e) && (esRojo(e) /* the game counts many civilians as against him too */ || combate(e) || gMia(e) == 2)) v[n++] = e; } return n; }
 static int hayEnemigo(Q c, float r) { Q v[8]; V4 yo_ = donde(c); int i, n = hostiles(c, r, v, 8); for (i = 0; i < n; i++) if (fabsf(donde(v[i]).z - yo_.z) < 9) return 1; return 0; }
+/* The game leaves whoever was looked at in eagle vision painted red for good. This takes the mark off once it's closed */
+static void sinMarcas(Q c) { static ULONGLONG tl; ULONGLONG t = GetTickCount64(); Q bu[64], w = 0; Ar a; int i, k; if (t - tl < 250) return; tl = t; if (aguila(c)) return; memset(&a, 0, sizeof a); a.p = (Q)bu; a.cap = 0x8040; if (!leeq(objeto + 0x10, &w) || !w) return; k = F_ALREDEDOR(w, 90, &a, 60, 1);
+  for (i = 0; i < k && i < 64; i++) { Q e = datosDe(bu[i]), m = e && (*(int *)(e + 0xd0) & 0x1ff) == 0xa ? marcaDe(e) : 0; if (!m || !*(volatile B *)(m + 0x1e0)) continue; ((void (*)(Q))0x140f234f0)(m); /* the game's own way of forgetting somebody */
+#ifdef LAB
+    nota("mark off %llx (now %d %d)", e, *(B *)(m + 0x1d0), *(B *)(m + 0x1e0));
+#endif
+  } }
 static V4 huella[40]; static int nHue; /* where he has walked: the one place that is sure to be good to stand on */
 static volatile LONG adios;
 static void compania(Q c) { static ULONGLONG tl; ULONGLONG t = GetTickCount64(); V4 yo_; Q ene[48]; int i, j, ne = 0, na = 0, hay = 0; if (t - tl < 300) return; tl = t; for (i = 0; i < 16; i++) if (MIO[i].h) hay = 1; if (!hay) { adios = 0; nHue = 0; return; }
@@ -81,7 +100,12 @@ static void compania(Q c) { static ULONGLONG tl; ULONGLONG t = GetTickCount64();
   for (i = 0; i < 16; i++) { Q e = mioVivo(i); if (!e || !actor(e)) continue; if (CAIDO(e)) { if (!MIO[i].tm) MIO[i].tm = t; else if (t - MIO[i].tm > 25000) ((void (*)(Q))0x1400cafc0)(e); continue; } if (MIO[i].bando == 2) { if (lejos(donde(e), yo_) > 130) { ((void (*)(Q))0x1400cafc0)(e); continue; } if (MIO[i].paso > 2) ene[ne++] = e; } else na++; }
   if (na && peleando(c)) { Q v[24]; int n = hostiles(c, 22, v, 24); for (i = 0; i < n; i++) { for (j = 0; j < ne && ene[j] != v[i]; j++); if (j == ne && ne < 48) ene[ne++] = v[i]; } }
   for (i = 0; i < 16; i++) { Mio *m = &MIO[i]; Q e = mioVivo(i), ac, o = 0; V4 p; float d, dm = 1e9f; int quieto; if (!e || m->tm || m->paso < 3 || !(ac = actor(e))) continue; p = donde(e); d = lejos(p, yo_); if (lejos(p, m->u) > .6f) { m->u = p; m->tq = t; } quieto = t - m->tq > 3500;
+#ifdef LAB
+    if (paz && m->bando == 2) continue;
+#endif
     if (m->bando == 2) { if (!m->tp || (quieto && d > 3.5f && t - m->tp > 5000)) { m->tp = t; m->tq = t; pelea(e, ac, c); } continue; }
+    /* allies don't fall, and each exchange wears their rival down until one hit is enough */
+    { Q x = ac; int mx = 0, v; F_INV(&x, 1); v = vidaDe(ac, &mx); if (v > 0 && v < mx) ponVida(ac, mx); } if (m->contra && t - m->tg > 1400) for (j = 0; j < ne; j++) if (ene[j] == m->contra && lejos(donde(ene[j]), p) < 3.2f && combate(e) && combate(ene[j])) { Q r = actor(ene[j]); int mx, v = r ? vidaDe(r, &mx) : -1; m->tg = t; if (v > 1 && mx > 0) { v -= mx * 3 / 10 + 1; ponVida(r, v < 1 ? 1 : v); } }
     /* an ally: whoever is after Shay, sharing them out among all; and with nobody left, back to him */
     for (j = 0; j < ne; j++) if (lejos(donde(ene[j]), yo_) < 30) { int k; float x = lejos(donde(ene[j]), p); if (ene[j] == m->contra) x -= 6; for (k = 0; k < 16; k++) if (k != i && MIO[k].h && MIO[k].bando == 1 && !MIO[k].tm && MIO[k].contra == ene[j]) x += 5; if (x < dm) { dm = x; o = ene[j]; } }
     if (o) { if (o != m->contra ? t - m->tp > 1200 : quieto && lejos(donde(o), p) > 3 && t - m->tp > 4000) { int r = pelea(e, ac, o); m->tp = t; m->tq = t; m->contra = o; m->sigue = 0; (void)r;
