@@ -12,6 +12,8 @@ La forma fácil de instalarlo es [Latinízalo](https://github.com/RFC12/Latiniza
 
 ## Instalar desde el zip
 
+El zip con instalador está en [Releases](https://github.com/RFC12/Latinizalo/releases/tag/rogue-v2.6.0). Los de Nexus Mods llevan solo los archivos del mod y se copian a mano.
+
 1. Extrae todo el zip.
 2. Cierra el juego y abre `INSTALL.bat`: 1 instala o actualiza, 2 comprueba si el mapa cambia, 3 lo quita.
 
