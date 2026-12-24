@@ -77,20 +77,29 @@ static int escondido(Q c);
 #ifdef LAB
 static int labAuto;
 #endif
-static void cuidaCap(Q c) { static ULONGLONG tl, tq, tp, tc, te, ts; static V4 u; static float vel_; static int antesQ = -1; static ULONGLONG tOn, tMueve; int trig; ULONGLONG t = GetTickCount64(); int q, esc; Q h; V4 p; if ((!capucha && mano != 1) || t - tl < 45) return;
+static volatile ULONGLONG tCorre; /* the run button, with the stick or the keys pushed: known before he has even started */
+static int hayEnemigo(Q c, float r); static int aguila(Q c) { Q m, g; return leeq(c + 0x70, &m) && m && leeq(m + 0xe88, &g) && g && *(volatile B *)(g + 0x38) & 1; } static int suelo(Q, V4, float, float, V4 *);
+/* Nothing under his feet and not falling: up a wall, on a branch, hanging from a ledge */
+static int trepa(Q c, V4 p, ULONGLONG t) { static ULONGLONG tl, t0; static float z; static int r; V4 g; float vz; if (t - tl < 90) return r; vz = tl && t - tl < 600 ? (p.z - z) * 1000 / (t - tl) : 0; tl = t; z = p.z; if (p.z < .8f || vz < -5 || suelo(c, p, .6f, .9f, &g)) { t0 = 0; return r = 0; } if (!t0) t0 = t; return r = t - t0 > 220; }
+static void cuidaCap(Q c) { static ULONGLONG tl, tq, tp, tc, te, ts, tn, tv, tb, tMal; static V4 u; static float vel_; static int antesQ = -1; int trig = 0; ULONGLONG t = GetTickCount64(); int q, esc; Q h; V4 p; if ((!capucha && mano != 1) || t - tl < 45) return;
 #ifdef LAB
   if (!labAuto) return; /* the lab moves it by hand */
 #endif
-  p = donde(c); if (t > tq && t - tq < 1500) { float v = lejos(p, u) * 1000 / (t - tq); vel_ += ((v > 14 ? vel_ : v) - vel_) * .35f; } u = p; tq = t; tl = t; if (!(h = cap(c))) return;
-  if (peleando(c)) tp = t; if (vel_ > 4.2f) { if (!tc) tc = t; if (t - tc > 120) ts = t; } else tc = 0; if (escondido(c)) te = t; esc = cine(0) > 0;
-  trig = (quiero[T_CPEL] && tp && t - tp < 1000) || (quiero[T_CCOR] && ts && t - ts < 1000) || (quiero[T_CESC] && te && t - te < 1000); if (trig) tOn = t; if (trig || vel_ > .35f) tMueve = t;
-  /* once it's on it stays on while he runs, climbs or walks: it only comes down after standing calm for a while */
-  q = capucha != 1 ? capucha == 2 : esc ? quiero[T_CCIN] : ((Q (*)(Q))0x141e57b80)(objeto) ? quiero[T_CTIM] : trig || (tOn && puesta(h) && t - tMueve < 9000); q = q != 0; if (!q) tOn = 0;
-  if (mano == 2 && q && !antesQ) mano = 0; antesQ = q; if (mano) q = mano == 1; if (!gesto.t && puesta(h) != q) ponCap(h, q, esc); }
+  p = donde(c); if (t > tq && t - tq < 1500) { float v = lejos(p, u) * 1000 / (t - tq); vel_ += ((v > 14 ? vel_ : v) - vel_) * .5f; } u = p; tq = t; tl = t; if (!(h = cap(c))) return; esc = cine(0) > 0;
+  /* why it would be up, each with the time it lasts after the reason is gone */
+  if (peleando(c)) tp = t; if (t - tn > 350) { tn = t; if (quiero[T_CPEL] && hayEnemigo(c, puesta(h) ? 20 : 15)) tb = t; } if ((t - tCorre < 160 && vel_ > .5f) || vel_ > 3.7f || (vel_ > 2.7f && t - ts < 300)) ts = t; if (escondido(c)) te = t; if (trepa(c, p, t)) tv = t; if (aguila(c)) tc = t;
+#define HACE(x, ms) (x && t - x < ms)
+  if (quiero[T_CPEL]) trig |= HACE(tp, 2500) || HACE(tb, 1500) ? 1 : 0; if (quiero[T_CCOR]) trig |= HACE(ts, 350) ? 2 : 0; if (quiero[T_CESC]) trig |= (HACE(te, 900) ? 4 : 0) | (HACE(tv, 700) ? 8 : 0) | (HACE(tc, 300) ? 16 : 0);
+#ifdef LAB
+  { static int antes; if (trig != antes) nota("hood reasons %d (v%.1f)", trig, vel_); antes = trig; }
+#endif
+  q = capucha != 1 ? capucha == 2 : esc ? quiero[T_CCIN] : ((Q (*)(Q))0x141e57b80)(objeto) ? quiero[T_CTIM] : trig; q = q != 0;
+  if (mano == 2 && q && !antesQ) mano = 0; antesQ = q; if (mano) q = mano == 1; if (gesto.t || puesta(h) == q) { tMal = 0; return; }
+  if (ponCap(h, q, esc)) tMal = 0; else if (!tMal) tMal = t; else if (t - tMal > 250) { ponCap(h, q, 1); tMal = 0; } } /* hanging from a wall he has no free hands */
 
 static int escondido(Q c) { unsigned v[16]; return estados(c, v) && v[0] >> 7 & 1; } /* in a bush, a haystack...: seen in game, on when going in and off when coming out */
 #ifdef LAB
-static void verEstados(Q c) { static unsigned u[16]; unsigned v[16]; char z[600] = ""; int i, l = 0; static ULONGLONG t; if (GetTickCount64() - t < 150) return; t = GetTickCount64(); if (!estados(c, v)) return; for (i = 0; i < 512; i++) if ((v[i / 32] ^ u[i / 32]) >> (i % 32) & 1 && l < 560) l += snprintf(z + l, 600 - l, "%c%d ", v[i / 32] >> (i % 32) & 1 ? '+' : '-', i); if (l) nota("st %s", z); memcpy(u, v, 64); }
+static void verEstados(Q c) { static unsigned u[16]; unsigned v[16]; char z[600] = ""; int i, l = 0; static ULONGLONG t; if (GetTickCount64() - t < 150) return; t = GetTickCount64(); if (!estados(c, v)) return; for (i = 0; i < 512; i++) if ((v[i / 32] ^ u[i / 32]) >> (i % 32) & 1 && l < 560) l += snprintf(z + l, 600 - l, "%c%d ", v[i / 32] >> (i % 32) & 1 ? '+' : '-', i); { static V4 pa; V4 p = donde(c); float d = lejos(p, pa); if (l || d > .05f) nota("st z%.2f v%.1f %s", p.z, d / .15f, z); pa = p; } memcpy(u, v, 64); }
 #else
 #define verEstados(c) (void)0
 #endif

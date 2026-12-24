@@ -30,7 +30,7 @@ typedef int(*Mete)(Q*,int,int,B,B,B); typedef int(*Eq)(Q*,int,int); typedef int(
 #define F_METE ((Mete)0x1412fb4c0)
 #define F_CUENTA ((Cu)0x1412fbc70)
 #define F_TOPE ((Cu)0x1412fbce0)
-#define VERSION_MENU "2.6.0"
+#define VERSION_MENU "2.7.0"
 #include "busca.h"
 static volatile ULONGLONG tViva; static volatile Q objeto; static volatile LONG ticks; static DWORD tidP; static volatile LONG nP;
 
@@ -62,7 +62,16 @@ static const B MAT[]={1,50,51,52,53,54}; static volatile LONG hayMat[6],topeMat[
 static int rellena(Q e){ int t=0; for(unsigned i=0;i<sizeof MUN;i++){ int n=0,m=0; Q a=e; if(F_CUENTA(&a,MUN[i],&n)==3) continue; a=e; if(F_TOPE(&a,MUN[i],&m)==3) continue; if(m>0&&m<5000&&n<m){ a=e; F_METE(&a,m-n,MUN[i],0,0,1); t+=m-n; } } return t; }
 static ULONGLONG tM; 
 #include "viaje.h"
+#ifdef LAB
+static void volcado(const char *w, Q a, int n);
+#endif
+static const char*clase(Q ob);
 #include "gente.h"
+static volatile Q mundoIA; static Q pideCf; static int pideCfN,pideVen,pideFuera,pideCasa; static int leei(Q a);
+#ifdef LAB
+static const char*clase(Q ob){ static char nm[8][64]; static int g; char*n=nm[g++&7]; Q v=0,f=0,t=0,p=0; SIZE_T r; *n=0; if(!leeq(ob,&v)||v<0x142351000ull||v>0x142d00000ull||!leeq(v+0x28,&f)||f<0x140001000ull||f>0x142350000ull) return n; if(*(B*)f==0x48&&((B*)f)[1]==0x8b&&((B*)f)[2]==5){ leeq(lee(f+3),&t); if(t) leeq(t+0x18,&p); if(p&&ReadProcessMemory(GetCurrentProcess(),(void*)p,n,60,&r)) n[60]=0; for(char*q=n;*q;q++) if(*q<32||*q>126){ *q=0; break; } } return n; }
+static void retrato(const char*w,Q ob,int t){ char z[1200]; int i,l=0; for(i=0;i<t&&l<1100;i+=8){ Q x=0,d=0,id=0; const char*n; if(!leeq(ob+i,&x)||x<0x10000) { if(x) l+=snprintf(z+l,1200-l," %x=%llx",i,x); continue; } n=clase(x); if(*n){ l+=snprintf(z+l,1200-l," %x:%s",i,n); continue; } if(x==VACIO) continue; if(leeq(x+0x10,&id)&&id>1000&&id<400000000000ull&&(leeq(x,&d),1)&&(!d||*clase(d))){ l+=snprintf(z+l,1200-l," %x:#%llu%s%s",i,id,d?" ":"",d?clase(d):""); continue; } if(leeq(x,&d)&&*(n=clase(d))) { l+=snprintf(z+l,1200-l," %x:[%s..",i,n); continue; } l+=snprintf(z+l,1200-l," %x=%llx",i,x); } nota("%s %llx %s:%s",w,ob,clase(ob),z); }
+#endif
 static void hazlo(Orden*o,Q c,Q e){
  int r=-1; Q ee=e; if(!strcmp(o->q,"curar")){ man(0x141ea75a0,1); r=1; }
  else if(!strncmp(o->q,"obj",3)){ r=F_METE(&ee,o->n,atoi(o->q+3),1,0,1); nMat++; }
@@ -71,6 +80,29 @@ static void hazlo(Orden*o,Q c,Q e){
  else if(!strcmp(o->q,"pj")) r=ponPj(o->n);
 
 #ifdef LAB
+ else if(!strcmp(o->q,"cerca")){ Q bu[64]; Ar r2; Q w=0; int i,k; memset(&r2,0,sizeof r2); r2.p=(Q)bu; r2.cap=0x8040; leeq(objeto+0x10,&w); k=((int(*)(Q,float,Ar*,int,B))0x141656700)(w,(float)o->n,&r2,32,1); nota("%d near",k); for(i=0;i<k&&i<64;i++){ Q en=datosDe(bu[i]),x=0,f=0; V4 p; if(!en) continue; p=donde(en); leeq(en+0x130,&x); if(x) leeq(x+0x30,&x); if(x) f=((Q(*)(Q))0x14134e720)(en); nota(" ent %llx kind %x at %.1f %.1f (%.1f) actor %llx own %d faction %llx hostile %d",en,leei(en+0xd0),p.x,p.y,lejos(p,donde(c)),x,x?((B(*)(Q))0x141204c20)(x):-1,f,((B(*)(Q))0x14135c0e0)(en)); { Q ai=((Q(*)(Q))0x1400c15f0)(en),ce=0; if(ai){ retrato("  AI",ai,0x130); leeq(ai+0x40,&ce); } retrato("  AC",x,0x170); for(int of=0x10;of<=0xc8;of+=8){ Q li=0,z8=0; int nn; if(!leeq(x+of,&li)||li<0x10000) continue; nn=leei(x+of+10)&0xffff; if(nn<1||nn>60||(leei(x+of+8)&0x3fff)<nn) continue; char z[900]; int l=0; for(int w=0;w<nn&&l<800;w++){ z8=0; leeq(li+w*8,&z8); l+=snprintf(z+l,900-l," %s",clase(z8)); } nota("   list %x (%d):%s",of,nn,z); } { Q a2=0; int nn=leei(en+0x82)&0xffff; char z[1500]; int l=0; leeq(en+0x78,&a2); for(int w=0;w<nn&&w<90&&l<1400;w++){ Q z8=0; leeq(a2+w*8,&z8); l+=snprintf(z+l,1500-l," %s",clase(z8)); } nota("   comps %d:%s",nn,z); } } } { Q f=((Q(*)(Q))0x14134e720)(c); nota(" player %llx kind %x faction %llx",c,leei(c+0xd0),f); if(f) volcado("fac",f,0x48); } }
+ else if(!strcmp(o->q,"bandos")){ int i,j; buscaBandos(); for(i=0;i<nBandos;i++){ char z[200]; int l=0; for(j=0;j<nBandos;j++) l+=snprintf(z+l,200-l,"%d",rivales(bandos[i],bandos[j])); nota(" side %d %llx %s mine %d",i,bandos[i],z,rivales(bandos[i],F_BANDO(c))); volcado("fac",bandos[i],0x48); } }
+ else if(!strncmp(o->q,"ev",2)){ int i; Q g=strtoull(o->q+2,0,16); r=0; for(i=0;i<16;i++){ Q e=mioVivo(i); if(e&&actor(e)){ F_EVENTO(actor(e),leei(g),0); r++; } } }
+ else if(!strcmp(o->q,"comp")){ Q bu[64]; Ar r2; Q w=0; int i,k,c2=0; memset(&r2,0,sizeof r2); r2.p=(Q)bu; r2.cap=0x8040; leeq(objeto+0x10,&w); k=((int(*)(Q,float,Ar*,int,B))0x141656700)(w,(float)o->n,&r2,64,1); for(i=0;i<k&&i<64&&c2<6;i++){ Q en=datosDe(bu[i]),x=0,p1=0; if(!en||(leei(en+0xd0)&0x1ff)!=0xa) continue; x=actor(en); if(!x) continue; c2++; nota("COMP %llx kind %x hostile %d",en,leei(en+0xd0),((B(*)(Q))0x14135c0e0)(en)&1); retrato(" actor",x,0x200); retrato(" actor2",x+0x200,0x200); retrato(" ai",((Q(*)(Q))0x1400c15f0)(en),0xa0); leeq(en+0x130,&p1); retrato(" p130",p1,0xa0); leeq(x+0xc0,&p1); if(p1) retrato(" cfg",p1,0x80); } }
+ else if(!strcmp(o->q,"reac")){ Q bu[64]; Ar r2; Q w=0; int i,k,c2=0; memset(&r2,0,sizeof r2); r2.p=(Q)bu; r2.cap=0x8040; leeq(objeto+0x10,&w); k=((int(*)(Q,float,Ar*,int,B))0x141656700)(w,(float)o->n,&r2,64,1); for(i=0;i<k&&i<64&&c2<8;i++){ Q en=datosDe(bu[i]),x=0,p1=0,li=0; int j,nn; if(!en||(leei(en+0xd0)&0x1ff)!=0xa) continue; x=actor(en); if(!x) continue; c2++; { float*a1=(float*)(en+0x50),*b1=(float*)(objeto+0x50); nota("REAC %llx kind %x hostile %d at %.0f %.0f %.0f from %.0f %.0f %.0f",en,leei(en+0xd0),((B(*)(Q))0x14135c0e0)(en)&1,a1[0],a1[1],a1[2],b1[0],b1[1],b1[2]); } leeq(x+0xe8,&p1); retrato(" reac",p1,0x140); leeq(x+0xf0,&p1); retrato(" perc",p1,0x140); leeq(x+8,&li); nn=*(unsigned short*)(x+0x12); for(j=9;j<11;j++){ Q st=0; leeq(li+j*8,&st); retrato(" st",st,0x40); } } }
+ else if(!strncmp(o->q,"cf",2)){ pideCf=1; pideCfN=o->n; r=1; }
+ else if(!strcmp(o->q,"ven")){ pideVen=o->n; r=1; }
+ else if(!strcmp(o->q,"casa")){ pideCasa=o->n; r=1; }
+ else if(!strncmp(o->q,"tr",2)) r=trae(strtoull(o->q+3,0,10),o->q[2]-'0');
+ else if(!strcmp(o->q,"adios")) adios=1;
+ else if(!strcmp(o->q,"fuera")){ pideFuera=1; r=1; }
+ else if(!strncmp(o->q,"quien",5)){ Q x=strtoull(o->q+5,0,16); static B b[1<<20]; MEMORY_BASIC_INFORMATION m; char*p=0; int k=0; while(VirtualQuery(p,&m,sizeof m)==sizeof m&&k<24){ if(m.State==MEM_COMMIT&&(m.Protect==PAGE_READWRITE||m.Protect==PAGE_WRITECOPY||m.Protect==PAGE_EXECUTE_READWRITE)) for(SIZE_T z=0;z<m.RegionSize&&k<24;z+=1<<20){ SIZE_T r9=0,kk=m.RegionSize-z,i; if(kk>1<<20) kk=1<<20; if((B*)m.BaseAddress+z<b+sizeof b&&(B*)m.BaseAddress+z+kk>b) continue; ReadProcessMemory(GetCurrentProcess(),(char*)m.BaseAddress+z,b,kk,&r9); for(i=0;i+8<=r9&&k<24;i+=8) if(*(Q*)(b+i)>=x&&*(Q*)(b+i)<x+(o->n>1?o->n:1)){ Q at=(Q)m.BaseAddress+z+i; nota("points at it: %llx = %llx",at,*(Q*)(b+i)); k++; } } p=(char*)m.BaseAddress+m.RegionSize; } r=k; }
+ else if(!strcmp(o->q,"mios")){ int i; for(i=0;i<16;i++) if(MIO[i].h){ Q e=mioVivo(i),ac=e?actor(e):0,li=0; char z[600]; int l=0,j,nn; if(!ac||!leeq(ac+8,&li)) continue; nn=*(unsigned short*)(ac+0x12); for(j=0;j<nn&&j<30;j++){ Q st=0,ds=0; leeq(li+j*8,&st); leeq(st+8,&ds); l+=snprintf(z+l,600-l," %llx",ds&0xffff); } nota("mine %d %llx down %d side %d reac %d hostile %d at %.1f %.1f:%s",i,e,((B(*)(Q))0x14135bd30)(e),MIO[i].bando,({ Q rh=0; leeq(ac+0xe8,&rh); rh?*(unsigned short*)(rh+0x12):-1; }),((B(*)(Q))0x14135c0e0)(e)&1,*(float*)(e+0x50),*(float*)(e+0x54),z); } }
+ else if(!strncmp(o->q,"cr",2)){ if(!preparada()) { r=-7; } else r=nace(strtoull(o->q+3,0,10),o->n); { int i; for(i=0;i<8;i++) if(NA[i].fase==1&&!NA[i].bando) NA[i].bando=o->q[2]-'0'; } }
+ else if(!strncmp(o->q,"llama",5)){ man(strtoull(o->q+5,0,16)-0x140000000ull+BASE,o->n); r=1; }
+ else if(!strcmp(o->q,"hora")){ Q k=0x142d3c510ull; if(o->n>=0) *(float*)k=o->n/100.f; volcado("clock",k,0x80); nota("hour %.2f speed %.3f stop %d",*(float*)k,*(float*)(k+0x14),*(int*)(k+8)); }
+ else if(!strncmp(o->q,"vt",2)){ static B b[(1<<20)+0x400]; Q vt=strtoull(o->q+2,0,16),p=0; MEMORY_BASIC_INFORMATION m; char*x=0; int k=0; while(VirtualQuery(x,&m,sizeof m)==sizeof m){ if(m.State==MEM_COMMIT&&m.Type==MEM_PRIVATE&&m.Protect==PAGE_READWRITE) for(SIZE_T z=0;z<m.RegionSize;z+=1<<20){ SIZE_T rr=0,kk=m.RegionSize-z; if(kk>1<<20) kk=1<<20; if((B*)m.BaseAddress+z<b+sizeof b&&(B*)m.BaseAddress+z+kk>b) continue; ReadProcessMemory(GetCurrentProcess(),(char*)m.BaseAddress+z,b,kk,&rr); for(SIZE_T i=0;i+8<=rr;i+=16) if(*(Q*)(b+i)==vt){ p=(Q)m.BaseAddress+z+i; k++; if(k<=o->n) { char t[24]; snprintf(t,24,"%d@%llx",k,p); volcado(t,p,0x1c0); } } } x=(char*)m.BaseAddress+m.RegionSize; } nota("%d of them",k); }
+ else if(!strcmp(o->q,"fichas")){ static B b[(1<<20)+0x400]; MEMORY_BASIC_INFORMATION m; char*x=0; int k=0; while(VirtualQuery(x,&m,sizeof m)==sizeof m){ if(m.State==MEM_COMMIT&&m.Type==MEM_PRIVATE&&m.Protect==PAGE_READWRITE) for(SIZE_T z=0;z<m.RegionSize;z+=1<<20){ SIZE_T rr=0,kk=m.RegionSize-z; if(kk>1<<20) kk=1<<20; if((B*)m.BaseAddress+z<b+sizeof b&&(B*)m.BaseAddress+z+kk>b) continue; ReadProcessMemory(GetCurrentProcess(),(char*)m.BaseAddress+z,b,kk,&rr); for(SIZE_T i=0;i+0x1c0<=rr;i+=16) if(*(Q*)(b+i)==0x1429ca0f0ull){ char t[400]; int l=0,j; Q h,id,own=*(Q*)(b+i+8); k++; for(j=0x18;j<0x1b8;j+=8){ h=*(Q*)(b+i+j); id=0; if(h>0x10000&&h!=VACIO&&leeq(h+0x10,&id)&&id>1000&&id<400000000000ull) { Q dd=0,vt=0; leeq(h,&dd); if(dd) leeq(dd,&vt); l+=snprintf(t+l,400-l," %x:%llu",j,id); } if(l>360) break; } for(j=0x58;j<0x1a0;j+=8) { unsigned v=*(unsigned*)(b+i+j+8); Q pp=*(Q*)(b+i+j); if(pp>0x10000&&pp<0x7fffffffffffull&&(v&0xffff)&&(v>>16)&&(v>>16)<=(v&0x3fff)&&l<380) l+=snprintf(t+l,400-l," [%x]%d",j,v>>16); } { char q9[500]; int l9=0; Q bl=0,ar=*(Q*)(b+i+0x58),t9,i9; unsigned n9=*(unsigned*)(b+i+0x60)>>16; if(*(Q*)(b+i+0x40)!=VACIO) leeq(*(Q*)(b+i+0x40)+0x10,&bl); for(unsigned w=0;w<n9&&w<12;w++){ t9=i9=0; leeq(ar+w*8,&t9); if(t9) i9=*(Q*)t9; l9+=snprintf(q9+l9,500-l9," %llx/%llx",t9&0xffffffff,i9); } nota("F builder %llu tags%s",bl,q9); if(k<=o->n&&n9){ leeq(ar,&t9); retrato("tag",t9,0x40); } } } } x=(char*)m.BaseAddress+m.RegionSize; } nota("%d cards",k); }
+ else if(!strncmp(o->q,"ret",3)) retrato("ret",strtoull(o->q+3,0,16),o->n);
+ else if(!strcmp(o->q,"estados")){ Q bu[64]; Ar r2; Q w=0; int i,k,j; memset(&r2,0,sizeof r2); r2.p=(Q)bu; r2.cap=0x8040; leeq(objeto+0x10,&w); k=((int(*)(Q,float,Ar*,int,B))0x141656700)(w,(float)o->n,&r2,32,1); for(i=0;i<k&&i<64;i++){ Q en=datosDe(bu[i]),x=0,li=0,st,ds; int nn; char z[1400]; int l=0; if(!en) continue; x=actor(en); if(!x||!leeq(x+8,&li)) continue; nn=leei(x+16)>>16&0xffff; if(nn>40) nn=40; { Q rh=0; leeq(x+0xe8,&rh); nota("STATES of %llx kind %x n %d host %d reac %d at %.0f %.0f",en,leei(en+0xd0),nn,((B(*)(Q))0x14135c0e0)(en)&1,rh?*(unsigned short*)(rh+0x12):-1,*(float*)(en+0x50),*(float*)(en+0x54)); } for(j=0;j<nn;j++){ st=ds=0; leeq(li+j*8,&st); leeq(st+8,&ds); if(j<20) { l=snprintf(z,1400,"  %d %llx",j,st); for(int u=0;u<0x40;u+=8){ ds=0; leeq(st+u,&ds); l+=snprintf(z+l,1400-l," %llx",ds); } nota("%s",z); } } } }
+ else if(!strcmp(o->q,"listas")){ int of; for(of=0;of<0x188;of+=8){ Q li=0,p=0,q1=0; int nn; if(!leeq(mundoIA+of,&li)||li<0x10000||!leeq(li,&p)||p<0x10000) continue; nn=leei(li+8)>>16&0xffff; if(!nn||nn>600||nn>(leei(li+8)&0x3fff)) continue; char z[500]; int l=0,w; leeq(p,&q1); for(w=0;w<nn;w++){ Q el=0,en=0; leeq(p+w*8,&el); for(int u=0;u<0x40;u+=8) { leeq(el+u,&en); if(en==NA[0].ent&&en) l+=snprintf(z+l,500-l," MINE at %d(+%x)",w,u); } if(el==NA[0].ent) l+=snprintf(z+l,500-l," MINE=%d",w); } z[l]=0; nota("list %x n %d first %s%s",of,nn,clase(q1),z); retrato("   el",q1,0x60); } }
+ else if(!strncmp(o->q,"ver",3)){ Q p=strtoull(o->q+3,0,16); volcado("mem",p,o->n); }
+ else if(!strcmp(o->q,"dude")){ Q m,t,d; if(leeq(c+0x70,&m)&&m){ t=((Q(*)(void))0x141607060)(); d=((Q(*)(Q,Q))0x140297690)(m,t); nota("debug settings %llx",d); if(d){ volcado("dude",d+0x1c0,0x40); volcado("dude3a0",d+0x3a0,0xb0); } } }
  else if(!strcmp(o->q,"arbol")) verArbol(c,o->n);
  else if(!strcmp(o->q,"vis")) verPiezas(c);
  else if(!strncmp(o->q,"cam",3)) cambiaA=strtoull(o->q+3,0,10);
@@ -90,7 +122,6 @@ static void hazlo(Orden*o,Q c,Q e){
   if(h){ Q y=h-0x1f0,vy=0,g=0,vg=0; leeq(y,&vy); if(vy) g=((Q(*)(Q,int))(*(Q**)y)[0x90/8])(y,0x4b); if(g) leeq(g,&vg); nota("gesture owner vt %llx obj %llx vt %llx",vy,g,vg); if(g) volcado("G",g,0x180); }
 #endif
   if(h) leeq(h,&v); nota("hood %llx allowed %d state %d",h,h?*(B*)(h+0x155):-1,h?((int(*)(Q))(*(Q**)h)[0x6f8/8])(h):-1); if(h&&o->n) { r=ponCap(h,o->n==1||o->n==3,o->n>2); } if(h&&o->n) nota("  -> %d, state %d",r,((int(*)(Q))(*(Q**)h)[0x6f8/8])(h)); }
- else if(!strcmp(o->q,"np")) r=nace(NPC[o->n&7],0);
 
  else if(!strcmp(o->q,"equipo"))r=rellena(e);
  else if(!strcmp(o->q,"calma")){ man(0x141e4e760,1); r=1; }
@@ -111,7 +142,7 @@ static Q eU,cU,vU,vC; /* the player as last seen while playing */
 /* With the pause screen open the game doesn't hand out the player, but he is still there: only money, materials and equipment are handled */
 static void enPausa(void){ Q v,e; ULONGLONG t=GetTickCount64(); static ULONGLONG tm; if(dentro||!eU||persona()) return; if((ci==cf&&t-tm<600)||!leeq(cU,&v)||v!=vC||!vC||ente(cU)!=eU||!leeq(eU,&v)||v!=vU) return;
  if(__builtin_setjmp(salta)){ if(hiloEs){ *hiloEs=hiloEra; hiloEs=0; } nota("fallo en pausa %llx",dondeF); if(cf<ci)cf++; return; } dentro=1; tm=t; if(fallos<8){ while(cf<ci){ Orden o=cola[cf%32]; if(strncmp(o.q,"obj",3)&&strcmp(o.q,"equipo")) break; cf++; hazlo(&o,cU,eU); } for(int i=0;i<6;i++){ int n=0; e=eU; F_CUENTA(&e,MAT[i],&n); hayMat[i]=n; } tViva=t; } dentro=0; }
-enum{ P_VIAJA=NT,P_CAPUCHA,P_OBJETIVO,P_COSAS,P_TODAS }; static const char*PARTE[]={"travel","hood","goals on the map","resources","hood for every outfit"};
+enum{ P_VIAJA=NT,P_CAPUCHA,P_OBJETIVO,P_COSAS,P_TODAS,P_GENTE }; static const char*PARTE[]={"travel","hood","goals on the map","resources","hood for every outfit","people"};
 static void trabaja(void){
  if(dentro) return; ULONGLONG t=GetTickCount64(); static ULONGLONG t0,tc; if(quiero[T_CINE]&&t-tc>250){ tc=t; cine(1); } if(t-t0<(vj.fase?15:gesto.t?20:45)&&ci==cf) return; t0=t; Q c=persona(); if(!c) return; Q e=ente(c); if(!e) return; ticks++; tViva=t; if(raiz&&t-tRaiz>3000) raiz=0; eU=e; cU=c; vU=vC=0; leeq(e,&vU); leeq(c,&vC);
  if(__builtin_setjmp(salta)){ if(hiloEs){ *hiloEs=hiloEra; hiloEs=0; } { char z[400]; int l=0,i; for(i=0;i<nPila;i++) l+=snprintf(z+l,400-l," %llx",pilaF[i]-BASE); nota("  from%s | %llx %llx %llx %llx",z,regF[0],regF[1],regF[2],regF[3]); } if(culpa>=0&&culpa<64&&++roto[culpa]>=3){ nota("Turned off by itself: %s (it failed 3 times, last at %llx)",culpa<NT?NOM[culpa]:PARTE[culpa-NT],dondeF-BASE); if(culpa<NT) quiero[culpa]=0; } else nota("Something failed at %llx doing %s, trying again",dondeF-BASE,culpa<0?"?":culpa<NT?NOM[culpa]:PARTE[culpa-NT]); culpa=-1; return; } dentro=1; Q ee=e;
@@ -124,7 +155,7 @@ static void trabaja(void){
 #ifdef LAB
   { static ULONGLONG tl; if(t-tl>700){ tl=t; int l=snprintf(labo,sizeof labo,"inv=%d aire=%d barco=%llx pos=%.1f %.1f %.1f ",E_INV(e),E_AIRE(e),barco(c),*(float*)(c+0x50),*(float*)(c+0x54),*(float*)(c+0x58)); Q z=((Q(*)(Q))0x141e7ee40)(objeto); l+=snprintf(labo+l,sizeof labo-l,"invis=%d ",z?*(B*)(z+0x48):-1); { Q a=barco(c); if(a){ Q s=((Q(*)(Q,int))0x140f23980)(a,0); l+=snprintf(labo+l,sizeof labo-l,"bvisible=%d ",s?*(B*)(s+0x7e4):-1); s=((Q(*)(Q,Q))0x1400be260)(a,((Q(*)(void))0x141002040)()); if(s) l+=snprintf(labo+l,sizeof labo-l,"viento=%d ",(*(B(***)(Q))s)[0x3b0/8](s)); } { Q t2=((Q(*)(Q))0x141e57b80)(objeto); l+=snprintf(labo+l,sizeof labo-l,"timon=%llx ",t2); if(t2)a=t2; } if(a){ Q s=((Q(*)(Q,int))0x140f78760)(a,0); if(s) l+=snprintf(labo+l,sizeof labo-l,"binv=%d ",(*(B(***)(Q))s)[0x338/8](s)); } } for(int k=1;k<81;k++){ int n=0,m=0; ee=e; if(F_CUENTA(&ee,k,&n)==3) continue; ee=e; F_TOPE(&ee,k,&m); if(n||m) l+=snprintf(labo+l,sizeof labo-l,"%d=%d/%d ",k,n,m); } } }
 #endif
-  culpa=P_VIAJA; if(roto[culpa]<3) sigue(c); culpa=P_CAPUCHA; if(roto[culpa]<3){ cuidaCap(c); sigueGesto(c); } culpa=P_TODAS; if(roto[culpa]<3) capTodas(c,quiero[T_CTOD]); culpa=P_OBJETIVO;
+  culpa=P_VIAJA; if(roto[culpa]<3) sigue(c); culpa=P_CAPUCHA; if(roto[culpa]<3){ cuidaCap(c); sigueGesto(c); } culpa=P_TODAS; if(roto[culpa]<3) capTodas(c,quiero[T_CTOD]); culpa=P_GENTE; if(roto[culpa]<3) llegan(c); culpa=P_OBJETIVO;
 #ifdef LAB
   labPiezas(c);
 #endif
@@ -142,7 +173,31 @@ static BOOL (WINAPI*rP)(LPMSG,HWND,UINT,UINT,UINT); static int traga(LPMSG); sta
 #endif
   nP++; trabaja(); BOOL y=rP(m,w,a,b,c); if(y&&(c&PM_REMOVE)) traga(m); return y; }
 static void*pon(Q a,void*f){ void*v=*(void**)a; DWORD o; VirtualProtect((void*)a,8,PAGE_READWRITE,&o); *(void*volatile*)a=f; VirtualProtect((void*)a,8,o,&o); return v; }
-static void naceAqui(void){ static volatile LONG ya; Q c; if(!nacen||dentro||InterlockedExchange(&ya,1)) return; c=persona(); if(c){ if(__builtin_setjmp(salta)){ nota("Birth: fault at %llx",dondeF); naceDeja(); } else { dentro=1; naceSigue(c); } dentro=0; } ya=0; }
+static void miosAqui(void){ static volatile LONG ya; Q c; if(malas>2||dentro||InterlockedExchange(&ya,1)) return; c=persona(); if(c){ if(__builtin_setjmp(salta)){ malas++; char z[400]; int l=0,i; for(i=0;i<nPila;i++) l+=snprintf(z+l,400-l," %llx",pilaF[i]); nota("Mine: fault at %llx from%s | %llx %llx %llx %llx",dondeF,z,regF[0],regF[1],regF[2],regF[3]); } else { dentro=1; despierta(); compania(c);
+#ifdef LAB
+ if(pideCasa){ int i; static V4 A0; if(pideCasa==1) A0=donde(c); for(i=0;i<16&&pideCasa==2;i++){ Q e=mioVivo(i); if(e) pon4(e,A0); } pideCasa=0; }
+ if(pideFuera){ int i; pideFuera=0; for(i=0;i<16;i++){ Q e=mioVivo(i); if(e){ nota("  out %d",i); ((void(*)(Q))0x1400cafc0)(e); } } }
+ if(pideVen){ int i,n=pideVen; pideVen=0; for(i=0;i<16;i++){ Q e=mioVivo(i),ac=e?actor(e):0; if(ac) nota("  goes %d",ve(ac,c,n%100,n/100%100,n/10000)); } }
+ if(pideCf){ int i,j; pideCf=0; for(i=0;i<16;i++){ Q e=mioVivo(i),ac=e?actor(e):0,o=0; if(!ac) continue; if(MIO[i].bando==2) o=c; else for(j=0;j<16;j++) if(MIO[j].bando==2&&mioVivo(j)&&(pideCfN!=1||j)) o=mioVivo(j); if(o) nota("  fight %d vs %llx: %d",i,o,pelea(e,ac,o)); } }
+#endif
+ } dentro=0; } ya=0; }
+static void naceAqui(void){ static volatile LONG ya; Q c; if(!nacen||dentro||InterlockedExchange(&ya,1)) return; c=persona(); if(c){ if(__builtin_setjmp(salta)){ malas++; { char z[400]; int l=0,i; for(i=0;i<nPila;i++) l+=snprintf(z+l,400-l," %llx",pilaF[i]); nota("Birth: fault at %llx from%s | %llx %llx %llx %llx",dondeF,z,regF[0],regF[1],regF[2],regF[3]); } if(hiloEs){ *hiloEs=hiloEra; hiloEs=0; } naceDeja(); } else { dentro=1; naceSigue(c); } dentro=0; } ya=0; }
+/* once per frame, just before the game shares out the work of everybody's head: the right moment for adding people */
+#ifdef LAB
+static Q (*oRH)(Q,Q); static Q hRH(Q h,Q b){ static volatile LONG nR; if(nR<14){ void*p[24]; char z[600]; int i,l=0,n; InterlockedIncrement(&nR); n=RtlCaptureStackBackTrace(1,24,p,0); for(i=0;i<n;i++) l+=snprintf(z+l,600-l," %llx",(Q)p[i]); nota("REACT ON %llx:%s",h,z); } return oRH(h,b); }
+static Q (*oCC)(Q,Q,Q,Q); static Q hCC(Q h,Q b,Q x,Q y){ static volatile LONG nR; if(nR<12){ void*p[24]; char z[600]; int i,l=0,n; InterlockedIncrement(&nR); n=RtlCaptureStackBackTrace(1,24,p,0); for(i=0;i<n;i++) l+=snprintf(z+l,600-l," %llx",(Q)p[i]); retrato("CONFLICT ON",h,0xf8); nota("  of %llx:%s",persona(),z); } return oCC(h,b,x,y); }
+static Q (*oCL)(Q,Q,Q,Q); static Q hCL(Q h,Q b,Q x,Q y){ static volatile LONG nR; Q r=oCL(h,b,x,y); if(nR<10){ void*p[30]; char z[800]; int i,l=0,n; InterlockedIncrement(&nR); n=RtlCaptureStackBackTrace(1,30,p,0); for(i=0;i<n;i++) l+=snprintf(z+l,800-l," %llx",(Q)p[i]); retrato("CLONED",h,0xf8); nota("  into %llx args %llx %llx by:%s",r,b,x,z); } return r; }
+static Q (*oNC)(Q,Q,Q,Q); static Q hNC(Q h,Q b,Q x,Q y){ static volatile LONG nR; Q r=oNC(h,b,x,y); if(nR<10){ void*p[30]; char z[800]; int i,l=0,n; InterlockedIncrement(&nR); n=RtlCaptureStackBackTrace(1,30,p,0); for(i=0;i<n;i++) l+=snprintf(z+l,800-l," %llx",(Q)p[i]); nota("NEW CONFLICT %llx by:%s",r,z); } return r; }
+static Q (*oFi)(Q,Q); static Q hFi(Q P, Q e){ static volatile LONG nF; Q r=oFi(P,e); if(nF<60&&(leei(e+0xd0)&0x1ff)==0xa){ int k,n; Q l=0; InterlockedIncrement(&nF); n=*(unsigned short*)(P+0x192); leeq(P+0x188,&l); nota("FICHA kind %x of %llx, %d things",leei(e+0xd0),e,n); for(k=0;k<n&&k<8;k++){ Q o=0; retrato("  thing",l+k*0x28,0x28); leeq(l+k*0x28,&o); if(o) retrato("    ",o,0x128); } } return r; }
+#endif
+#define VT_IA (0x142375c58ull+8)   /* once per region: writes down what has to be done in every frame */
+#define F_REPARTE 0x140104ce0ull /* one of those things: the first of everybody's heads */
+static Q (*oRep)(Q,Q,Q,Q); static Q hRep(Q a,Q b,Q c,Q d){
+#ifdef LAB
+ { static LONG n; static DWORD t; n++; if(GetTickCount()-t>10000){ nota("ai frame %ld thread %lu number %d",n,GetCurrentThreadId(),miHilo()?*miHilo():-1); t=GetTickCount(); } }
+#endif
+ mundoIA=a; naceAqui(); miosAqui(); return oRep(a,b,c,d); }
+static Q (*oIA)(Q,Q,Q,Q); static Q hIA(Q a,Q b,Q c,Q d){ Q r=oIA(a,b,c,d),x; int k,n=0; oRep=(void*)F_REPARTE; for(k=0;k<0x1400;k+=8) if(leeq(a+k,&x)&&x==F_REPARTE){ *(Q*)(a+k)=(Q)hRep; n++; } nota("Region: %d",n); return r; }
 static void (*rA)(Q,Q); static void mA(Q o,Q c){
 #ifdef LAB
  { static int v; static DWORD t; if(t!=GetCurrentThreadId()||++v==300){ t=GetCurrentThreadId(); nota("mA thread %lu (%d)",t,v); } }
@@ -151,7 +206,7 @@ static void (*rA)(Q,Q); static void mA(Q o,Q c){
 #ifdef LAB
  { static LONG n; static DWORD t; n++; if(GetTickCount()-t>5000){ nota("mA calls %ld",n); t=GetTickCount(); n=0; } }
 #endif
- naceAqui(); }
+ }
 
 static void busca(void){ char*x=0; MEMORY_BASIC_INFORMATION m; static B b[1<<20]; while(VirtualQuery(x,&m,sizeof m)==sizeof m){ if(m.State==MEM_COMMIT&&m.Type==MEM_PRIVATE&&m.Protect==PAGE_READWRITE) for(SIZE_T o=0;o<m.RegionSize;o+=sizeof b){ SIZE_T r=0,k=m.RegionSize-o<sizeof b?m.RegionSize-o:sizeof b; if((B*)m.BaseAddress+o<=b+sizeof b&&(B*)m.BaseAddress+o+k>=b) continue; ReadProcessMemory(GetCurrentProcess(),(char*)m.BaseAddress+o,b,k,&r); for(SIZE_T i=0;i+0x20<=r;i+=16) if(*(Q*)(b+i)==VT){ Q p=(Q)m.BaseAddress+o+i,a=objeto; objeto=p; if(persona()) return; objeto=a; } } x=(char*)m.BaseAddress+m.RegionSize; } }
 
@@ -165,7 +220,7 @@ static const struct{int t;signed char k;const char*o;int n;B x;}TEC[]={{VK_NUMPA
 static DWORD WINAPI teclas(void*z){ (void)z; static const WORD LG[]={LANG_ENGLISH,LANG_SPANISH,LANG_PORTUGUESE,LANG_FRENCH,LANG_ITALIAN,LANG_GERMAN,LANG_POLISH,LANG_RUSSIAN,LANG_CHINESE}; for(int i=0;i<9;i++) if(PRIMARYLANGID(GetUserDefaultUILanguage())==LG[i]) idi=i;
  WNDCLASSW c={0}; c.lpfnWndProc=pinta; c.hInstance=yo; c.lpszClassName=L"RogueOverhaulAviso"; RegisterClassW(&c); av=CreateWindowExW(WS_EX_TOPMOST|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW|WS_EX_TRANSPARENT|WS_EX_LAYERED,c.lpszClassName,L"",WS_POPUP,0,0,10,10,0,0,yo,0); SetLayeredWindowAttributes(av,0,235,LWA_ALPHA); B antes[16]={0};
  for(;;){ MSG m; while(PeekMessageW(&m,0,0,0,PM_REMOVE)) DispatchMessageW(&m); if(hasta&&GetTickCount64()>hasta){ hasta=0; ShowWindow(av,SW_HIDE); }
-  if(!juego||!IsWindow(juego)){ juego=0; EnumWindows(mia,0); } if(juego&&GetForegroundWindow()==juego) for(unsigned i=0;i<sizeof TEC/sizeof*TEC;i++){ B y=(GetAsyncKeyState(TEC[i].t)&0x8000)!=0; if(y&&!antes[i]&&!menuTecla(i)){ wchar_t x[128]; if(TEC[i].k>=0){ int n=!quiero[(int)TEC[i].k]; quiero[(int)TEC[i].k]=n; if(TEC[i].k==T_VIDA) quiero[T_BVIDA]=n; _snwprintf(x,127,L"%ls: %ls",TXT[TEC[i].x][idi],SN[!n][idi]); avisa(x); } else { pide(TEC[i].o,TEC[i].n); if(TEC[i].x==6) _snwprintf(x,127,L"%ls +%d",TXT[6][idi],TEC[i].n); else _snwprintf(x,127,L"%ls",TXT[TEC[i].x][idi]); avisa(x); } } antes[i]=y; }
+  if(!juego||!IsWindow(juego)){ juego=0; EnumWindows(mia,0); } if(juego&&GetForegroundWindow()==juego&&(GetAsyncKeyState(VK_LSHIFT)&0x8000)&&((GetAsyncKeyState('W')|GetAsyncKeyState('A')|GetAsyncKeyState('S')|GetAsyncKeyState('D'))&0x8000)) tCorre=GetTickCount64(); if(juego&&GetForegroundWindow()==juego) for(unsigned i=0;i<sizeof TEC/sizeof*TEC;i++){ B y=(GetAsyncKeyState(TEC[i].t)&0x8000)!=0; if(y&&!antes[i]&&!menuTecla(i)){ wchar_t x[128]; if(TEC[i].k>=0){ int n=!quiero[(int)TEC[i].k]; quiero[(int)TEC[i].k]=n; if(TEC[i].k==T_VIDA) quiero[T_BVIDA]=n; _snwprintf(x,127,L"%ls: %ls",TXT[TEC[i].x][idi],SN[!n][idi]); avisa(x); } else { pide(TEC[i].o,TEC[i].n); if(TEC[i].x==6) _snwprintf(x,127,L"%ls +%d",TXT[6][idi],TEC[i].n); else _snwprintf(x,127,L"%ls",TXT[TEC[i].x][idi]); avisa(x); } } antes[i]=y; }
   Sleep(25); } return 0; }
 
 #include "menu.h"
@@ -186,7 +241,11 @@ static int di(char*s,int z,char*o){ char q[24]="",v[24]=""; int n=0; int k=sscan
 static DWORD WINAPI tubo(void*z){ for(;;){ HANDLE p=CreateNamedPipeA(TUBO,PIPE_ACCESS_DUPLEX,PIPE_TYPE_BYTE|PIPE_REJECT_REMOTE_CLIENTS,2,4096,4096,0,0); if(p==INVALID_HANDLE_VALUE){ Sleep(2000); continue; } if(ConnectNamedPipe(p,0)||GetLastError()==ERROR_PIPE_CONNECTED){ char b[256],r[4096]; int u=0; DWORD n; while(u<255&&ReadFile(p,b+u,1,&n,0)&&n){ if(b[u]=='\n'){ b[u]=0; int l=di(r,sizeof r,b); if(!WriteFile(p,r,l,&n,0)) break; u=0; } else u++; } } FlushFileBuffers(p); DisconnectNamedPipe(p); CloseHandle(p); } }
 static DWORD WINAPI hilo(void*z){ (void)z;
  InitializeCriticalSection(&cs); AddVectoredExceptionHandler(1,veh); deEntrada(); ficha(); menuPrepara(); CreateThread(0,0,tubo,0,0,0); CreateThread(0,0,teclas,0,0,0); CreateThread(0,0,menuHilo,0,0,0); /* the menu opens in any case */
- buscaTodo(); rP=pon(0x142351888,mP); rA=pon(VT+8*15,mA); oPausa=pon(VT_PAUSA+56,hPausa); oRaiz=pon(VT_RAIZ,hRaiz); CreateThread(0,0,hiloMapa,0,0,0);
+ buscaTodo();
+#ifdef LAB
+ oCL=pon(0x142a8b720+8*3,hCL); oNC=pon(0x143153e58+0x30,hNC); oCC=pon(0x142a8b720+8*8,hCC); oRH=pon(0x142ac9280+8*8,hRH); oFi=pon(0x1429c9eb0+8*21,hFi); pon(0x1429c9fd0+8*21,hFi); pon(0x1429ca0f0+8*21,hFi);
+#endif
+ rP=pon(0x142351888,mP); rA=pon(VT+8*15,mA); oPausa=pon(VT_PAUSA+56,hPausa); oIA=pon(VT_IA,hIA); oRaiz=pon(VT_RAIZ,hRaiz); CreateThread(0,0,hiloMapa,0,0,0);
  oIr=*(void**)0x142351b50ull; oNext=pon(0x142351b28ull,hNext); nota("Ready");
  for(;;){ if(!persona()) busca(); Sleep(persona()?2000:4000); } }
 /* the game itself, whatever its file is called: a big 64-bit program with the video library of the game */

@@ -84,7 +84,16 @@ SALTAR={0x142351000,0x142cff000,0x142d00000,0x144000000}
 fs=[f for f in glob.glob(src+'/*') if f.endswith(('.c','.h')) and os.path.basename(f) in('trucos.c','viaje.h','menu.h','opciones.h','gente.h','busca.h')]
 rx=re.compile(r'0x14[0-9a-f]{7}(?:ull)?\b'); todo={}
 txts={f:open(f).read() for f in fs if not f.endswith('busca.h')}
-for s in txts.values():
+def sinlab(s): # what only the test builds use is not looked for
+    o=[];pila=[]
+    for l in s.split('\n'):
+        t=l.strip()
+        if t.startswith('#if'): pila.append('no' if t.startswith('#ifdef LAB') else '')
+        elif t.startswith('#else') and pila: pila[-1]='' if pila[-1]=='no' else pila[-1]
+        elif t.startswith('#endif') and pila: pila.pop()
+        if 'no' not in pila: o.append(l)
+    return '\n'.join(o)
+for s in map(sinlab,txts.values()):
     for l in rx.findall(s): todo[int(l.rstrip('ul'),16)]=0
 todo=[a for a in sorted(todo) if a not in SALTAR and a!=B]
 L=[];mal=[]
