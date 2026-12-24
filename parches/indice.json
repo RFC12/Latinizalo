@@ -1,5 +1,5 @@
 {
- "revision": 14,
+ "revision": 15,
  "ajustes": "c7442e38303c96ed7d0dab323fb1ea70cc1352059424e5e9975423c1c6fcc071",
  "parches": [
   {
@@ -67,5 +67,5 @@
    "emblema": "d507960f1051c179cdcf2236200bebdc581a7dcc0fd66983444183a22b5c93a0"
   }
  ],
- "mods": "c90213071e835868a57011ba2c47145e743e5ed0d59965f1940b6fcfe585c911"
+ "mods": "d5204ae5ea512a3d81a9d7cd67170b4f0971d4e8e0677c26b25898716fcc7d07"
 }

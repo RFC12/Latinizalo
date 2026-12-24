@@ -10,6 +10,13 @@ La forma fácil de instalarlo es [Latinízalo](https://github.com/RFC12/Latiniza
 | Pantalla ancha | `AC.Rogue.PatchFix.asi`, `.ini` | 21:9 y 32:9, menús incluidos, y sin límite de FPS |
 | Texturas | `AC-Rogue-Sharp-Textures.asi`, `.ini` | Filtrado 16x y más detalle a distancia |
 
+## Instalar desde el zip
+
+1. Extrae todo el zip.
+2. Cierra el juego y abre `INSTALL.bat`: 1 instala o actualiza, 2 comprueba si el mapa cambia, 3 lo quita.
+
+Encuentra el juego en Steam y en Ubisoft Connect, reemplaza las versiones viejas y aparta las copias que quedaron en la carpeta equivocada. Es texto: [`instalador/install.ps1`](instalador/install.ps1).
+
 ## Instalar a mano
 
 1. Cierra el juego.
