@@ -24,5 +24,5 @@ static Cat CATS[] = { C_(C_SHAY, SHAY), C_(C_HOOD, CAPA), C_(C_SHIP, BARCO), C_(
 /* Time of day: the clock of the game itself */
 #define HORA (*(volatile float *)0x142d3c510ull)
 #define OPHORA (&MUNDO[3])
-static const float HORAS[4] = { 7, 12.5f, 18.25f, 23 }; static const wchar_t *const *const FRANJA[4] = { U_T0, U_T1, U_T2, U_T3 };
+static const float HORAS[4] = { 7, 12.5f, 17.3f, 1 }; static const wchar_t *const *const FRANJA[4] = { U_T0, U_T1, U_T2, U_T3 };
 static int franja(void) { float h = HORA; return h >= 5 && h < 10.5f ? 0 : h >= 10.5f && h < 16.5f ? 1 : h >= 16.5f && h < 20.5f ? 2 : 3; }
