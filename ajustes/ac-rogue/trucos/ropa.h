@@ -13,12 +13,12 @@ static int viste(int k) { Q y = quienSoy(), id; int r; if (!y) return -4; if (y 
 #define PIEL_J 75325266674ull
 #define PIEL 60039333528ull
 static Q pielJoven(void) { static Q h; if (!modelo(JOVEN)) return 0; if (!h) { h = F_FUERTE(TABLA, PIEL_J, 0); InterlockedIncrement((LONG *)(h + 0xc)); } return datosDe(h) ? h : 0; }
-static void cuidaRopa(Q c) { static const Q P[4] = { PELO_BAJO, PELO_ALTO, PELO_CORTO, BARBA_J }; ULONGLONG t = GetTickCount64(); Q v[64], h, cara = 0, q, l, w, m[4]; int i, j, k, n, alta, falta = 0; if (t - ropa.t < 500) return;
+static void cuidaRopa(Q c) { static const Q P[4] = { PELO_BAJO, PELO_ALTO, PELO_CORTO, BARBA_J }; ULONGLONG t = GetTickCount64(); Q v[MAXV], h, cara = 0, q, l, w, m[4]; int i, j, k, n, alta, falta = 0; if (t - ropa.t < 500) return;
   if (t - ropa.tv > 700) { static Q ultimo; static ULONGLONG td; Q y; ropa.tv = t; y = quienSoy(); if (y != ultimo || cine(0) || peleando(c)) { ultimo = y; td = t; }
     if (ropa.llevo && y != ropa.llevo) { nota("The game dressed him again: %llu", y); ropa.llevo = 0; if (y && !etapa(y) && comprado(y)) { ropaK = 0; ropaMenu = 1; } }
     if (!ropa.llevo && ropaK && etapa(y) && ropaId(ropaK) != y && t - td > 2500) { nota("Outfit %d back on, over %llu", (int)ropaK, y); viste(ropaK); return; } }
   if (!ropa.llevo || ropa.suyo != JOVEN) return;
-  if (c != ropa.c) { ropa.c = c; ropa.hecho = ropa.van = ropa.pelo = 0; ropa.tl = t; } n = piezas(c, v, 64); (void)h; for (alta = i = 0; i < n; i++) if (idPieza(v[i]) == CAP_SI && !(*(unsigned short *)(v[i] + 0x34) & 8)) alta = 1; /* only when there is one: many of these have none */
+  if (c != ropa.c) { ropa.c = c; ropa.hecho = ropa.van = ropa.pelo = 0; ropa.tl = t; } n = piezas(c, v, MAXV); (void)h; for (alta = i = 0; i < n; i++) if (idPieza(v[i]) == CAP_SI && !(*(unsigned short *)(v[i] + 0x34) & 8)) alta = 1; /* only when there is one: many of these have none */
   if (ropa.hecho) { if (ropa.pelo) for (i = 0; i < n; i++) { Q id = idPieza(v[i]); int ve = id == PELO_BAJO ? !alta : id == PELO_CORTO ? !alta : id == PELO_ALTO || id == PELO ? 0 : -1; /* nothing under the hood: that hair came out through the cloth */ if (ve >= 0 && ve == !!(*(unsigned short *)(v[i] + 0x34) & 8)) veVer(v[i], ve); } return; }
   if (ropa.van > 2) return; for (j = 0; j < 4; j++) if (!(m[j] = modelo(P[j]))) falta = 1; if (!(w = pielJoven())) falta = 1; if (falta) { ropa.tl = t; return; } if (t - ropa.tl < 500) return;
   for (i = 0; i < n; i++) { Q id = idPieza(v[i]); if (id == 60039333567ull) cara = v[i]; if (id == PELO) ropa.pelo = ropa.llevo != 93689738224ull; /* the admiral's hat is made for the short hair it comes with */ } if (!cara || !leeq(cara + 0x20, &q) || !q ) return; ropa.van++;
