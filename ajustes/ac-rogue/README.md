@@ -6,13 +6,13 @@ La forma fácil de instalarlo es [Latinízalo](https://github.com/RFC12/Latiniza
 | --- | --- | --- |
 | HUD y menús | `AC-Rogue-Menu-Background.asi`, `.ini` | Minimapa y mapa como carta náutica, iconos a color, vida roja, menús en rojo y negro, botones de DualSense, Xbox o PlayStation |
 | Ratón | `AC-Rogue-Menu-Pointer.asi`, `.ini` | Elige justo lo que señalas, también en 21:9 |
-| Trucos (aparte) | `AC-Rogue-Cheats.asi` | Invulnerable, munición, dinero, viajes, hora del día, capucha automática, selector de trajes y armas con imagen, y aliados y enemigos que aparecen donde estás; solo para un jugador. Se manejan desde Rogue Overhaul o con el teclado numérico |
+| Trucos (aparte) | `AC-Rogue-Cheats.asi` | Invulnerable, munición, dinero, viajes, hora del día, capucha automática, selector de trajes y armas con imagen, y aliados que corren, trepan y pelean a tu ritmo, y enemigos que aparecen donde estás; solo para un jugador. Se manejan desde Rogue Overhaul o con el teclado numérico |
 | Pantalla ancha | `AC.Rogue.PatchFix.asi`, `.ini` | 21:9 y 32:9, menús incluidos, y sin límite de FPS |
 | Texturas | `AC-Rogue-Sharp-Textures.asi`, `.ini` | Filtrado 16x y más detalle a distancia |
 
 ## Instalar desde el zip
 
-El zip con instalador está en [Releases](https://github.com/RFC12/Latinizalo/releases/tag/rogue-v2.9.0). Los de Nexus Mods llevan solo los archivos del mod y se copian a mano.
+El zip con instalador está en [Releases](https://github.com/RFC12/Latinizalo/releases/tag/rogue-v2.9.1). Los de Nexus Mods llevan solo los archivos del mod y se copian a mano.
 
 1. Extrae todo el zip.
 2. Cierra el juego y abre `INSTALL.bat`: 1 instala o actualiza, 2 comprueba si el mapa cambia, 3 lo quita.

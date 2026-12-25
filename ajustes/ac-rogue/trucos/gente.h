@@ -28,16 +28,18 @@ static Q actor(Q en) { Q x = 0; return leeq(en + 0x130, &x) && x && leeq(x + 0x3
 #define EV_DESPIERTA (*(int *)0x143295b38ull)
 #define EV_LIBRE (*(int *)0x143295b4cull)   /* does as it sees fit */
 static Q laArma; static int laRanura;
-typedef struct { Q h; int bando, paso; ULONGLONG t; Q arma[4]; int sitio[4], nA; Q contra; ULONGLONG tp, tq, tm, tg; V4 u; int sigue; } Mio; static Mio MIO[16];
+typedef struct { Q h; int bando, paso; ULONGLONG t; Q arma[4]; int sitio[4], nA; Q contra; ULONGLONG tp, tq, tm, tg; V4 u; int sigue, paso2; float dm; ULONGLONG td, tno, tr; Q no; V4 ul; float vl; } Mio; static Mio MIO[16];
 static Q mioVivo(int i) { return MIO[i].h ? datosDe(MIO[i].h) : 0; }
 /* Walks up to someone, the way the game has its hired men do it */
 static int ve(Q ac, Q quien, int paso, int modo, int cerca) { Q x, nv = 0, h = 0, *v; int r = 9; V4 z __attribute__((aligned(16))) = { 0, 0, 0, 0 }; x = ((Q (*)(Q))0x140101960)(ac); if (!x || !leeq(x + 0xe8, &nv) || !nv || !leeq(quien + 0x108, &h) || !h) return -1; v = *(Q **)nv;
   if (((int (*)(Q))v[0xf8 / 8])(nv) != 1) ((B (*)(Q, int, int, int, int *))v[0x80 / 8])(nv, 1, 0, 0, 0); r = ((int (*)(Q))v[0xf8 / 8])(nv); if (r == 1) { Q p = ((Q (*)(Q))v[0xf0 / 8])(nv); if (p) { ((void (*)(Q, int))0x141655a30)(p, cerca); *(int *)(p + 0x184) = modo; } }
   { int res = -1; ((void (*)(Q, Q *, int, V4 *, int, float, int *))v[0x1a8 / 8])(nv, &h, paso, &z, 1, 3.4028235e38f, &res); return r * 100 + res; } }
+/* The pace of whoever is already following: 2 walks, 4 jogs, 5 runs, 6 sprints. It's changed on the way, without making him think the path again */
+static int marcha(Q ac, int modo) { Q x, nv = 0, p, *v; x = ((Q (*)(Q))0x140101960)(ac); if (!x || !leeq(x + 0xe8, &nv) || !nv) return 0; v = *(Q **)nv; if (((int (*)(Q))v[0xf8 / 8])(nv) != 1 || !(p = ((Q (*)(Q))v[0xf0 / 8])(nv))) return 0; *(volatile int *)(p + 0x184) = modo; return 1; }
 /* Starts a fight: the five steps of the game's own "instant fight". It knows by itself if it's an enemy or someone helping */
 #define EV_NEUTRO (*(int *)0x143295b40ull)
 static int pelea(Q en, Q ac, Q contra) { Q h, hc, t, cl; if (!leeq(en + 0x108, &h) || !h || !leeq(contra + 0x108, &t) || !t) return -1; F_EVENTO(ac, EV_NEUTRO, 0); hc = h; InterlockedIncrement((LONG *)(h + 8)); ((void (*)(Q *))0x1400eb3b0)(&hc); ((void (*)(Q *))0x1400f6a70)(&h); cl = ((Q (*)(Q *, Q *, Q, B, B))0x141361660)(&h, &t, 0, 1, 1); if (!cl) { F_EVENTO(ac, EV_LIBRE, 0); return 0; } ((void (*)(Q *, Q))0x1400f69a0)(&h, cl); return 1; }
-static void apunta(Q e, int bando, Q *arma, int *sitio, int nA) { int i, k; Q h; if (!leeq(e + 0x108, &h) || !h) return; for (i = 0; i < 16 && MIO[i].h; i++); if (i == 16) for (i = 0; i < 16 && !MIO[i].tm; i++); if (i == 16) return; InterlockedIncrement((LONG *)(h + 8)); MIO[i].bando = bando; for (k = 0; k < nA; k++) { MIO[i].arma[k] = arma[k]; MIO[i].sitio[k] = sitio[k]; } MIO[i].nA = nA; MIO[i].paso = 0; MIO[i].contra = 0; MIO[i].tp = MIO[i].tm = 0; MIO[i].tq = GetTickCount64(); MIO[i].sigue = 0; MIO[i].t = GetTickCount64(); MIO[i].h = h; }
+static void apunta(Q e, int bando, Q *arma, int *sitio, int nA) { int i, k; Q h; if (!leeq(e + 0x108, &h) || !h) return; for (i = 0; i < 16 && MIO[i].h; i++); if (i == 16) for (i = 0; i < 16 && !MIO[i].tm; i++); if (i == 16) return; InterlockedIncrement((LONG *)(h + 8)); MIO[i].bando = bando; for (k = 0; k < nA; k++) { MIO[i].arma[k] = arma[k]; MIO[i].sitio[k] = sitio[k]; } MIO[i].nA = nA; MIO[i].paso = 0; MIO[i].contra = 0; MIO[i].tp = MIO[i].tm = 0; MIO[i].tq = GetTickCount64(); MIO[i].sigue = 0; MIO[i].paso2 = 0; MIO[i].no = 0; MIO[i].tr = 0; MIO[i].vl = 0; MIO[i].dm = 1e9f; MIO[i].td = GetTickCount64(); MIO[i].t = GetTickCount64(); MIO[i].h = h; }
 static void entrega(Mio *m, Q e) { Q ai = ((Q (*)(Q))0x1400c15f0)(e), hu = ((Q (*)(Q))0x14135af80)(e), h4 = 0, inv; int w; if (!ai || !hu || !leeq(ai + 0x40, &h4) || !h4 || !(inv = ((Q (*)(Q, int))(*(Q **)h4)[0x90 / 8])(h4, 0))) { nota("  no inventory"); return; }
   for (w = 0; w < m->nA; w++) if (datosDe(m->arma[w])) { B r = ((B (*)(Q, Q *, int, B, B, B, B, B))0x1412bb700)(hu + 8, &m->arma[w], m->sitio[w], 1, 0, 1, 0, 0); if (r) ((void (*)(Q))(*(Q **)inv)[0x410 / 8])(inv); nota("  weapon for place %x: %d", m->sitio[w], r); } m->nA = 0; }
 static void despierta(void) { int i; ULONGLONG t = GetTickCount64(); for (i = 0; i < 16; i++) { Q e, ac; if (!MIO[i].h) continue; e = mioVivo(i); if (!e || !(ac = actor(e))) { if (t - MIO[i].t > 3000) { nota("Mine %d is gone", i); MIO[i].h = 0; } continue; } if (MIO[i].paso > 2 || t - MIO[i].t < 250 || *(unsigned short *)(ac + 0x12) < 2) continue; if (MIO[i].paso < 2) F_EVENTO(ac, MIO[i].paso ? EV_LIBRE : EV_DESPIERTA, 0); else entrega(&MIO[i], e); MIO[i].paso++; MIO[i].t = t; } }
@@ -102,29 +104,50 @@ static void sinMarcas(Q c) { static ULONGLONG tl; ULONGLONG t = GetTickCount64()
   } }
 static V4 huella[40]; static int nHue; /* where he has walked: the one place that is sure to be good to stand on */
 static volatile LONG adios;
-static void compania(Q c) { static ULONGLONG tl; ULONGLONG t = GetTickCount64(); V4 yo_; Q ene[48]; int i, j, ne = 0, na = 0, hay = 0; if (t - tl < 300) return; tl = t; for (i = 0; i < 16; i++) if (MIO[i].h) hay = 1; if (!hay) { adios = 0; nHue = 0; return; }
+static int labPaso = 0, labModo = 2; static V4 labV;
+static void compania(Q c) { static ULONGLONG tl, t0v; static V4 uyo, rumbo; static float velS; ULONGLONG t = GetTickCount64(); V4 yo_; Q ene[48]; int i, j, ne = 0, na = 0, hay = 0; if (t - tl < 200) return; tl = t; for (i = 0; i < 16; i++) if (MIO[i].h) hay = 1; if (!hay) { adios = 0; nHue = 0; return; }
   if (adios) { adios = 0; for (i = 0; i < 16; i++) { Q e = mioVivo(i); if (e) ((void (*)(Q))0x1400cafc0)(e); } return; }
-  yo_ = donde(c); if (!nHue || lejos(yo_, huella[(nHue - 1) % 40]) > 1.5f) { V4 g; if (suelo(c, yo_, .5f, .5f, &g)) { g.w = 1; huella[nHue++ % 40] = g; } }
-  for (i = 0; i < 16; i++) { Q e = mioVivo(i); if (!e || !actor(e)) continue; if (CAIDO(e)) { if (!MIO[i].tm) MIO[i].tm = t; else if (t - MIO[i].tm > 25000) ((void (*)(Q))0x1400cafc0)(e); continue; } if (MIO[i].bando == 2) { if (lejos(donde(e), yo_) > 130) { ((void (*)(Q))0x1400cafc0)(e); continue; } if (MIO[i].paso > 2) ene[ne++] = e; } else na++; }
-  if (na && peleando(c)) { Q v[24]; int n = hostiles(c, 22, v, 24); for (i = 0; i < n; i++) { for (j = 0; j < ne && ene[j] != v[i]; j++); if (j == ne && ne < 48) ene[ne++] = v[i]; } }
-  for (i = 0; i < 16; i++) { Mio *m = &MIO[i]; Q e = mioVivo(i), ac, o = 0; V4 p; float d, dm = 1e9f; int quieto; if (!e || m->tm || m->paso < 3 || !(ac = actor(e))) continue; p = donde(e); d = lejos(p, yo_); if (lejos(p, m->u) > .6f) { m->u = p; m->tq = t; } quieto = t - m->tq > 3500;
+  yo_ = donde(c); { float v = t0v ? lejos(yo_, uyo) * 1000 / (t - t0v) : 0; if (v < 20) velS += (v - velS) * .6f; if (v > .8f && v < 20) { rumbo.x = (yo_.x - uyo.x) / lejos(yo_, uyo); rumbo.y = (yo_.y - uyo.y) / lejos(yo_, uyo); } uyo = yo_; t0v = t; }
+  if (!nHue || lejos(yo_, huella[(nHue - 1) % 40]) > 1.5f) { V4 g; if (suelo(c, yo_, .5f, .5f, &g)) { g.w = 1; huella[nHue++ % 40] = g; } }
+  for (i = 0; i < 16; i++) { Q e = mioVivo(i); if (!e || !actor(e)) continue; if (CAIDO(e)) { if (!MIO[i].tm) { MIO[i].tm = t;
+#ifdef LAB
+      nota("DOWN %d side %d", i, MIO[i].bando);
+#endif
+      } else if (t - MIO[i].tm > 25000) ((void (*)(Q))0x1400cafc0)(e); continue; } if (MIO[i].bando == 2) { if (lejos(donde(e), yo_) > 130) { ((void (*)(Q))0x1400cafc0)(e); continue; } if (MIO[i].paso > 2) ene[ne++] = e; } else na++; }
+  if (na && peleando(c)) { Q v[24]; int n = hostiles(c, 24, v, 24); for (i = 0; i < n; i++) { for (j = 0; j < ne && ene[j] != v[i]; j++); if (j == ne && ne < 48) ene[ne++] = v[i]; } }
+  for (i = 0; i < 16; i++) { Mio *m = &MIO[i]; Q e = mioVivo(i), ac, o = 0; V4 p; float d, dm = 1e9f; int quieto; if (!e || m->tm || m->paso < 3 || !(ac = actor(e))) continue; p = donde(e); d = lejos(p, yo_); { float v = (lejos(p, m->ul) + fabsf(p.z - m->ul.z)) / .2f; m->vl += ((v > 12 ? 0 : v) - m->vl) * .3f; m->ul = p; } if (lejos(p, m->u) + fabsf(p.z - m->u.z) > .6f) { m->u = p; m->tq = t; } quieto = t - m->tq > 3500;
 #ifdef LAB
     if (paz && m->bando == 2) continue;
+    if (m->bando == 1) { static V4 ua[16], us; static ULONGLONG tu; if (i == 0 || t - tu > 200) { static ULONGLONG tz; if (tz != t) { nota("SHAY %.1f %.1f %.1f", yo_.x, yo_.y, yo_.z); us = yo_; tz = t; } } nota("  ali %d: %.1f %.1f %.1f d %.1f dz %.1f v %.1f sigue %d", i, p.x, p.y, p.z, d, p.z - yo_.z, lejos(p, ua[i]) / .2f, m->sigue); ua[i] = p; }
 #endif
     if (m->bando == 2) { if (!m->tp || (quieto && d > 3.5f && t - m->tp > 5000)) { m->tp = t; m->tq = t; pelea(e, ac, c); } continue; }
     /* allies don't fall, and each exchange wears their rival down until one hit is enough */
-    { Q x = ac; int mx = 0, v; F_INV(&x, 1); v = vidaDe(ac, &mx); if (v > 0 && v < mx) ponVida(ac, mx); } if (m->contra && t - m->tg > 1400) for (j = 0; j < ne; j++) if (ene[j] == m->contra && lejos(donde(ene[j]), p) < 3.2f && combate(e) && combate(ene[j])) { Q r = actor(ene[j]); int mx, v = r ? vidaDe(r, &mx) : -1; m->tg = t; if (v > 1 && mx > 0) { v -= mx * 3 / 10 + 1; ponVida(r, v < 1 ? 1 : v); } }
+    { Q x = ac; int mx = 0, v; F_INV(&x, 1); v = vidaDe(ac, &mx); if (v > 0 && v < mx) ponVida(ac, mx); } if (m->contra && t - m->tg > 1000) for (j = 0; j < ne; j++) if (ene[j] == m->contra && lejos(donde(ene[j]), p) < 3.6f && combate(e) && combate(ene[j])) { Q r = actor(ene[j]); int mx, v = r ? vidaDe(r, &mx) : -1; m->tg = t; if (v > 1 && mx > 0) { v -= mx * 3 / 10 + 1; ponVida(r, v < 1 ? 1 : v); } }
     /* an ally: whoever is after Shay, sharing them out among all; and with nobody left, back to him */
-    for (j = 0; j < ne; j++) if (lejos(donde(ene[j]), yo_) < 30) { int k; float x = lejos(donde(ene[j]), p); if (ene[j] == m->contra) x -= 6; for (k = 0; k < 16; k++) if (k != i && MIO[k].h && MIO[k].bando == 1 && !MIO[k].tm && MIO[k].contra == ene[j]) x += 5; if (x < dm) { dm = x; o = ene[j]; } }
+    for (j = 0; j < ne; j++) if (lejos(donde(ene[j]), yo_) < 30) { int k; float x = lejos(donde(ene[j]), p); if (ene[j] == m->no && t < m->tno) continue; if (ene[j] == m->contra) x -= 6; for (k = 0; k < 16; k++) if (k != i && MIO[k].h && MIO[k].bando == 1 && !MIO[k].tm && MIO[k].contra == ene[j]) x += 5; if (x < dm) { dm = x; o = ene[j]; } }
+    if (o && o == m->contra && t - m->tq > 2500 && lejos(donde(o), p) > 3.6f && !combate(e)) { m->no = o; m->tno = t + 9000; o = 0; } /* can't get to that one: leaves him */
     if (o) { if (o != m->contra ? t - m->tp > 1200 : quieto && lejos(donde(o), p) > 3 && t - m->tp > 4000) { int r = pelea(e, ac, o); m->tp = t; m->tq = t; m->contra = o; m->sigue = 0; (void)r;
 #ifdef LAB
       nota("ally %d fights %llx: %d", i, o, r);
 #endif
       } continue; }
-    if (m->contra) { m->contra = 0; m->tp = t; F_EVENTO(ac, EV_NEUTRO, 0); F_EVENTO(ac, EV_LIBRE, 0); m->sigue = 0; continue; }
+    if (m->contra) { m->contra = 0; m->tp = t; F_EVENTO(ac, EV_NEUTRO, 0); F_EVENTO(ac, EV_LIBRE, 0); m->sigue = 0; m->tr = t; m->dm = 1e9f; m->td = t; continue; }
+    if (combate(e) || t - m->tr < 700) { if (combate(e) && t - m->tp > 5000) { m->tp = m->tr = t; F_EVENTO(ac, EV_NEUTRO, 0); F_EVENTO(ac, EV_LIBRE, 0); m->sigue = 0; } continue; } /* still putting the sword away */
     if (((Q (*)(Q))0x141e57b80)(objeto)) { m->sigue = 0; continue; } /* he's at the helm */
-    if ((d > 45 || (fabsf(p.z - yo_.z) > 7 && quieto && d > 12)) && t - m->tp > 3000 && nHue) { int k, n = nHue > 40 ? 40 : nHue; for (k = 1; k <= n; k++) { V4 h = huella[(nHue - k) % 40]; float x = lejos(h, yo_); if (x > 4.5f + i && x < 25 && fabsf(h.z - yo_.z) < 4) { pon4(e, h); m->tp = t; m->u = h; m->tq = t; m->sigue = 0; nota("Ally %d catches up", i); break; } } if (k <= n) continue; }
-    if (!m->sigue || (quieto && d > 7 && t - m->tq > 4000)) { m->sigue = 1; m->tq = t; ve(ac, c, 0, 2, 3 + (i & 1)); } } }
+    /* he goes at Shay's pace: walks with him, runs with him, sprints when he's been left behind */
+    { int q = m->paso2; float dz = fabsf(p.z - yo_.z); if (d > 11 || velS > 4.3f || dz > 3) q = 6; else if (d > 6.5f || velS > 2.6f) q = velS < 2.6f && q == 6 ? 6 : 5; else if (d < 5 && velS < 2.1f) q = 2; else if (!q) q = 4;
+      /* no closer in a while: there's no way there for him. He turns up behind, on Shay's own steps and where the camera doesn't look */
+      if (d + dz < m->dm - 1 || d < 6 && dz < 2.5f) { m->dm = d + dz; m->td = t; } if (d + dz > m->dm + 6 && t - m->td < 1500) m->dm = d + dz;
+      if (nHue && (d > 38 || (t - m->tq > 2500 && t - m->td > 4000 && d + 2 * dz > 9) || (t - m->td > 8000 && d + 2 * dz > 16)) && t - m->tp > 2500) { int k, n = nHue > 40 ? 40 : nHue, nadie = d > 38 || t - m->td > 9000; for (k = 1; k <= n; k++) { V4 h = huella[(nHue - k) % 40], x4; float x = lejos(h, yo_); int tras, j2; Q w = 0; if (x < 5.5f || x > 22 || fabsf(h.z - yo_.z) > 2.5f || x + 2 * fabsf(h.z - yo_.z) > d + 2 * dz - 2) continue; /* it has to be a better place than his */ tras = velS > 1.2f && ((h.x - yo_.x) * rumbo.x + (h.y - yo_.y) * rumbo.y) / x < -.6f; if (!tras && leeq(c + 0x70, &w) && w) { V4 o4 = yo_, di = { h.x - yo_.x, h.y - yo_.y, h.z - yo_.z, 0 }; float l = sqrtf(di.x * di.x + di.y * di.y + di.z * di.z); o4.z += 1.6f; di.x /= l; di.y /= l; di.z /= l; tras = rayo(w, o4, di, l - .8f, &x4); } if (!tras && !(nadie && x > 9)) continue; for (j2 = 0; j2 < 16; j2++) { Q e2 = mioVivo(j2); if (j2 != i && e2 && lejos(donde(e2), h) < 1.1f) break; } if (j2 < 16) continue; pon4(e, h); m->tp = t; m->u = h; m->tq = m->td = t; m->dm = 1e9f; m->sigue = 0; nota("Ally %d catches up (%.0f m, %.1f up)", i, d, yo_.z - p.z); break; } if (k <= n) continue; }
+      if (!m->sigue || (d > 6.5f && m->vl < 1.2f && t - m->td > 1800 && t - m->tr > 2500)) { if (m->sigue) F_EVENTO(ac, EV_NEUTRO, 0); m->tr = t; /* he forgot: he's told again */
+#ifdef LAB
+        nota("  told %d to follow (d %.1f)", i, d);
+#endif
+        m->sigue = 1; m->tq = t; m->paso2 = q; ve(ac, c, 0, q, 3 + (i & 1)); } else if (q != m->paso2) { m->paso2 = q; marcha(ac, q);
+#ifdef LAB
+        nota("  pace %d of %d (d %.1f, v %.1f)", q, i, d, velS);
+#endif
+      } } } }
 /* A spot on the ground, in sight and with room, in front for an enemy and beside him for an ally */
 static V4 hueco(Q c, int bando) { static const float A[8] = { 0, .6f, -.6f, 1.2f, -1.2f, 1.9f, -1.9f, 3.1f }; static int n; float *f = (float *)(c + 0x30), g0 = atan2f(f[1], f[0]); int i, k; V4 yo_ = donde(c), g, m, no = { 0 }; Q w; n++; if (!leeq(c + 0x70, &w) || !w) return no;
   for (k = 0; k < 3; k++) for (i = 0; i < 8; i++) { float g1 = g0 + A[(i + n) % 8] * (bando == 2 ? 1 : -1) + (bando == 2 ? 0 : 2.4f), R = (bando == 2 ? 7.f : 3.2f) - k * (bando == 2 ? 1.8f : .7f); V4 p = yo_, a = yo_, dir = { cosf(g1), sinf(g1), 0, 0 }; int j, pisa = 0; a.z += 1; p.x += dir.x * R; p.y += dir.y * R; if (rayo(w, a, dir, R + .5f, &m) || !suelo(c, p, 1.3f, 1.8f, &g) || g.z < .2f) continue; for (j = 0; j < 16; j++) { Q e = mioVivo(j); if (e && lejos(donde(e), g) < 1.2f) pisa = 1; } if (pisa) continue; g.z += .05f; g.w = 1; return g; } return no; }
