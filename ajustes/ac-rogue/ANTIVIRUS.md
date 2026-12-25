@@ -40,4 +40,6 @@ ab986da0f50eb13f81ef46947a8326cef161a46ff013a329f2cc1005b48ecb3a  AC-Rogue-Cheat
 | `AC-Rogue-Red-Blades.asi` | `ffea97dc…20fb374` | [1 of 70](https://www.virustotal.com/gui/file/ffea97dcec2466283d76d4944f36a4d567345484938ec165d9d90699720fb374), only Microsoft |
 | `AC-Rogue-Menu-Background.asi` | `c484d688…7f610ee` | [1 of 66](https://www.virustotal.com/gui/file/c484d68895a53e7be71007387aeae75ab32d7bd281d65e72778256eaf7f610ee), only Microsoft |
 
+**4. The files of 2.11.0 and 2.11.1.** On VirusTotal, 25 December 2026, no engine flags the [Menu background](https://www.virustotal.com/gui/file/b0775785cd6b35f14ddaa263bea7aeba61e74b4c590483d9af93ade074587947), and only Microsoft flags the [Red blades](https://www.virustotal.com/gui/file/47917279dba28d30edbcd062538c66fb5616e6e216ce77f4bee2c4fabb4a9826), with the same guess.
+
 If you are not comfortable with a file, don't run it: every part works without the others.
