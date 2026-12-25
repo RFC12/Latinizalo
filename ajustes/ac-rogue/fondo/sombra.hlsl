@@ -14,6 +14,8 @@ float3 tela(float2 u){ /* no picture: crimson sailcloth and smoke, all drawn her
  float m=1-smoothstep(.30,.95,abs(v.x)*1.05/A*1.9);float h=fb(float2(v.x*1.6-T*.03,v.y*2+T*.01));float3 g=float3(.17,.175,.185)*(.35+h);c=lerp(g,c,saturate(m+.12));
  return c*lerp(1.15,.55,smoothstep(.2,1.05,u.y));}
 float4 F(S i):SV_Target{
+ if(z1>.5){ /* behind the big map: only sea, the same as in the chart */ float2 g=i.p.xy/H*1.6;float pa=no(g*26)*.5+no(g*71)*.3+no(g*190)*.2;bool os=z1>1.5;float3 k=os?float3(.060,.064,.072)*(.90+.22*pa):float3(.235,.275,.315)*(.92+.16*pa);float wa=(1-smoothstep(.02,.12,abs(frac((g.y+sin(g.x*40)*.006)*30)-.5)))*step(.45,no(g*18+3));k=lerp(k,k*(os?1.55:.8),wa*.5);
+  float ha=1-smoothstep(-.01,.19,abs(frac((i.p.x+i.p.y)/H*46)-.5));k*=lerp(.86,.73,ha);float y=i.p.y/H,x=abs((i.p.x-H*A*.5)/H);if(x>.8889)k*=y<.11?.31:y<.30?lerp(.31,.95,smoothstep(.10,.27,y)):y<.78?1:lerp(1,.31,smoothstep(.78,.935,y));return float4(k,1);}
  float2 u=i.u,m=float2(sin(T*.23),sin(T*.17+1.3))*Mov;float zo=1.045+.02*sin(T*.11)*Mov;float2 q=(cu(u)-.5)/zo+.5;
  float bo=smoothstep(.30,.47,abs(q.x-.5));float cen=1-smoothstep(.0,.26,length((q-float2(.5,.42))*float2(1.25,.55)));
  q+=m*float2(.0045,.003)*(1-2.6*bo-1.1*cen);

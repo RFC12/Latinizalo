@@ -12,7 +12,7 @@ La forma fácil de instalarlo es [Latinízalo](https://github.com/RFC12/Latiniza
 
 ## Instalar desde el zip
 
-El zip con instalador está en [Releases](https://github.com/RFC12/Latinizalo/releases/tag/rogue-v2.7.2). Los de Nexus Mods llevan solo los archivos del mod y se copian a mano.
+El zip con instalador está en [Releases](https://github.com/RFC12/Latinizalo/releases/tag/rogue-v2.8.0). Los de Nexus Mods llevan solo los archivos del mod y se copian a mano.
 
 1. Extrae todo el zip.
 2. Cierra el juego y abre `INSTALL.bat`: 1 instala o actualiza, 2 comprueba si el mapa cambia, 3 lo quita.
@@ -29,7 +29,9 @@ Encuentra el juego en Steam y en Ubisoft Connect, reemplaza las versiones viejas
 
 En `plugins\AC-Rogue-Menu-Background.ini`; los cambios entran con el juego abierto.
 
-- `ChartMinimap = 0`: minimapa y mapa originales.
+- `ChartMinimap`: 0 el del juego, 1 carta náutica, 2 templario oscuro, 3 clásico (el verde y amarillo de antes). También se cambia en el menú, en Ajustes.
+- `RedBlades = 1` (sección `[Weapons]`): hojas rojas en espadas y dagas, las de todos. Se lee al abrir el juego.
+- Traje: en `AC-Rogue-Templar-Outfit.ini`, `Style` 1 blanco, 2 negro y rojo; `Name` pone tu nombre en la espalda y la banda del negro y rojo.
 - `Colours = 0`: iconos y barras originales.
 - `Buttons`: 0 Xbox, 1 DualSense, 2 PlayStation a color.
 - Tu propia imagen de fondo: `plugins\AC-Rogue-Menu-Background.jpg` o `.png`.

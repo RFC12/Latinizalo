@@ -4,7 +4,8 @@ typedef struct { const wchar_t *const *n, *const *d; int tipo, marca, t; const c
 #include "textos_menu.h"
 static const wchar_t *VELS[] = { L"0.25x", L"0.5x", L"0.75x", L"1x", L"1.5x", L"2x", L"3x" }, *CANT[] = { L"+100", L"+500", L"+1000", L"+5000", L"+10000", L"+50000", L"+100000" }, *BOT[] = { L"Auto", L"Xbox", L"PlayStation", L"*", L"Nintendo" }, *CAPU[] = { L"0", L"Auto", L"2", L"3" };
 static const double VELN[] = { .25, .5, .75, 1, 1.5, 2, 3 }; static const int CANTN[] = { 100, 500, 1000, 5000, 10000, 50000, 100000 };
-static Op SHAY[] = { { N_GOD, D_GOD, SINO, 0, T_VIDA }, { N_AMMO, D_AMMO, SINO, 0, T_MUNI }, { N_HIDE, D_HIDE, SINO, 0, T_INVIS }, { N_AIR, D_AIR, SINO, 0, T_AIRE }, { N_NORED, D_NORED, SINO, SINJUEGO, T_SINR }, { N_HEAL, D_HEAL, ACC, 0, 0, "curar" }, { N_FILL, D_FILL, ACC, 0, 0, "equipo" } };
+static Op SHAY[] = { { N_GOD, D_GOD, SINO, 0, T_VIDA }, { N_AMMO, D_AMMO, SINO, 0, T_MUNI }, { N_HIDE, D_HIDE, SINO, 0, T_INVIS }, { N_AIR, D_AIR, SINO, 0, T_AIRE }, { N_NORED, D_NORED, SINO, SINJUEGO, T_SINR }, { N_HEAL, D_HEAL, ACC, 0, 0, "curar" }, { N_FILL, D_FILL, ACC, 0, 0, "equipo" }, { N_AGE, D_AGE, CONF, SINJUEGO, 0, 0, CAPU, 3, 0 } };
+#define OPEDAD (&SHAY[7])
 static Op CAPA[] = { { N_HOOD, D_HOOD, CONF, SINJUEGO, 0, 0, CAPU, 4, 1 }, { N_HFIGHT, D_HFIGHT, SINO, SINJUEGO, T_CPEL }, { N_HRUN, D_HRUN, SINO, SINJUEGO, T_CCOR }, { N_HHIDE, D_HHIDE, SINO, SINJUEGO, T_CESC }, { N_HSCENE, D_HSCENE, SINO, SINJUEGO, T_CCIN }, { N_HHELM, D_HHELM, SINO, SINJUEGO, T_CTIM }, { N_HNOW, D_HNOW, ACC, 0, 0, "capucha" }, { N_HALL, D_HALL, SINO, SINJUEGO, T_CTOD } };
 static Op VIAJE[] = { { N_GOAL, D_GOAL, ACC, 0, 0, "meta" }, { N_MARK, D_MARK, ACC, 0, 0, "marca" }, { N_SHIP, D_SHIP, ACC, 0, 0, "alabarco" }, { N_BACK, D_BACK, ACC, 0, 0, "vuelve" } };
 static Op BARCO[] = { { N_SGOD, D_SGOD, SINO, 0, T_BVIDA }, { N_SHID, D_SHID, SINO, 0, T_BINV }, { N_WIND, D_WIND, SINO, 0, T_VIENTO } };
@@ -16,7 +17,8 @@ static const Alguien ALI[] = { { 15090687919ull, G_SOLDIER }, { 15090687831ull, 
 #define ALGUIENES(p) ((p)->t == 2 ? ENE : ALI)
 static Op PERSONAS[] = { { N_ALLY, D_ALLY, TRAE, 0, 1, "tr1", 0, sizeof ALI / sizeof *ALI, 0 }, { N_ENEMY, D_ENEMY, TRAE, 0, 2, "tr2", 0, sizeof ENE / sizeof *ENE, 0 }, { N_LEAVE, D_LEAVE, ACC, 0, 0, "adios" } };
 static Op COSAS[] = { { N_MONEY, D_GIVE, DAR, 0, 0, "obj1", CANT, 7, 2 }, { N_WOOD, D_GIVE, DAR, 0, 1, "obj50", CANT, 7, 1 }, { N_METAL, D_GIVE, DAR, 0, 2, "obj51", CANT, 7, 1 }, { N_CLOTH, D_GIVE, DAR, 0, 3, "obj52", CANT, 7, 1 }, { N_STONE, D_GIVE, DAR, 0, 4, "obj53", CANT, 7, 1 }, { N_TOBACCO, D_GIVE, DAR, 0, 5, "obj54", CANT, 7, 1 } };
-static Op AJUSTES[] = { { N_LANG, D_LANG, CONF, SINJUEGO, 0, 0, NULL, NI + 1, 0 }, { N_BUT, D_BUT, CONF, SINJUEGO, 0, 0, BOT, 5, 0 } };
+static Op AJUSTES[] = { { N_LANG, D_LANG, CONF, SINJUEGO, 0, 0, NULL, NI + 1, 0 }, { N_BUT, D_BUT, CONF, SINJUEGO, 0, 0, BOT, 5, 0 }, { N_MAP, D_MAP, CONF, SINJUEGO, 0, 0, BOT, 4, 1 } };
+#define OPMAPA (&AJUSTES[2])
 typedef struct { const wchar_t *const *n; Op *o; int k; } Cat;
 #define C_(a, x) { a, x, sizeof x / sizeof *x }
 static Cat CATS[] = { C_(C_SHAY, SHAY), C_(C_HOOD, CAPA), C_(C_SHIP, BARCO), C_(C_PEOPLE, PERSONAS), C_(C_WORLD, MUNDO), C_(C_TRAVEL, VIAJE), C_(C_ITEMS, COSAS), C_(C_SETTINGS, AJUSTES) };

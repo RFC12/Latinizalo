@@ -2,7 +2,7 @@
 # It only copies the files of this package next to ACC.exe. No downloads, ACC.exe is not modified and nothing is deleted without a copy.
 param([string]$Game, [ValidateSet('', 'install', 'check', 'uninstall')][string]$Do = '', [switch]$Quiet)
 $ErrorActionPreference = 'Stop'
-$Version = '2.7.2'
+$Version = '2.8.0'
 $Pkg = Split-Path (Split-Path $MyInvocation.MyCommand.Path)
 $es = (Get-UICulture).TwoLetterISOLanguageName -eq 'es'
 function T($en, $sp) { if ($es) { $sp } else { $en } }
@@ -103,7 +103,7 @@ if ($Do -eq 'uninstall') {
   $u = Join-Path $plug 'AC-Rogue-Templar-Outfit.undo'
   if ((Test-Path -LiteralPath $u) -and (Test-Path -LiteralPath (Join-Path $plug 'AC-Rogue-Templar-Outfit.asi'))) {
     $k = Join-Path $plug 'AC-Rogue-Templar-Outfit.ini'; $t = if (Test-Path -LiteralPath $k) { [IO.File]::ReadAllText($k) } else { "[Outfit]`r`nEnabled = 1`r`n" }; [IO.File]::WriteAllText($k, ($t -replace '(?m)^\s*Enabled\s*=\s*\d+', 'Enabled = 0'))
-    Bad (T 'The white Templar outfit has to come off first: start the game once, close it, and choose Uninstall again.' 'Primero hay que quitar el traje templario blanco: abre el juego una vez, cierralo y elige Quitar otra vez.'); End 0
+    Bad (T 'The Templar outfit has to come off first: start the game once, close it, and choose Uninstall again.' 'Primero hay que quitar el traje templario: abre el juego una vez, cierralo y elige Quitar otra vez.'); End 0
   }
   $n = 0; if (Test-Path -LiteralPath $plug) { foreach ($f in Get-ChildItem -LiteralPath $plug -File) { if ($f.Extension -in '.undo', '.png', '.jpg', '.jpeg', '.bmp' -and $f.Name -notlike '*-Story.*') { continue }; foreach ($x in $names) { if ($f.Name -eq "$x$($f.Extension)" -or $f.Name -like "$x-Story.*" -or $f.Name -like "$x.*.log" -or $f.Name -like "$x.*.dmp") { [IO.File]::Delete($f.FullName); $n++; break } } } }
   $left = @(Get-ChildItem -LiteralPath $plug -Filter *.asi -ErrorAction SilentlyContinue).Count + @(Get-ChildItem -LiteralPath $Game -Filter *.asi -ErrorAction SilentlyContinue).Count
