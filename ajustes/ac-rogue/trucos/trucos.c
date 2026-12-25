@@ -30,7 +30,7 @@ typedef int(*Mete)(Q*,int,int,B,B,B); typedef int(*Eq)(Q*,int,int); typedef int(
 #define F_METE ((Mete)0x1412fb4c0)
 #define F_CUENTA ((Cu)0x1412fbc70)
 #define F_TOPE ((Cu)0x1412fbce0)
-#define VERSION_MENU "2.8.1"
+#define VERSION_MENU "2.8.2"
 #include "busca.h"
 static volatile ULONGLONG tViva; static volatile Q objeto; static volatile LONG ticks; static DWORD tidP; static volatile LONG nP;
 
@@ -123,6 +123,9 @@ static void hazlo(Orden*o,Q c,Q e){
  else if(!strncmp(o->q,"oc",2)){ Q v[64]; int k=atoi(o->q+2); if(k<piezas(c,v,64)) veVer(v[k],(int)o->n); }
 #endif
 #ifdef LAB
+ else if(!strcmp(o->q,"busb")){ static B b[(1<<20)+8]; MEMORY_BASIC_INFORMATION m; char*x=0; int k=0; while(VirtualQuery(x,&m,sizeof m)==sizeof m){ if(m.State==MEM_COMMIT&&m.Type==MEM_PRIVATE&&m.Protect==PAGE_READWRITE) for(SIZE_T z=0;z<m.RegionSize;z+=1<<20){ SIZE_T rr=0,kk=m.RegionSize-z; if(kk>1<<20) kk=1<<20; if((B*)m.BaseAddress+z<b+sizeof b&&(B*)m.BaseAddress+z+kk>b) continue; ReadProcessMemory(GetCurrentProcess(),(char*)m.BaseAddress+z,b,kk,&rr); for(SIZE_T i=0;i+8<=rr;i+=16) if(*(Q*)(b+i)==VT_HUMO||*(Q*)(b+i)==0x142a3fbc0ull){ Q q=(Q)m.BaseAddress+z+i,w=0; int j; for(j=16;j<0x3000;j+=16) if(leeq(q-j,&w)&&w==0x14236eb70ull) break; nota("model %s %llx mark %d entity %llx (-%x)",*(Q*)(b+i)==VT_HUMO?"smoke":"gas",q,*(Q*)(b+i)==VT_HUMO?*(B*)(q+0x164):*(B*)(q+0x2f0),j<0x3000?q-j:0,j); k++; } } x=(char*)m.BaseAddress+m.RegionSize; } r=k; }
+ else if(!strncmp(o->q,"clon",4)){ Q E=strtoull(o->q+4,0,16),g,m=0,e; if(clase(E)[0]&&leeq(JUG,&g)&&leeq(g+0x88,&m)&&m){ volatile int*mh=miHilo(); int era=mh?*mh:0; V4 p=donde(c); float*f=(float*)(c+0x30); if(mh)*mh=1; ((void(*)(B,int))0x1407ecef0)(1,0); e=((Q(*)(Q,Q,int))(*(Q**)E)[3])(E,0,1); ((void(*)(void))0x140803f40)(); nota("copy %llx kind %x",e,e?leei(e+0xd0):0); if(e){ *(V4*)(e+0x50)=(V4){p.x+f[0]*1.2f,p.y+f[1]*1.2f,p.z+(float)o->n/10,1}; ((void(*)(Q,Q,B))0x1400cb040)(e,m,0); nota("  in the world"); } if(mh)*mh=era; r=1; } }
+ else if(!strcmp(o->q,"humos")){ int i; for(i=0;i<32;i++) if(HUMOS[i].p) { Q e=0,v=0,h=0,x=0; leeq(HUMOS[i].p+0x110,&e); if(e) leeq(e,&v); leeq(HUMOS[i].p+0x188,&h); x=datosDe(h); nota("bomb %d %llx mark %d now %d | e %llx vt %llx %.1f | h %llx %llx %.1f",i,HUMOS[i].p,HUMOS[i].era,*(B*)(HUMOS[i].p+0x164),e,v,e?lejos(donde(e),donde(c)):-1,h,x,x?lejos(donde(x),donde(c)):-1); retrato("  bomb",HUMOS[i].p,0x190); } nota("bombs %ld masked %ld smoke %d",nHumo,conM,(int)enHumo(cap(c)-0x1f0)); r=1; }
  else if(!strcmp(o->q,"auto")){ labAuto=(int)o->n; r=1; }
  else if(!strcmp(o->q,"kreta")){ Q h=cap(c),y=h-0x1f0; if(h){ typedef B(*FB)(Q); typedef void(*FM)(Q,B,float); typedef void(*FQ)(Q,B); int k=(int)o->n; volatile int*mh=miHilo(); int era=mh?*mh:0; nota("mask: on %d has %d ready %d can %d state %d, hood %d",((FB)(*(Q**)h)[0x718/8])(h),((FB)(*(Q**)h)[0x720/8])(h),((FB)0x141710710)(y),((B(*)(Q,B,B))0x141723db0)(y,1,0),((B(*)(Q,B))0x14170ae00)(y,1),puesta(h)); if(k==1||k==3) ((FM)0x14174afa0)(y,k==1,__builtin_inff()); if(k==2||k==4) ((FQ)0x14174b0a0)(y,k==2); if(mh)*mh=era; r=1; } }
 #endif
