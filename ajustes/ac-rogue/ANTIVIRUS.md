@@ -30,7 +30,7 @@ It prints the SHA-256 of each file (the debug menu has its own script, `trucos/h
 b0775785cd6b35f14ddaa263bea7aeba61e74b4c590483d9af93ade074587947  AC-Rogue-Menu-Background.asi
 acfba77b43b5f366f67aa8d8d775a8e7d0a971602d47590dbfd24c7937dcbd9f  AC-Rogue-Templar-Outfit.asi
 bac634fdea348df1fb1550575321b1a2c8f5f0d6121684a7b5612593171edc1f  AC-Rogue-Menu-Pointer.asi
-275b43521654e1e1f1feae537bfe5887bdbe69b197a84244d276e8502fb091dc  AC-Rogue-Cheats.asi
+8cea42e148207d3a295b67d57da2b6e0fee84577d18db4839d5ea4f2c131e979  AC-Rogue-Cheats.asi
 ```
 
 **3. The 2.9.0 and 2.10.0 files.** They carry the date they were built, so they can't come out identical. Built again from [the source of `rogue-v2.10.0`](https://github.com/RFC12/Latinizalo/tree/rogue-v2.10.0/ajustes/ac-rogue), only 9 bytes change in each: the date (twice) and the checksum that depends on it. All the code is the same.

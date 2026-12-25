@@ -36,7 +36,7 @@ typedef int(*Mete)(Q*,int,int,B,B,B); typedef int(*Eq)(Q*,int,int); typedef int(
 #define F_CUENTA ((Cu)0x1412fbc70)
 #define F_TOPE ((Cu)0x1412fbce0)
 static volatile int telaAhora;
-#define VERSION_MENU "2.11.0"
+#define VERSION_MENU "2.11.1"
 #include "busca.h"
 static volatile ULONGLONG tViva; static volatile Q objeto; static volatile LONG ticks; static DWORD tidP; static volatile LONG nP;
 
@@ -101,7 +101,7 @@ static void hazlo(Orden*o,Q c,Q e){
  int r=-1; Q ee=e; if(!strcmp(o->q,"curar")){ man(0x141ea75a0,1); r=1; }
  else if(!strncmp(o->q,"obj",3)){ r=F_METE(&ee,o->n,atoi(o->q+3),1,0,1); nMat++; }
  else if(!strcmp(o->q,"meta")){ if(hayObj){ viaja(c,pObj,0); r=1; } } else if(!strcmp(o->q,"marca")){ buscaMarca(); if(hayMarca){ viaja(c,pMarca,1); r=1; } } else if(!strcmp(o->q,"alabarco")){ if(hayBarco&&!((Q(*)(Q))0x141e57b80)(objeto)){ viaja(c,pBarco,2); r=1; } } else if(!strcmp(o->q,"vuelve")){ if(hayVuelta){ V4 z=pVuelta; viaja(c,z,0); r=1; } }
- else if(!strcmp(o->q,"capucha")){ Q h=cap(c); if(h) { int si=!(gesto.t?gesto.si:puesta(h)); mano=si?1:2; r=ponCap(h,si,0); } }
+ else if(!strcmp(o->q,"capucha")){ Q h=sinCapucha()?0:cap(c); if(h) { int si=!(gesto.t?gesto.si:puesta(h)); mano=si?1:2; r=ponCap(h,si,0); } }
  else if(!strcmp(o->q,"rejilla")){ int i,j,l; char z[400]; V4 g,q=donde(c); for(j=0;j<36;j++){ for(i=l=0;i<36;i++){ V4 a=q; a.x+=(i-18)*2.5f; a.y+=(j-18)*2.5f; a.z+=14; l+=snprintf(z+l,400-l," %d",suelo(c,a,0,40,&g)?(int)g.z:0); } nota("G %d%s",(int)(q.y+(j-18)*2.5f),z); } r=1; }
  else if(!strcmp(o->q,"techo")){ V4 z=labV,g; z.x=labV.x; if(suelo(c,z,0,40,&g)){ g.z+=.1f; g.w=1; pon4(c,g); nota("roof at %.1f",g.z); r=1; } }
  else if(!strcmp(o->q,"vete")){ V4 z=labV; viaja(c,z,0); r=1; }

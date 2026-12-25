@@ -70,6 +70,7 @@ static int empieza(Q h, int si) { Q g = 0, y = h - 0x1f0, v, o = 0, l = 0; int f
   nota("gesture %d: %d", si, fue);
 #endif
   return fue; }
+static int sinCapucha(void); /* the looks of somebody who has no hood: nothing to put on or take off, and no gesture either */
 static void sigueGesto(Q c) { Q h; static ULONGLONG tr; if (gesto.t && !gesto.f && GetTickCount64() - tr > 60 && (h = cap(c))) { tr = GetTickCount64(); gesto.f = empieza(h, gesto.si); if (gesto.f < 0) gesto.f = 0; if (gesto.f) gesto.t = tr; } if (!gesto.t || (int)(GetTickCount64() - gesto.t) < CUANDO) return; gesto.t = 0; if ((h = cap(c)) && puesta(h) != gesto.si) ((B (*)(Q, B, B, B))(*(Q **)h)[(gesto.si ? 0x710 : 0x708) / 8])(h, 1, 1, 0); }
 static int cine(int);
 static volatile int mano; /* by hand. 1: put on, stays on until it's taken off by hand. 2: taken off, stays off until there's a new reason to put it on */
@@ -81,7 +82,7 @@ static volatile ULONGLONG tCorre; /* the run button, with the stick or the keys 
 static int hayEnemigo(Q c, float r); static int aguila(Q c) { Q m, g; return leeq(c + 0x70, &m) && m && leeq(m + 0xe88, &g) && g && *(volatile B *)(g + 0x38) & 1; } static int suelo(Q, V4, float, float, V4 *);
 /* Nothing under his feet and not falling: up a wall, on a branch, hanging from a ledge */
 static int trepa(Q c, V4 p, ULONGLONG t) { static ULONGLONG tl, t0; static float z; static int r; V4 g; float vz; if (t - tl < 90) return r; vz = tl && t - tl < 600 ? (p.z - z) * 1000 / (t - tl) : 0; tl = t; z = p.z; if (p.z < .8f || vz < -5 || suelo(c, p, .6f, .9f, &g)) { t0 = 0; return r = 0; } if (!t0) t0 = t; return r = t - t0 > 220; }
-static void cuidaCap(Q c) { static ULONGLONG tl, tq, tp, tc, te, ts, tn, tv, tb, tMal; static V4 u; static float vel_; static int antesQ = -1; int trig = 0; ULONGLONG t = GetTickCount64(); int q, esc; Q h; V4 p; if ((!capucha && mano != 1) || t - tl < 45) return;
+static void cuidaCap(Q c) { static ULONGLONG tl, tq, tp, tc, te, ts, tn, tv, tb, tMal; static V4 u; static float vel_; static int antesQ = -1; int trig = 0; ULONGLONG t = GetTickCount64(); int q, esc; Q h; V4 p; if (sinCapucha()) { if (t - tl < 45) return; tl = t; mano = 0; antesQ = -1; gesto.t = 0; if ((h = cap(c)) && puesta(h)) ((B (*)(Q, B, B, B))(*(Q **)h)[0x708 / 8])(h, 1, 1, 0); return; } if ((!capucha && mano != 1) || t - tl < 45) return;
 #ifdef LAB
   if (!labAuto) return; /* the lab moves it by hand */
 #endif
