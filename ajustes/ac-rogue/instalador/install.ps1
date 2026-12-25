@@ -67,7 +67,7 @@ if (-not (IsRogue $Game)) { Bad (T "Assassin's Creed Rogue is not in that folder
 Say "$(T 'Game' 'Juego'): $Game"
 $plug = Join-Path $Game 'plugins'; $back = Join-Path $Game '_RogueOverhaul_backup'; $dll = Join-Path $Game 'dinput8.dll'; $mine = @(Get-ChildItem -LiteralPath (Join-Path $Pkg 'plugins') -File | Where-Object { $_.Extension -ne '.log' })
 $same = [IO.Path]::GetFullPath($Pkg).TrimEnd('\') -eq [IO.Path]::GetFullPath($Game).TrimEnd('\')
-$names = 'AC-Rogue-Cheats', 'AC-Rogue-Menu-Background', 'AC-Rogue-Menu-Pointer', 'AC-Rogue-Sharp-Textures', 'AC-Rogue-Templar-Outfit', 'AC-Rogue-Controller', 'AC.Rogue.PatchFix'
+$names = 'AC-Rogue-Cheats', 'AC-Rogue-Menu-Background', 'AC-Rogue-Menu-Pointer', 'AC-Rogue-Sharp-Textures', 'AC-Rogue-Templar-Outfit', 'AC-Rogue-Controller', 'AC-Rogue-Red-Blades', 'AC.Rogue.PatchFix'
 function Keep($f, $why) { $k = Join-Path $back $why; [void][IO.Directory]::CreateDirectory($k); $t = Join-Path $k (Split-Path $f -Leaf); $i = 1; while (Test-Path -LiteralPath $t) { $t = Join-Path $k ("$i-" + (Split-Path $f -Leaf)); $i++ }; [IO.File]::Move($f, $t) }
 
 # ---- what the plugins themselves wrote
