@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+/* the 64 bit clock: other mods change the speed of the old one */
+#define GetTickCount() ((DWORD)GetTickCount64())
 #include "textos.h"
 #ifndef SALTA
 #define SALTA 0
@@ -15,6 +17,9 @@
 typedef unsigned long long Q; typedef unsigned char B;
 static HMODULE yo; static char dir[MAX_PATH]; static FILE*lg;
 static void nota(const char*f,...){ char p[MAX_PATH]; if(!lg){ snprintf(p,sizeof p,"%sAC-Rogue-Cheats.log",dir); lg=fopen(p,"w"); if(!lg)return; } SYSTEMTIME t; GetLocalTime(&t); fprintf(lg,"%02d:%02d:%02d ",t.wHour,t.wMinute,t.wSecond); va_list a; va_start(a,f); vfprintf(lg,f,a); va_end(a); fputc('\n',lg); fflush(lg); }
+/* What has to be loaded is loaded at the very start, not in the middle of the first pictures */
+static HMODULE trae_(const char*n){ static struct{ char n[24]; HMODULE m; } T_[5]; int i; char p[MAX_PATH]; for(i=0;i<5&&T_[i].n[0];i++) if(!strcmp(T_[i].n,n)) return T_[i].m; if(i==5) return 0; GetSystemDirectoryA(p,MAX_PATH-30); strcat(p,"\\"); strcat(p,n); T_[i].m=GetModuleHandleA(p); if(!T_[i].m) T_[i].m=LoadLibraryA(p); strcpy(T_[i].n,n); return T_[i].m; }
+static void traeTodo(void){ trae_("d3d11.dll"); trae_("dinput8.dll"); if(!trae_("d3dcompiler_47.dll")) trae_("d3dcompiler_43.dll"); }
 static int leeq(Q a,Q*v){ SIZE_T r=0; return a>0x10000&&ReadProcessMemory(GetCurrentProcess(),(void*)a,v,8,&r)&&r==8; }
 
 /* ---- el juego: funciones de ACC.exe (version comprobada por firma) ---- */
@@ -30,21 +35,35 @@ typedef int(*Mete)(Q*,int,int,B,B,B); typedef int(*Eq)(Q*,int,int); typedef int(
 #define F_METE ((Mete)0x1412fb4c0)
 #define F_CUENTA ((Cu)0x1412fbc70)
 #define F_TOPE ((Cu)0x1412fbce0)
-#define VERSION_MENU "2.9.1"
+#define VERSION_MENU "2.10.0"
 #include "busca.h"
 static volatile ULONGLONG tViva; static volatile Q objeto; static volatile LONG ticks; static DWORD tidP; static volatile LONG nP;
 
 /* proteccion: si una llamada nuestra falla, se anota y el juego sigue */
 static int culpa=-1; static B roto[64]; /* what was being done when something failed: only that is turned off */
 static __thread void*salta[5]; static __thread int dentro; static volatile LONG fallos; static Q dondeF,pilaF[24],regF[4]; static int nPila; /* where it came from, for the log */
-static LONG CALLBACK veh(EXCEPTION_POINTERS*e){ if(dentro&&(e->ExceptionRecord->ExceptionCode==EXCEPTION_ACCESS_VIOLATION||e->ExceptionRecord->ExceptionCode==EXCEPTION_ILLEGAL_INSTRUCTION||e->ExceptionRecord->ExceptionCode==EXCEPTION_PRIV_INSTRUCTION||e->ExceptionRecord->ExceptionCode==EXCEPTION_INT_DIVIDE_BY_ZERO)){ dentro=0; dondeF=e->ContextRecord->Rip; { Q*p=(Q*)e->ContextRecord->Rsp; int i; nPila=0; for(i=0;i<400&&nPila<24;i++) if(p[i]>=BASE+0x1000&&p[i]<BASE+0x2350000&&(*(B*)(p[i]-5)==0xe8||*(B*)(p[i]-2)==0xff||*(B*)(p[i]-3)==0xff||*(B*)(p[i]-6)==0xff)) pilaF[nPila++]=p[i]; regF[0]=e->ContextRecord->Rcx; regF[1]=e->ContextRecord->Rdx; regF[2]=e->ContextRecord->Rsi; regF[3]=e->ContextRecord->Rdi; }  fallos++; e->ContextRecord->Rip=(Q)salta[1]; e->ContextRecord->Rsp=(Q)salta[2]; e->ContextRecord->Rbp=(Q)salta[0]; return EXCEPTION_CONTINUE_EXECUTION; } return EXCEPTION_CONTINUE_SEARCH; }
+#ifdef LAB
+static const char*clase(Q ob); static void nota2(EXCEPTION_POINTERS*e);
+#endif
+#if defined(LAB)||defined(DIAG)
+static void pilaLlena(EXCEPTION_POINTERS*e){ static volatile LONG ya; static char sb[60000],nm[MAX_PATH],ant[MAX_PATH]; static Q v[6000]; static HMODULE m; static int l,i,n; static DWORD w; static SIZE_T r; static HANDLE f; static Q base; if(InterlockedExchange(&ya,1)) return; base=__readgsqword(8); f=CreateFileA(LABDIR "\\pila.txt",GENERIC_WRITE,0,0,CREATE_ALWAYS,0,0); l=wsprintfA(sb,"rip %I64x hilo %d base-rsp %I64x\r\n",e->ContextRecord->Rip,GetCurrentThreadId(),base-e->ContextRecord->Rsp); ReadProcessMemory(GetCurrentProcess(),(void*)(base-sizeof v),v,sizeof v,&r); for(i=0;i<6000&&l<59000;i++){ m=0; if(v[i]<0x10000||!GetModuleHandleExA(6,(LPCSTR)v[i],&m)||!m) continue; nm[0]=0; GetModuleFileNameA(m,nm,MAX_PATH); l+=wsprintfA(sb+l,"%d %s+%x\r\n",i,strrchr(nm,'\\')?strrchr(nm,'\\')+1:nm,(unsigned)(v[i]-(Q)m)); } WriteFile(f,sb,l,&w,0); CloseHandle(f); }
+#endif
+static LONG CALLBACK veh(EXCEPTION_POINTERS*e){
+#if defined(LAB)||defined(DIAG)
+ if(e->ExceptionRecord->ExceptionCode==0xC00000FDu) { pilaLlena(e); return EXCEPTION_CONTINUE_SEARCH; }
+#endif
+#ifdef LAB
+ if(!dentro&&e->ExceptionRecord->ExceptionCode>=0xC0000000u){ static volatile LONG n; if(InterlockedIncrement(&n)<=14){ char z[900]; int l=0,i; Q*p=(Q*)e->ContextRecord->Rsp; HMODULE m=0; char f[MAX_PATH]="?"; Q r=e->ContextRecord->Rip; if(GetModuleHandleExA(6,(LPCSTR)r,&m)) GetModuleFileNameA(m,f,MAX_PATH); nota("EXC %x at %llx (%s+%llx) thread %x info %llx %llx",(unsigned)e->ExceptionRecord->ExceptionCode,r,strrchr(f,'\\')?strrchr(f,'\\')+1:f,r-(Q)m,(unsigned)GetCurrentThreadId(),(Q)e->ExceptionRecord->ExceptionInformation[0],(Q)e->ExceptionRecord->ExceptionInformation[1]); for(i=0;i<160&&l<780;i++){ Q v; HMODULE k=0; if(!leeq((Q)(p+i),&v)||v<0x10000||!GetModuleHandleExA(6,(LPCSTR)v,&k)) continue; GetModuleFileNameA(k,f,MAX_PATH); l+=snprintf(z+l,900-l," %.14s+%llx",strrchr(f,'\\')?strrchr(f,'\\')+1:f,v-(Q)k); } nota("   stack%s",l?z:""); } }
+ if(!dentro&&e->ExceptionRecord->ExceptionCode==EXCEPTION_ACCESS_VIOLATION&&e->ContextRecord->Rip-BASE<0x2350000ull){ static int n; if(n<6){ n++; nota2(e); } if(e->ContextRecord->Rip==0x1421b1900ull){ e->ContextRecord->Rcx=0x1432d7c38ull; return EXCEPTION_CONTINUE_EXECUTION; } }
+#endif
+  if(dentro&&(e->ExceptionRecord->ExceptionCode==EXCEPTION_ACCESS_VIOLATION||e->ExceptionRecord->ExceptionCode==EXCEPTION_ILLEGAL_INSTRUCTION||e->ExceptionRecord->ExceptionCode==EXCEPTION_PRIV_INSTRUCTION||e->ExceptionRecord->ExceptionCode==EXCEPTION_INT_DIVIDE_BY_ZERO)){ dentro=0; dondeF=e->ContextRecord->Rip; { Q*p=(Q*)e->ContextRecord->Rsp; int i; nPila=0; for(i=0;i<400&&nPila<24;i++) if(p[i]>=BASE+0x1000&&p[i]<BASE+0x2350000&&(*(B*)(p[i]-5)==0xe8||*(B*)(p[i]-2)==0xff||*(B*)(p[i]-3)==0xff||*(B*)(p[i]-6)==0xff)) pilaF[nPila++]=p[i]; regF[0]=e->ContextRecord->Rcx; regF[1]=e->ContextRecord->Rdx; regF[2]=e->ContextRecord->Rsi; regF[3]=e->ContextRecord->Rdi; }  fallos++; e->ContextRecord->Rip=(Q)salta[1]; e->ContextRecord->Rsp=(Q)salta[2]; e->ContextRecord->Rbp=(Q)salta[0]; return EXCEPTION_CONTINUE_EXECUTION; } return EXCEPTION_CONTINUE_SEARCH; }
 
 static Q persona(void){ // personaje del jugador, o 0 si no hay partida
  Q o=objeto,v,c,b,g,j; if(!o||!leeq(o,&v)||v!=VT||!leeq(o+0x18,&c)||!c||!leeq(c+0x70,&b)||!b) return 0; if(!leeq(JUG,&g)||!g||!leeq(g+0x88,&j)||j!=b) return 0; return c; }
 static Q ente(Q c){ Q a,b; return leeq(c+0x130,&a)&&a&&leeq(a+0x30,&b)?b:0; }
 
 /* ---- ordenes ---- */
-enum{ T_VIDA,T_AIRE,T_INVIS,T_BINV,T_MUNI,T_VIENTO,T_BVIDA,T_CINE,T_CPEL,T_CCOR,T_CESC,T_CCIN,T_CTIM,T_CTOD,T_SINR,T_ABRI,T_PANU,T_ROJA,NT }; static const char*NOM[NT]={"vida","aire","invisible","barcoinvisible","municion","viento","barcovida","cinematicas","capcombate","capcorrer","capescondido","capcinematica","captimon","captodas","sinmarcas","abrigo","panuelo","rojas"}; static volatile LONG quiero[NT];
+enum{ T_VIDA,T_AIRE,T_INVIS,T_BINV,T_MUNI,T_VIENTO,T_BVIDA,T_CINE,T_CPEL,T_CCOR,T_CESC,T_CCIN,T_CTIM,T_CTOD,T_SINR,T_ABRI,T_PANU,T_ROJA,T_SOCIO,NT }; static const char*NOM[NT]={"vida","aire","invisible","barcoinvisible","municion","viento","barcovida","cinematicas","capcombate","capcorrer","capescondido","capcinematica","captimon","captodas","sinmarcas","abrigo","panuelo","rojas","socios"}; static volatile LONG quiero[NT];
 typedef struct{char q[24];int n;}Orden; static Orden cola[32]; static volatile LONG ci,cf; static CRITICAL_SECTION cs; static char ult[128]="";
 static void pide(const char*q,int n){ EnterCriticalSection(&cs); if(ci-cf<32){ Orden*o=&cola[ci%32]; snprintf(o->q,24,"%s",q); o->n=n; ci++; } LeaveCriticalSection(&cs); }
 static char tx[64]; static void man(Q f,int m){ ((Man)f)(m,objeto,0); }
@@ -67,10 +86,14 @@ static void volcado(const char *w, Q a, int n);
 #endif
 static const char*clase(Q ob);
 #include "gente.h"
+#include "extra.h"
 static volatile Q mundoIA; static Q pideCf; static int pideCfN,pideVen,pideFuera,pideCasa; static int leei(Q a);
 #ifdef LAB
 static const char*clase(Q ob){ static char nm[8][64]; static int g; char*n=nm[g++&7]; Q v=0,f=0,t=0,p=0; SIZE_T r; *n=0; if(!leeq(ob,&v)||v<0x142351000ull||v>0x142d00000ull||!leeq(v+0x28,&f)||f<0x140001000ull||f>0x142350000ull) return n; if(*(B*)f==0x48&&((B*)f)[1]==0x8b&&((B*)f)[2]==5){ leeq(lee(f+3),&t); if(t) leeq(t+0x18,&p); if(p&&ReadProcessMemory(GetCurrentProcess(),(void*)p,n,60,&r)) n[60]=0; for(char*q=n;*q;q++) if(*q<32||*q>126){ *q=0; break; } } return n; }
 static void retrato(const char*w,Q ob,int t){ char z[1200]; int i,l=0; for(i=0;i<t&&l<1100;i+=8){ Q x=0,d=0,id=0; const char*n; if(!leeq(ob+i,&x)||x<0x10000) { if(x) l+=snprintf(z+l,1200-l," %x=%llx",i,x); continue; } n=clase(x); if(*n){ l+=snprintf(z+l,1200-l," %x:%s",i,n); continue; } if(x==VACIO) continue; if(leeq(x+0x10,&id)&&id>1000&&id<400000000000ull&&(leeq(x,&d),1)&&(!d||*clase(d))){ l+=snprintf(z+l,1200-l," %x:#%llu%s%s",i,id,d?" ":"",d?clase(d):""); continue; } if(leeq(x,&d)&&*(n=clase(d))) { l+=snprintf(z+l,1200-l," %x:[%s..",i,n); continue; } l+=snprintf(z+l,1200-l," %x=%llx",i,x); } nota("%s %llx %s:%s",w,ob,clase(ob),z); }
+#endif
+#ifdef LAB
+static void nota2(EXCEPTION_POINTERS*e){ CONTEXT*x=e->ContextRecord; Q r[12]={x->Rax,x->Rbx,x->Rcx,x->Rdx,x->Rsi,x->Rdi,x->Rbp,x->R8,x->R9,x->R12,x->R13,x->R14}; int i; nota("CRASH at %llx",x->Rip-BASE); for(i=0;i<12;i++){ Q h=0; leeq(r[i],&h); nota("  %.3s %llx %s [%llx %s]","raxrbxrcxrdxrsirdirbpr8 r9 r12r13r14"+i*3,r[i],clase(r[i]),h,clase(h)); } }
 #endif
 static void hazlo(Orden*o,Q c,Q e){
  int r=-1; Q ee=e; if(!strcmp(o->q,"curar")){ man(0x141ea75a0,1); r=1; }
@@ -86,6 +109,17 @@ static void hazlo(Orden*o,Q c,Q e){
  else if(!strcmp(o->q,"adios")) { adios=1; r=1; }
 
 #ifdef LAB
+ else if(!strncmp(o->q,"cli",3)){ static const Q CAJ[3]={69101786004ull,68176394749ull,70542737306ull}; static Q hc_; Q id=strtoull(o->q+3,0,10); int k=o->n/10; if(!id){ ((void(*)(Q))0x140144c00)(0x142d3c510ull); r=1; } else { Q cj=modelo(CAJ[k%3]); hc_=F_FUERTE(TABLA,id,0); nota("weather %llu: box %llx, %llx data %llx",id,cj,hc_,datosDe(hc_)); if(cj&&datosDe(hc_)){ InterlockedIncrement((LONG*)(hc_+0xc)); *(B*)0x142d3c57c=0; *(B*)0x142d3c55d=0; ((void(*)(Q,Q*,int,int))0x140144bb0)(0x142d3c510ull,&hc_,o->n&1,o->n>>1&1); r=1; } } volcado("clock",0x142d3c510ull,0x80); }
+ else if(!strncmp(o->q,"hace",4)){ Q id=strtoull(o->q+4,0,10),h=modelo(id); if(h){ { Q z=0,co=0; if(leeq(c+0x130,&z)&&leeq(z+0x40,&z)&&z){ co=((Q(*)(Q,int))(*(Q**)z)[0x90/8])(z,0x5c); nota("layer %llx vt %llx f %llx",co,co?*(Q*)co:0,co?(*(Q**)co)[1]:0); if(co) volcado("layer",co,0x100); } } prioG=o->n/10%10; tipoG=o->n/100-1; r=hazGesto(c,h,o->n%10); nota("gesture %llu: %d (%s)",id,r,clase(datosDe(h))); } else nota("gesture %llu loading",id); }
+ else if(!strcmp(o->q,"vidas")){ Q bu[64],w=0; Ar r2; int i,k; memset(&r2,0,sizeof r2); r2.p=(Q)bu; r2.cap=0x8040; leeq(objeto+0x10,&w); k=((int(*)(Q,float,Ar*,int,B))0x141656700)(w,(float)o->n,&r2,64,1); for(i=0;i<k&&i<64;i++){ Q en=datosDe(bu[i]),x; int mx=0,v; if(!en||!(x=actor(en))) continue; v=vidaDe(x,&mx); if(v<0) continue; { Q s=salud(x),vt=0; leeq(s,&vt); nota("LIFE mine %d hostile %d: %d of %d at %.1f obj %llx vt %llx %llx %llx",gMia(en),((B(*)(Q))0x14135c0e0)(en)&1,v,mx,lejos(donde(en),donde(c)),s,vt,*(Q*)vt,*(Q*)(vt+8)); if(gMia(en)||i<3) volcado("life",s-0xd0,0x180); } } { int mx=0,v=vidaDe(actor(c),&mx); nota("LIFE Shay %d of %d",v,mx); } r=1; }
+ else if(!strcmp(o->q,"lados")){ int i; buscaBandos(); for(i=0;i<nBandos;i++){ Q h=F_ASIDE(TABLA,0,bandos[i]),id=0,k=0; if(h) leeq(h+0x10,&id); leeq(bandos[i]+8,&k); nota("LADO %d key %x id %llu vs Shay %d mine %d",i,(unsigned)k,id,rivales(bandos[i],F_BANDO(c)),bandos[i]==F_BANDO(c)); } r=1; }
+ else if(!strcmp(o->q,"pega")){ int i; for(i=0;i<16;i++){ Q en=mioVivo(i); if(en&&MIO[i].bando==1){ V4 z=donde(c); float*f=(float*)(c+0x30); z.x+=f[0]*.65f; z.y+=f[1]*.65f; z.z+=.05f; pon4(en,z); r=1; break; } } }
+ else if(!strcmp(o->q,"otroya")){ climaQueda=0; r=1; }
+ else if(!strcmp(o->q,"ponel")){ static const Q CC[2]={69101786004ull,68176394749ull}; Q id=CLIMA[1][o->n/10%10]; if(modelo(CC[1])){ static Q hh; hh=F_FUERTE(TABLA,id,0); InterlockedIncrement((LONG*)(hh+0xc)); ((void(*)(Q,Q*,int,int))0x140144bb0)(CIELO,&hh,o->n/100,o->n%10); r=1; } }
+ else if(!strcmp(o->q,"telas")){ telas(c); r=1; }
+ else if(!strcmp(o->q,"conj")){ labConj=o->n; r=1; }
+ else if(!strncmp(o->q,"hay",3)){ Q id=strtoull(o->q+3,0,10); nota("exists %llu: %d",id,existe(id)); r=1; }
+ else if(!strncmp(o->q,"soy",3)) r=ponId(strtoull(o->q+3,0,10));
  else if(!strcmp(o->q,"lio")){ lio=o->n; r=1; }
  else if(!strncmp(o->q,"arma",4)){ if(!preparada()) r=-7; else { int i; laRanura=o->n; r=nace(strtoull(o->q+4,0,10),0); for(i=0;i<8;i++) if(NA[i].fase==1&&!NA[i].bando) NA[i].bando=9; } }
  else if(!strcmp(o->q,"inv")){ Q hu,inv=inventario(c,&hu); int i,j; nota("inventory %llx hu %llx (%s)",inv,hu,clase(inv)); if(inv){ retrato("inv",inv,0x300); for(i=8;i<0x300;i+=8){ Q l=0; int n; if(!leeq(inv+i,&l)||l<0x10000||l>0x7fffffffffffull) continue; n=leei(inv+i+8)>>16&0xffff; if(n<1||n>80) continue; nota(" list +%x n %d",i,n); for(j=0;j<n*0x10&&j<0x500;j+=8){ Q x=0,e2=0,id=0; if(!leeq(l+j,&x)||x<0x10000||x>0x7fffffffffffull) continue; const char*k=clase(x); if(*k) nota("   +%x %s %llx",j,k,x); else if(leeq(x,&e2)&&e2>0x10000&&leeq(x+0x10,&id)) { k=clase(e2); if(*k||id) nota("   +%x ->%s #%llu",j,k,id); } } } } r=1; }
@@ -165,7 +199,7 @@ static Q eU,cU,vU,vC; /* the player as last seen while playing */
 /* With the pause screen open the game doesn't hand out the player, but he is still there: only money, materials and equipment are handled */
 static void enPausa(void){ Q v,e; ULONGLONG t=GetTickCount64(); static ULONGLONG tm; if(dentro||!eU||persona()) return; if((ci==cf&&t-tm<600)||!leeq(cU,&v)||v!=vC||!vC||ente(cU)!=eU||!leeq(eU,&v)||v!=vU) return;
  if(__builtin_setjmp(salta)){ if(hiloEs){ *hiloEs=hiloEra; hiloEs=0; } nota("fallo en pausa %llx",dondeF); if(cf<ci)cf++; return; } dentro=1; tm=t; if(fallos<8){ while(cf<ci){ Orden o=cola[cf%32]; if(strncmp(o.q,"obj",3)&&strcmp(o.q,"equipo")) break; cf++; hazlo(&o,cU,eU); } for(int i=0;i<6;i++){ int n=0; e=eU; F_CUENTA(&e,MAT[i],&n); hayMat[i]=n; } tViva=t; } dentro=0; }
-enum{ P_VIAJA=NT,P_CAPUCHA,P_OBJETIVO,P_COSAS,P_TODAS,P_GENTE }; static const char*PARTE[]={"travel","hood","goals on the map","resources","hood for every outfit","people"};
+enum{ P_VIAJA=NT,P_CAPUCHA,P_OBJETIVO,P_COSAS,P_TODAS,P_GENTE,P_CIELO,P_CUENTA,P_EMPUJA,P_SOCIO }; static const char*PARTE[]={"travel","hood","goals on the map","resources","hood for every outfit","people","weather","statistics","friends that push","enemies that join"};
 static void trabaja(void){
  if(dentro) return; ULONGLONG t=GetTickCount64(); static ULONGLONG t0,tc; if(quiero[T_CINE]&&t-tc>250){ tc=t; cine(1); } if(t-t0<(vj.fase?15:gesto.t?20:45)&&ci==cf) return; t0=t; Q c=persona(); if(!c) return; Q e=ente(c); if(!e) return; ticks++; tViva=t; if(raiz&&t-tRaiz>3000) raiz=0; eU=e; cU=c; vU=vC=0; leeq(e,&vU); leeq(c,&vC);
  if(__builtin_setjmp(salta)){ if(hiloEs){ *hiloEs=hiloEra; hiloEs=0; } { char z[400]; int l=0,i; for(i=0;i<nPila;i++) l+=snprintf(z+l,400-l," %llx",pilaF[i]-BASE); nota("  from%s | %llx %llx %llx %llx",z,regF[0],regF[1],regF[2],regF[3]); } if(culpa>=0&&culpa<64&&++roto[culpa]>=3){ nota("Turned off by itself: %s (it failed 3 times, last at %llx)",culpa<NT?NOM[culpa]:PARTE[culpa-NT],dondeF-BASE); if(culpa<NT) quiero[culpa]=0; } else nota("Something failed at %llx doing %s, trying again",dondeF-BASE,culpa<0?"?":culpa<NT?NOM[culpa]:PARTE[culpa-NT]); culpa=-1; return; } dentro=1; Q ee=e;
@@ -178,7 +212,7 @@ static void trabaja(void){
 #ifdef LAB
   { static ULONGLONG tl; if(t-tl>700){ tl=t; int l=snprintf(labo,sizeof labo,"inv=%d aire=%d barco=%llx pos=%.1f %.1f %.1f ",E_INV(e),E_AIRE(e),barco(c),*(float*)(c+0x50),*(float*)(c+0x54),*(float*)(c+0x58)); Q z=((Q(*)(Q))0x141e7ee40)(objeto); l+=snprintf(labo+l,sizeof labo-l,"invis=%d ",z?*(B*)(z+0x48):-1); { Q a=barco(c); if(a){ Q s=((Q(*)(Q,int))0x140f23980)(a,0); l+=snprintf(labo+l,sizeof labo-l,"bvisible=%d ",s?*(B*)(s+0x7e4):-1); s=((Q(*)(Q,Q))0x1400be260)(a,((Q(*)(void))0x141002040)()); if(s) l+=snprintf(labo+l,sizeof labo-l,"viento=%d ",(*(B(***)(Q))s)[0x3b0/8](s)); } { Q t2=((Q(*)(Q))0x141e57b80)(objeto); l+=snprintf(labo+l,sizeof labo-l,"timon=%llx ",t2); if(t2)a=t2; } if(a){ Q s=((Q(*)(Q,int))0x140f78760)(a,0); if(s) l+=snprintf(labo+l,sizeof labo-l,"binv=%d ",(*(B(***)(Q))s)[0x338/8](s)); } } for(int k=1;k<81;k++){ int n=0,m=0; ee=e; if(F_CUENTA(&ee,k,&n)==3) continue; ee=e; F_TOPE(&ee,k,&m); if(n||m) l+=snprintf(labo+l,sizeof labo-l,"%d=%d/%d ",k,n,m); } } }
 #endif
-  culpa=P_VIAJA; if(roto[culpa]<3) sigue(c); culpa=P_CAPUCHA; if(roto[culpa]<3){ cuidaCap(c); sigueGesto(c); } culpa=P_TODAS; if(roto[culpa]<3) capTodas(c,quiero[T_CTOD]); culpa=P_GENTE; if(roto[culpa]<3){ llegan(c); if(quiero[T_SINR]) sinMarcas(c); abrigo(c,quiero[T_ABRI]); panuelo(c,quiero[T_PANU]); cuidaRopa(c); cuidaArmas(c); cuidaRojas(c); } culpa=P_OBJETIVO;
+  culpa=P_VIAJA; if(roto[culpa]<3) sigue(c); culpa=P_CAPUCHA; if(roto[culpa]<3){ cuidaCap(c); sigueGesto(c); } culpa=P_TODAS; if(roto[culpa]<3) capTodas(c,quiero[T_CTOD]); culpa=P_GENTE; if(roto[culpa]<3){ llegan(c); if(quiero[T_SINR]) sinMarcas(c); abrigo(c,quiero[T_ABRI]); panuelo(c,quiero[T_PANU]); cuidaRopa(c); cuidaArmas(c); cuidaRojas(c); } culpa=P_CIELO; if(roto[culpa]<3) cielo(c); culpa=P_CUENTA; if(roto[culpa]<3) lleva(c); culpa=P_EMPUJA; if(roto[culpa]<3) sinEmpujar(c); culpa=P_SOCIO; if(roto[culpa]<3) socios(c,quiero[T_SOCIO]); culpa=P_OBJETIVO;
 #ifdef LAB
   labPiezas(c);
 #endif
@@ -263,7 +297,7 @@ static int di(char*s,int z,char*o){ char q[24]="",v[24]=""; int n=0; int k=sscan
  l+=snprintf(s+l,z-l,"}\n"); return l; }
 static DWORD WINAPI tubo(void*z){ for(;;){ HANDLE p=CreateNamedPipeA(TUBO,PIPE_ACCESS_DUPLEX,PIPE_TYPE_BYTE|PIPE_REJECT_REMOTE_CLIENTS,2,4096,4096,0,0); if(p==INVALID_HANDLE_VALUE){ Sleep(2000); continue; } if(ConnectNamedPipe(p,0)||GetLastError()==ERROR_PIPE_CONNECTED){ char b[256],r[4096]; int u=0; DWORD n; while(u<255&&ReadFile(p,b+u,1,&n,0)&&n){ if(b[u]=='\n'){ b[u]=0; int l=di(r,sizeof r,b); if(!WriteFile(p,r,l,&n,0)) break; u=0; } else u++; } } FlushFileBuffers(p); DisconnectNamedPipe(p); CloseHandle(p); } }
 static DWORD WINAPI hilo(void*z){ (void)z;
- InitializeCriticalSection(&cs); AddVectoredExceptionHandler(1,veh); deEntrada(); ficha(); menuPrepara(); CreateThread(0,0,tubo,0,0,0); CreateThread(0,0,teclas,0,0,0); CreateThread(0,0,menuHilo,0,0,0); /* the menu opens in any case */
+ InitializeCriticalSection(&cs); AddVectoredExceptionHandler(1,veh); traeTodo(); deEntrada(); ficha(); menuPrepara(); CreateThread(0,0,tubo,0,0,0); CreateThread(0,0,teclas,0,0,0); CreateThread(0,0,menuHilo,0,0,0); /* the menu opens in any case */
  buscaTodo();
 #ifdef LAB
  oCL=pon(0x142a8b720+8*3,hCL); oNC=pon(0x143153e58+0x30,hNC); oCC=pon(0x142a8b720+8*8,hCC); oRH=pon(0x142ac9280+8*8,hRH); oFi=pon(0x1429c9eb0+8*21,hFi); pon(0x1429c9fd0+8*21,hFi); pon(0x1429ca0f0+8*21,hFi);

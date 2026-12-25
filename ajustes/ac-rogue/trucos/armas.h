@@ -27,3 +27,16 @@ static int lio; static void cuidaArmas(Q c) { static ULONGLONG tl, tp; ULONGLONG
     for (s = 0; s < 2; s++) { int g = GANCHO[cla][s], n = cuantas(inv, g); Q a, b = primera(m[s]); if (n == 0 && !cla) g = s + 1; /* drawn: in his hand */ else if (n < 1) continue; if (!b || !leeq(inv + 0x160 + g * 0x20, &l) || cuantas(inv, g) < 1 || !leeq(l + 0x10, &h) || h < 0x10000 || !(e = datosDe(h)) || !leeq(e, &a) || a != VT_COSA) continue; a = primera(e); if (!a) continue; if (g == GANCHO[cla][s]) elg[cla].vista[s] = a; else if (a != elg[cla].vista[s]) continue; /* something he picked up from someone */
       if (a == b) continue; k = cambiaForma(e, m[s]); if (k) elg[cla].vista[s] = b; nota("Weapon %d.%d in %x: %llu for %llu (%d)", cla, s, g, b, a, k); }
     if (vuelve) elg[cla].k = 0; } }
+
+/* ---- Gestures ----
+   What people in the streets do (dance, smoke, sit) is a block of movements. The game plays one on somebody from a "custom action" of a pack: this makes a pack with just that */
+#ifdef LAB
+typedef struct { Q dato; volatile int a, b; Q id, x[4]; } AsaG;
+static AsaG asaA __attribute__((aligned(16))); static Q accG[16] __attribute__((aligned(16))), packG[16] __attribute__((aligned(16))), listG[2];
+static int prioG, tipoG = -1; static void volcado(const char *w, Q a, int n);
+static int hazGesto(Q c, Q bloque, int modo) { static V4 z0 __attribute__((aligned(16))), z1 __attribute__((aligned(16))), rot __attribute__((aligned(16))) = { 0, 1, 0, 0 }; memset(accG, 0, sizeof accG); memset(packG, 0, sizeof packG); asaA.dato = (Q)accG; asaA.a = 0x100000; asaA.b = (int)0x80100000; asaA.id = 0;
+  accG[0] = 0x142a4b460ull; *(float *)((B *)accG + 0x10) = 1; accG[3] = bloque; { static Q uni[8] __attribute__((aligned(16))); static Q par; Q ds; par = 0; if (leeq(0x143063ef8ull, &ds) && ds) par = ((Q (*)(Q, Q))0x1407e84b0)(ds, 0); memset(uni, 0, sizeof uni); uni[0] = bloque; uni[1] = VACIO; *(float *)((B *)uni + 0x10) = -1; *(float *)((B *)uni + 0x14) = .5f; *(int *)((B *)uni + 0x1c) = 3; uni[4] = par; *(unsigned short *)((B *)uni + 0x28) = (modo & 1 ? 0x3eb4 : 0x36b4) & (modo & 2 ? ~0x1000 : ~0); if (par) { volcado("params", par, 0x80); if (tipoG >= 0) *(int *)(par + 0x10) = tipoG; }
+    accG[6] = (Q)uni; *(unsigned short *)((B *)accG + 0x38) = *(unsigned short *)((B *)accG + 0x3a) = 1; accG[3] = VACIO; accG[8] = 0; }
+  listG[0] = (Q)&asaA; packG[0] = 0x142a4b300ull; packG[4] = VACIO; *(float *)((B *)packG + 0x28) = -1; packG[2] = (Q)listG; *(unsigned short *)((B *)packG + 0x18) = 1; *(unsigned short *)((B *)packG + 0x1a) = 1; z0.x = z0.y = z0.z = z0.w = 0; z1 = z0; rot = (V4){ 0, 1, 0, 0 };
+  return ((B (*)(Q, Q, const char *, Q, B, V4 *, int, int, B, int, int, float, V4 *, V4 *, B, B, B, int))0x141361410)((Q)packG, c, "RogueGesture", 0, !(modo & 4), &z0, -1, prioG, 0, 0, 0, .5f, &z1, &rot, 0, 0, 0, 0); }
+#endif

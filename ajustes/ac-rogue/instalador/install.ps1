@@ -2,7 +2,7 @@
 # It only copies the files of this package next to ACC.exe. No downloads, ACC.exe is not modified and nothing is deleted without a copy.
 param([string]$Game, [ValidateSet('', 'install', 'check', 'uninstall')][string]$Do = '', [switch]$Quiet)
 $ErrorActionPreference = 'Stop'
-$Version = '2.9.1'
+$Version = '2.10.0'
 $Pkg = Split-Path (Split-Path $MyInvocation.MyCommand.Path)
 $es = (Get-UICulture).TwoLetterISOLanguageName -eq 'es'
 function T($en, $sp) { if ($es) { $sp } else { $en } }
