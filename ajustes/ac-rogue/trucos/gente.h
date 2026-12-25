@@ -195,14 +195,20 @@ static struct { Q en[12]; B era[12][20]; int n, guardado; } som;
 static void sombrero(int guarda) { static const B CERO20[20]; int k; Q x; if (guarda == som.guardado) return; som.guardado = guarda; for (k = 0; k < som.n; k++) if (leeq(som.en[k], &x)) memcpy((void *)som.en[k], guarda ? CERO20 : som.era[k], 20); }
 static void miraSombrero(Q cuerpo, Q cara) { Q i, m, u, a, b; int k, d; som.n = 0; if (!leeq(cara + 0x20, &i) || !i || !leeq(i + 0x48, &u) || !u || !leeq(u + 8, &a) || !a) return; d = *(int *)a; if (!leeq(cuerpo + 0x20, &i) || !i || !leeq(i + 0x28, &m) || !m || !leeq(i + 0x48, &u) || !u || !leeq(u + 8, &a) || !a || !leeq(m + 0x58, &b) || !b) return; for (k = 0; k < *(unsigned short *)(m + 0x62) && som.n < 12; k++) if (((int *)a)[k] == d) { som.en[som.n] = b + k * 0x18 + 4; memcpy(som.era[som.n++], (void *)(b + k * 0x18 + 4), 20); } nota("  hat: %d bones", som.n); }
 /* ---- The neckerchief ----
-   Shay carries it round his neck in two pieces, down and over his face, and the game hardly ever puts it up. With this it goes up when he fights or runs, for the same reasons as the hood */
+   It is the game's own mask: the one Shay puts on against gas, which lives in the same part of him as the hood, so it also protects from smoke. The game takes it off whenever the hood
+   moves, so with the hood on Auto the two go together: up when the hands get to the hood, down with it. Without the hood, for the same reasons: fighting and running. In smoke, always */
 #define PAN_NO 69025199482ull
 #define PAN_SI 69025199477ull
-static int peleando(Q c); static volatile ULONGLONG tCorre;
-static void panuelo(Q c, int quiere) { static ULONGLONG tl, tq, tn, tp, tb, ts, tm; static V4 u; static float vel; static int puse; ULONGLONG t = GetTickCount64(); Q v[64], no = 0, si = 0; V4 p; int i, n, arriba; if (t - tl < 45 || (!quiere && !puse)) return; tl = t;
-  p = donde(c); if (t > tq && t - tq < 1500) { float w = lejos(p, u) * 1000 / (t - tq); vel += ((w > 14 ? vel : w) - vel) * .5f; } u = p; tq = t; if (peleando(c)) tp = t; if (t - tn > 350) { tn = t; if (hayEnemigo(c, puse ? 20 : 15)) tb = t; } if ((t - tCorre < 160 && vel > .5f) || vel > 3.7f || (vel > 2.7f && t - ts < 300)) ts = t;
-  arriba = quiere && ((tp && t - tp < 2500) || (tb && t - tb < 1500) || (ts && t - ts < 600)); if (arriba == puse && t - tm < 400) return; tm = t; n = piezas(c, v, 64); for (i = 0; i < n; i++) { Q id = idPieza(v[i]); if (id == PAN_NO) no = v[i]; else if (id == PAN_SI) si = v[i]; } if (!no || !si) return;
-  if (!!(*(unsigned short *)(si + 0x34) & 8) == arriba) { veVer(si, arriba); veVer(no, !arriba); if (arriba != puse) nota("Neckerchief %s", arriba ? "up" : "down"); } puse = arriba; }
+static int peleando(Q c); static volatile ULONGLONG tCorre; static Q cap(Q c); static int puesta(Q h); static volatile LONG capucha;
+static int conMasc(Q h) { return ((B (*)(Q))(*(Q **)h)[0x718 / 8])(h); }
+static Q mascSube(Q x) { return x + 0x730; } static Q mascBaja(Q x) { return x + 0x738; }
+static int enHumo(Q y) { Q g = ((Q (*)(Q, int))(*(Q **)y)[0x90 / 8])(y, 0x11); if (!g) return 0; g += 0x60; return ((B (*)(Q))(*(Q **)g)[0x1c8 / 8])(g) || ((B (*)(Q))(*(Q **)g)[0x98 / 8])(g); }
+static void ponMasc(Q y, int si) { Q a, e, r = 0, v; if (!leeq(y + 0x1e8, &a) || !a || !leeq(a + 8, &e) || !e) return; ((void (*)(Q *, Q, Q, Q (*)(Q)))0x14167d8d0)(&r, e, e, si ? mascSube : mascBaja); if (r) InterlockedDecrement((LONG *)(r + 8));
+  v = ((Q (*)(void))0x141745c30)(); if (!v) return; *(B *)(v + 0x14) = si; if (si) *(float *)(v + 0x10) = __builtin_inff(); ((void (*)(Q, Q))0x14016b110)(v, e); if (!si) *(B *)(y + 0xb70) = 0; }
+static void panuelo(Q c, int quiere) { static ULONGLONG tl, tq, tn, tp, tb, ts, tm; static V4 u; static float vel; static int puse, dicho; ULONGLONG t = GetTickCount64(); Q v[64], h, y; V4 p; int i, n, arriba, hay = 0, humo; if (t - tl < 40 || (!quiere && !puse)) return; tl = t;
+  if (!(h = cap(c))) return; y = h - 0x1f0; p = donde(c); if (t > tq && t - tq < 1500) { float w = lejos(p, u) * 1000 / (t - tq); vel += ((w > 14 ? vel : w) - vel) * .5f; } u = p; tq = t; if (peleando(c)) tp = t; if (t - tn > 350) { tn = t; if (hayEnemigo(c, puse ? 20 : 15)) tb = t; } if ((t - tCorre < 160 && vel > .5f) || vel > 3.7f || (vel > 2.7f && t - ts < 300)) ts = t;
+  humo = enHumo(y); arriba = capucha == 1 ? puesta(h) : (tp && t - tp < 2500) || (tb && t - tb < 1500) || (ts && t - ts < 600); arriba = quiere && (arriba || humo); n = conMasc(h) != 0; if (n == arriba || (!arriba && !puse)) { if (n == arriba) { if (puse != arriba && dicho != arriba) nota("Neckerchief %s%s", arriba ? "up" : "down", humo ? " (smoke)" : ""); dicho = puse = arriba; } return; }
+  if (t - tm < 250) return; tm = t; if (arriba) { n = piezas(c, v, 64); for (i = 0; i < n; i++) { Q id = idPieza(v[i]); hay |= id == PAN_NO ? 1 : id == PAN_SI ? 2 : 0; } if (hay != 3) return; } ponMasc(y, arriba); }
 /* ---- The coat Shay wears later in the story, on the young Shay ----
    He is still the young one for the game: his face, his hair, his beard and his hood stay, only the clothes are others. When the story gives him anything else to wear, this does nothing */
 #define JOVEN 72563284420ull

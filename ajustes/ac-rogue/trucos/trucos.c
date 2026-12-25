@@ -30,7 +30,7 @@ typedef int(*Mete)(Q*,int,int,B,B,B); typedef int(*Eq)(Q*,int,int); typedef int(
 #define F_METE ((Mete)0x1412fb4c0)
 #define F_CUENTA ((Cu)0x1412fbc70)
 #define F_TOPE ((Cu)0x1412fbce0)
-#define VERSION_MENU "2.8.0"
+#define VERSION_MENU "2.8.1"
 #include "busca.h"
 static volatile ULONGLONG tViva; static volatile Q objeto; static volatile LONG ticks; static DWORD tidP; static volatile LONG nP;
 
@@ -121,6 +121,10 @@ static void hazlo(Orden*o,Q c,Q e){
  else if(!strncmp(o->q,"dum",3)) dumpPieza(c,strtoull(o->q+3,0,10));
  else if(!strncmp(o->q,"mas",3)) { pideP=strtoull(o->q+3,0,10); }
  else if(!strncmp(o->q,"oc",2)){ Q v[64]; int k=atoi(o->q+2); if(k<piezas(c,v,64)) veVer(v[k],(int)o->n); }
+#endif
+#ifdef LAB
+ else if(!strcmp(o->q,"auto")){ labAuto=(int)o->n; r=1; }
+ else if(!strcmp(o->q,"kreta")){ Q h=cap(c),y=h-0x1f0; if(h){ typedef B(*FB)(Q); typedef void(*FM)(Q,B,float); typedef void(*FQ)(Q,B); int k=(int)o->n; volatile int*mh=miHilo(); int era=mh?*mh:0; nota("mask: on %d has %d ready %d can %d state %d, hood %d",((FB)(*(Q**)h)[0x718/8])(h),((FB)(*(Q**)h)[0x720/8])(h),((FB)0x141710710)(y),((B(*)(Q,B,B))0x141723db0)(y,1,0),((B(*)(Q,B))0x14170ae00)(y,1),puesta(h)); if(k==1||k==3) ((FM)0x14174afa0)(y,k==1,__builtin_inff()); if(k==2||k==4) ((FQ)0x14174b0a0)(y,k==2); if(mh)*mh=era; r=1; } }
 #endif
  else if(!strcmp(o->q,"hood")){ Q h=cap(c),v=0;
 #ifdef LAB
