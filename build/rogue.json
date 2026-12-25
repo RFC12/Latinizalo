@@ -5,7 +5,7 @@
   "extraMetadata": {
     "name": "rogue-overhaul",
     "productName": "Rogue Overhaul",
-    "version": "2.8.2",
+    "version": "2.9.0",
     "main": "src/rogue/main.js",
     "description": "HUD, debug menu, Templar outfit, ultrawide and graphics for Assassin's Creed Rogue."
   },
