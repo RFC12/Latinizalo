@@ -1,3 +1,5 @@
+> **Rogue Overhaul now has its own repository.** The current version of this page is [here](https://github.com/RFC12/Assassins-Creed-Rogue-Overhaul/blob/main/ANTIVIRUS.md).
+
 # "Trojan:Win32/Wacatac.B!ml": what it is and how to check the files
 
 Windows Defender can flag some plugins of Rogue Overhaul, most often `AC-Rogue-Red-Blades.asi` and `AC-Rogue-Menu-Background.asi`. The `!ml` at the end means that no known virus was matched: it is the guess of an automatic model. These files look unusual to it because they are small, not signed, new, and they do what every mod of this kind does: load inside the game and change what it draws.

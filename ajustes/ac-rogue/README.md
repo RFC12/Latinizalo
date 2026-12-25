@@ -1,3 +1,5 @@
+> **Rogue Overhaul tiene ahora su propio repositorio:** [github.com/RFC12/Assassins-Creed-Rogue-Overhaul](https://github.com/RFC12/Assassins-Creed-Rogue-Overhaul). Las versiones nuevas salen allí.
+
 # Assassin's Creed Rogue (PC): HUD, menús, pantalla ancha y ajustes automáticos
 
 La forma fácil de instalarlo es [Latinízalo](https://github.com/RFC12/Latinizalo/releases/latest): encuentra el juego, mira tu PC y tu monitor, y pone cada parte. Todo se puede quitar y el juego queda como estaba. No modifica `ACC.exe` ni incluye archivos del juego.
