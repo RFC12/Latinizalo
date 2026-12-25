@@ -6,7 +6,7 @@ La forma fácil de instalarlo es [Latinízalo](https://github.com/RFC12/Latiniza
 | --- | --- | --- |
 | HUD y menús | `AC-Rogue-Menu-Background.asi`, `.ini` | Minimapa y mapa como carta náutica, iconos a color, vida roja, menús en rojo y negro, botones de DualSense, Xbox o PlayStation |
 | Ratón | `AC-Rogue-Menu-Pointer.asi`, `.ini` | Elige justo lo que señalas, también en 21:9 |
-| Trucos (aparte) | `AC-Rogue-Cheats.asi` | Invulnerable, munición, dinero, viajes, hora del día, clima dinámico, capucha automática, selector de trajes y armas con imagen, 36 personajes para jugar con su aspecto, aliados que corren, trepan y pelean a tu ritmo, y enemigos que aparecen donde estás; solo para un jugador. Se manejan desde Rogue Overhaul o con el teclado numérico |
+| Trucos (aparte) | `AC-Rogue-Cheats.asi` | Invulnerable, munición, dinero, viajes, hora del día, clima dinámico, capucha automática, selector de trajes y armas con imagen, 35 personajes para jugar con su aspecto, aliados que corren, trepan y pelean a tu ritmo, y enemigos que aparecen donde estás; solo para un jugador. Se manejan desde Rogue Overhaul o con el teclado numérico |
 | Pantalla ancha | `AC.Rogue.PatchFix.asi`, `.ini` | 21:9 y 32:9, menús incluidos, y sin límite de FPS |
 | Texturas | `AC-Rogue-Sharp-Textures.asi`, `.ini` | Filtrado 16x y más detalle a distancia |
 
@@ -15,7 +15,7 @@ La forma fácil de instalarlo es [Latinízalo](https://github.com/RFC12/Latiniza
 El zip con instalador está en [Releases](https://github.com/RFC12/Latinizalo/releases/tag/rogue-v2.11.1). Los de Nexus Mods llevan solo los archivos del mod y se copian a mano.
 
 1. Extrae todo el zip.
-2. Cierra el juego y abre `INSTALL.bat`: 1 instala o actualiza, 2 comprueba si el mapa cambia, 3 lo quita.
+2. Cierra el juego y abre `INSTALL.bat`: 1 instala o actualiza, 2 comprueba si el mapa cambia, 3 quita solo la parte que elijas (también las espadas rojas o el traje templario), o todo.
 
 Encuentra el juego en Steam y en Ubisoft Connect, reemplaza las versiones viejas y aparta las copias que quedaron en la carpeta equivocada. Es texto: [`instalador/install.ps1`](instalador/install.ps1).
 
@@ -33,7 +33,7 @@ En `plugins\AC-Rogue-Menu-Background.ini`; los cambios entran con el juego abier
 - `RedBlades = 1` (sección `[Weapons]`): hojas rojas en espadas y dagas. Se lee al abrir el juego. Con el menú debug instalado solo las lleva Shay y se cambian en Equipo > Hojas rojas; sin él, las de todos. También hay una descarga aparte, solo con eso: [`hojas/`](hojas/hojas.c).
 - Trajes y armas: en el menú, Equipo. 24 trajes, 24 espadas y 12 pares de pistolas, los del DLC incluidos, cada uno con su imagen, que sale de tu propio juego (aquí no se incluye ninguna). El traje lleva la cara de la etapa de la historia en la que estés, y todo se recuerda al volver a abrir el juego.
 - Clima: en el menú, Mundo > Clima. Dinámico (así viene) cambia solo con el reloj del juego: la niebla nace de madrugada y la levanta el sol, la mañana tiende a despejado, las nubes se cargan por la tarde y las tormentas llegan al anochecer, siempre después de nublarse. Si una misión trae su propio clima, se respeta. Auto deja el del juego.
-- Personaje: en el menú, Equipo > Personaje. Shay toma el aspecto de otras 36 personas de su juego, con sus capas en movimiento (Haytham, Hope, Liam, Weeks, Aquiles, soldados...), y conserva sus movimientos, sus armas y su historia. Eligiendo Shay vuelve a ser él.
+- Personaje: en el menú, Equipo > Personaje. Shay toma el aspecto de otras 35 personas de su juego, con sus capas en movimiento (Haytham, Hope, Liam, Weeks, Aquiles, soldados...), y conserva sus movimientos, sus armas y su historia. Eligiendo Shay vuelve a ser él.
 - Tecla y botones del menú: en Ajustes, elige la fila y pulsa lo que quieras: una tecla sola o con Ctrl, Mayús o Alt, o dos o más botones del mando. Izquierda vuelve a F1 y a Back + Start.
 - Enemigos: en Personajes, su fuerza (cada tipo aguanta distinto, y se puede multiplicar por 2 o por 4) y que los que estén cerca se pasen al lado de Shay.
 - Traje de inicio: el del juego. El abrigo templario (menú, Shay) y los trajes templarios empiezan apagados.

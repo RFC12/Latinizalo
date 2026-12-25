@@ -1,6 +1,7 @@
 # Rogue Overhaul: installer, check and uninstaller. Plain text: open it and read what it does.
+# Without questions: INSTALL.bat -Do uninstall -Part red -Quiet (menu, hud, outfit, red, textures, controller, wide, all)
 # It only copies the files of this package next to ACC.exe. No downloads, ACC.exe is not modified and nothing is deleted without a copy.
-param([string]$Game, [ValidateSet('', 'install', 'check', 'uninstall')][string]$Do = '', [switch]$Quiet)
+param([string]$Game, [ValidateSet('', 'install', 'check', 'uninstall')][string]$Do = '', [string]$Part = '', [switch]$Quiet)
 $ErrorActionPreference = 'Stop'
 $Version = '2.11.1'
 $Pkg = Split-Path (Split-Path $MyInvocation.MyCommand.Path)
@@ -49,7 +50,7 @@ Write-Host ''; Write-Host "  ROGUE OVERHAUL $Version" -ForegroundColor Red; Writ
 if (-not (Test-Path -LiteralPath (Join-Path $Pkg 'plugins'))) { Bad (T 'The "plugins" folder is missing. Extract the whole zip and open INSTALL.bat again.' 'Falta la carpeta "plugins". Extrae todo el zip y vuelve a abrir INSTALL.bat.'); End 1 }
 if (-not $Do) {
   if ($Quiet) { $Do = 'install' } else {
-    Say (T '1. Install or update' '1. Instalar o actualizar'); Say (T '2. Check it (after playing once): is the map changing?' '2. Comprobar (despues de jugar una vez): cambia el mapa?'); Say (T '3. Uninstall' '3. Quitar'); Write-Host ''
+    Say (T '1. Install or update' '1. Instalar o actualizar'); Say (T '2. Check it (after playing once): is the map changing?' '2. Comprobar (despues de jugar una vez): cambia el mapa?'); Say (T '3. Uninstall one part, or everything' '3. Quitar una parte, o todo'); Write-Host ''
     $a = Read-Host (T '  Type 1, 2 or 3 and press Enter' '  Escribe 1, 2 o 3 y pulsa Enter'); $Do = switch ($a.Trim()) { '2' { 'check' } '3' { 'uninstall' } '1' { 'install' } '' { 'install' } default { '' } }
     if (-not $Do) { Say (T 'Nothing was changed.' 'No se cambio nada.'); End 0 }
     Write-Host ''
@@ -95,21 +96,59 @@ $can = $true; try { $p = Join-Path $Game ('ro-' + [guid]::NewGuid().ToString('N'
 if (-not $can) {
   if (([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) -or $Quiet) { Bad (T 'Windows does not let me write in that folder.' 'Windows no me deja escribir en esa carpeta.'); End 1 }
   Say (T 'Windows asks for permission to write in that folder. Accept it to go on.' 'Windows pide permiso para escribir en esa carpeta. Acepta para seguir.')
-  try { Start-Process powershell.exe -Verb RunAs -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$($MyInvocation.MyCommand.Path)`" -Do $Do -Game `"$Game`"" } catch { Bad (T 'Without permission nothing can be installed. Nothing was changed.' 'Sin permiso no se puede instalar. No se cambio nada.'); End 1 }
+  try { Start-Process powershell.exe -Verb RunAs -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$($MyInvocation.MyCommand.Path)`" -Do $Do -Part `"$Part`" -Game `"$Game`"" } catch { Bad (T 'Without permission nothing can be installed. Nothing was changed.' 'Sin permiso no se puede instalar. No se cambio nada.'); End 1 }
   exit 0
 }
 
 if ($Do -eq 'uninstall') {
-  $u = Join-Path $plug 'AC-Rogue-Templar-Outfit.undo'
-  if ((Test-Path -LiteralPath $u) -and (Test-Path -LiteralPath (Join-Path $plug 'AC-Rogue-Templar-Outfit.asi'))) {
-    $k = Join-Path $plug 'AC-Rogue-Templar-Outfit.ini'; $t = if (Test-Path -LiteralPath $k) { [IO.File]::ReadAllText($k) } else { "[Outfit]`r`nEnabled = 1`r`n" }; [IO.File]::WriteAllText($k, ($t -replace '(?m)^\s*Enabled\s*=\s*\d+', 'Enabled = 0'))
-    Bad (T 'The Templar outfit has to come off first: start the game once, close it, and choose Uninstall again.' 'Primero hay que quitar el traje templario: abre el juego una vez, cierralo y elige Quitar otra vez.'); End 0
+  # each part on its own: what is on is listed, and only what is chosen goes away
+  $ib = Join-Path $plug 'AC-Rogue-Menu-Background.ini'; $ic = Join-Path $plug 'AC-Rogue-Cheats.ini'; $k = Join-Path $plug 'AC-Rogue-Templar-Outfit.ini'; $u = Join-Path $plug 'AC-Rogue-Templar-Outfit.undo'
+  function Has($n) { Test-Path -LiteralPath (Join-Path $plug "$n.asi") }
+  function Red($f) { (Test-Path -LiteralPath $f) -and [IO.File]::ReadAllText($f) -match '(?m)^\s*RedBlades\s*=\s*0*[1-9]' }
+  $parts = @(
+    @{ id = 'menu'; t = (T 'Debug menu' 'Menu debug'); f = @('AC-Rogue-Cheats') }
+    @{ id = 'hud'; t = (T 'Map, HUD and menus' 'Mapa, HUD y menus'); f = @('AC-Rogue-Menu-Background', 'AC-Rogue-Menu-Pointer') }
+    @{ id = 'outfit'; t = (T 'Templar outfits' 'Trajes templarios'); f = @('AC-Rogue-Templar-Outfit') }
+    @{ id = 'red'; t = (T 'Red blades' 'Espadas rojas'); f = @('AC-Rogue-Red-Blades') }
+    @{ id = 'textures'; t = (T 'Sharp textures' 'Texturas nitidas'); f = @('AC-Rogue-Sharp-Textures') }
+    @{ id = 'controller'; t = (T 'Controller' 'Mando'); f = @('AC-Rogue-Controller') }
+    @{ id = 'wide'; t = (T 'Ultrawide and FPS' 'Pantalla ancha y FPS'); f = @('AC.Rogue.PatchFix') }
+  )
+  $on = @($parts | Where-Object { $p = $_; @($p.f | Where-Object { Has $_ }).Count -or ($p.id -eq 'outfit' -and (Test-Path -LiteralPath $u)) -or ($p.id -eq 'red' -and (((Has 'AC-Rogue-Menu-Background') -and (Red $ib)) -or ((Has 'AC-Rogue-Cheats') -and (Red $ic)))) })
+  if (-not $on.Count) { Say (T 'There is nothing of Rogue Overhaul in this game.' 'En este juego no hay nada de Rogue Overhaul.'); End 0 }
+  if ($Part) { $w = @($Part.ToLower() -split '[,\s]+'); $go = if ($w -contains 'all') { $on } else { @($on | Where-Object { $w -contains $_.id }) } }
+  elseif ($Quiet) { $go = $on }
+  else {
+    Say (T 'What do you want to remove? The rest stays as it is.' 'Que quieres quitar? Lo demas se queda como esta.'); for ($i = 0; $i -lt $on.Count; $i++) { Say "$($i + 1). $($on[$i].t)" }; Say "$($on.Count + 1). $(T 'Everything' 'Todo')"; Write-Host ''
+    $go = @(); foreach ($x in ((Read-Host (T '  Number (or several: 1,3)' '  Numero (o varios: 1,3)')) -split '[,\s]+')) { $n = 0; if ([int]::TryParse($x, [ref]$n) -and $n -ge 1 -and $n -le $on.Count + 1) { if ($n -eq $on.Count + 1) { $go = $on } elseif ($go -notcontains $on[$n - 1]) { $go += $on[$n - 1] } } }
   }
-  $n = 0; if (Test-Path -LiteralPath $plug) { foreach ($f in Get-ChildItem -LiteralPath $plug -File) { if ($f.Extension -in '.undo', '.png', '.jpg', '.jpeg', '.bmp' -and $f.Name -notlike '*-Story.*') { continue }; foreach ($x in $names) { if ($f.Name -eq "$x$($f.Extension)" -or $f.Name -like "$x-Story.*" -or $f.Name -like "$x.*.log" -or $f.Name -like "$x.*.dmp") { [IO.File]::Delete($f.FullName); $n++; break } } } }
-  $left = @(Get-ChildItem -LiteralPath $plug -Filter *.asi -ErrorAction SilentlyContinue).Count + @(Get-ChildItem -LiteralPath $Game -Filter *.asi -ErrorAction SilentlyContinue).Count
+  if (-not @($go).Count) { Say (T 'Nothing was changed.' 'No se cambio nada.'); End 0 }
+  $ids = @($go | ForEach-Object { $_.id }); Write-Host ''
+  if ($ids -contains 'outfit' -and (Test-Path -LiteralPath $u)) {
+    # the way back that the plugin wrote: the 4 places of the index as they were, and the file cut where our pictures begin
+    $fg = Join-Path $Game 'DataPC_extra_chr.forge'; $d = [IO.File]::ReadAllBytes($u); $done = $false
+    if ($d.Length -ge 152 -and [BitConverter]::ToUInt32($d, 0) -eq 0x4f525452 -and [BitConverter]::ToUInt32($d, 4) -eq 4 -and (Test-Path -LiteralPath $fg)) {
+      $len = [BitConverter]::ToInt64($d, 8); $new = [BitConverter]::ToInt64($d, 16); $o1 = [BitConverter]::ToInt64($d, 32); $n1 = [BitConverter]::ToUInt32($d, 48); $o2 = [BitConverter]::ToInt64($d, 96)
+      if (([IO.FileInfo]$fg).Length -eq $new -and $len -gt 0 -and $len -le $new -and -not (($o1 % 16) -eq 0 -and $o1 + $n1 -eq $o2)) {
+        $h = [IO.File]::Open($fg, 'Open', 'ReadWrite', 'Read'); try { for ($i = 0; $i -lt 4; $i++) { $z = 24 + $i * 32; $h.Position = [BitConverter]::ToInt64($d, $z); $h.Write($d, $z + 8, [int][BitConverter]::ToUInt32($d, $z + 28)) }; $h.Flush(); $h.SetLength($len) } finally { $h.Close() }; [IO.File]::Delete($u); $done = $true; Ok (T 'The outfit is off: the game file is as it was' 'Traje quitado: el archivo del juego queda como estaba')
+      }
+    }
+    if (-not $done) {
+      if (-not (Has 'AC-Rogue-Templar-Outfit')) { [IO.File]::Copy((Join-Path $Pkg 'plugins\AC-Rogue-Templar-Outfit.asi'), (Join-Path $plug 'AC-Rogue-Templar-Outfit.asi')) }
+      $t = if (Test-Path -LiteralPath $k) { [IO.File]::ReadAllText($k) } else { "[Outfit]`r`nEnabled = 1`r`n" }; [IO.File]::WriteAllText($k, ($t -replace '(?m)^\s*Enabled\s*=\s*\d+', 'Enabled = 0'))
+      Bad (T 'The Templar outfit comes off the next time the game starts. Start it once, close it, and remove this part again.' 'El traje templario se quita la proxima vez que abra el juego. Abrelo una vez, cierralo y vuelve a quitar esta parte.'); $go = @($go | Where-Object { $_.id -ne 'outfit' })
+    }
+  }
+  foreach ($p in $go) {
+    foreach ($x in $p.f) { if (Test-Path -LiteralPath $plug) { foreach ($f in Get-ChildItem -LiteralPath $plug -File) { if ($f.Extension -in '.undo', '.png', '.jpg', '.jpeg', '.bmp' -and $f.Name -notlike '*-Story.*') { continue }; if ($f.Name -eq "$x$($f.Extension)" -or $f.Name -like "$x-Story.*" -or $f.Name -like "$x.*.log" -or $f.Name -like "$x.*.dmp" -or $f.Name -eq "$x.journal") { [IO.File]::Delete($f.FullName) } } } }
+    # the map and the debug menu can also dye the blades: they stop doing it, and keep everything else
+    if ($p.id -eq 'red') { foreach ($f in $ib, $ic) { if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f); $n = $t -replace '(?m)^(\s*RedBlades\s*=\s*)\d+', '${1}0'; if ($n -ne $t) { [IO.File]::WriteAllText($f, $n) } } } }
+    Ok "$(T 'Removed' 'Quitado'): $($p.t)"
+  }
+  $left = 0; foreach ($q in $plug, $Game, (Join-Path $Game 'scripts'), (Join-Path $Game 'update')) { $left += @(Get-ChildItem -LiteralPath $q -Filter *.asi -ErrorAction SilentlyContinue).Count }
   $src = Join-Path $Pkg 'dinput8.dll'; if (-not $left -and -not $same -and (Test-Path -LiteralPath $dll) -and (Test-Path -LiteralPath $src) -and (Hash $dll) -eq (Hash $src)) { [IO.File]::Delete($dll); $h = Join-Path $Game 'dinput8Hooked.dll'; if (Test-Path -LiteralPath $h) { [IO.File]::Move($h, $dll) } }
   if ((Test-Path -LiteralPath $plug) -and -not (Get-ChildItem -LiteralPath $plug)) { [IO.Directory]::Delete($plug) }
-  Ok "$(T 'Removed. The game is as it was' 'Quitado. El juego queda como estaba') ($n)"; End 0
+  if ($left) { Say (T 'The other parts are still on.' 'Las demas partes siguen puestas.') } else { Say (T 'The game is as it was.' 'El juego queda como estaba.') }; End 0
 }
 
 # ---- install
