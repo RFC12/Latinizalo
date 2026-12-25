@@ -31,6 +31,7 @@ En `plugins\AC-Rogue-Menu-Background.ini`; los cambios entran con el juego abier
 
 - `ChartMinimap`: 0 el del juego, 1 carta náutica, 2 templario oscuro, 3 clásico (el verde y amarillo de antes). También se cambia en el menú, en Ajustes.
 - `RedBlades = 1` (sección `[Weapons]`): hojas rojas en espadas y dagas, las de todos. Se lee al abrir el juego.
+- Pañuelo: en el menú, Capucha > Pañuelo. Shay, joven o adulto, se tapa la cara al pelear o correr y se lo quita solo. Es negro; `BlackNeckerchief = 0` deja la tela del juego.
 - Traje: en `AC-Rogue-Templar-Outfit.ini`, `Style` 1 blanco, 2 negro y rojo; `Name` pone tu nombre en la espalda y la banda del negro y rojo.
 - `Colours = 0`: iconos y barras originales.
 - `Buttons`: 0 Xbox, 1 DualSense, 2 PlayStation a color.
